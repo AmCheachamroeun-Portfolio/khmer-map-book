@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import i18n from '@/locales/i18n';
+import type { MapLabelMode } from '@/features/map/khmerLabelRenderer';
 import type { HistoricalPeriodId, LandmarkCategory, UnescoStatus, UserCollection } from '@/schemas/atlas.schema';
 import type { ExplorationPlan } from '@/schemas/experiences.schema';
 import {
@@ -23,11 +25,13 @@ export type MapStyleId =
   | 'population'
   | 'heritage';
 
-export type ChoroplethMetric = 'none' | 'population' | 'density' | 'area';
+export type ChoroplethMetric = 'none' | 'population' | 'density' | 'area' | 'growth2019to2024';
 export type MeasureMode = 'off' | 'distance' | 'area' | 'elevation';
 
 export type SidebarTabId =
   | 'explore'
+  | 'geography'
+  | 'history'
   | 'stories'
   | 'tours'
   | 'discover'
@@ -43,7 +47,12 @@ export interface LayerVisibility {
   provinceBoundaries: boolean;
   districtBoundaries: boolean;
   provinceLabels: boolean;
+  districtLabels: boolean;
+  physicalLabels: boolean;
+  landmarkLabels: boolean;
   landmarks: boolean;
+  waterways: boolean;
+  ancientCapitals: boolean;
   hillshade: boolean;
   extrusion3dStats: boolean;
 }
@@ -69,6 +78,7 @@ export interface CameraRequest {
 interface AtlasState {
   // Preferences
   language: 'en' | 'km';
+  mapLabelMode: MapLabelMode;
   theme: 'light' | 'dark' | 'system';
   resolvedTheme: 'light' | 'dark';
 
@@ -77,9 +87,11 @@ interface AtlasState {
   is3D: boolean;
   terrainExaggeration: number;
   choroplethMetric: ChoroplethMetric;
+  choroplethOpacity: number;
   layers: LayerVisibility;
   hoveredProvinceId: string | null;
   cursorCoords: [number, number] | null;
+  mapCenterCoords: [number, number];
   cameraRequest: CameraRequest | null;
   mapError: string | null;
   elevationHoverCoord: [number, number] | null;
@@ -127,15 +139,18 @@ interface AtlasState {
 
   // Actions
   setLanguage: (lang: 'en' | 'km') => void;
+  setMapLabelMode: (mode: MapLabelMode) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   setResolvedTheme: (resolved: 'light' | 'dark') => void;
   setMapStyle: (style: MapStyleId) => void;
   setIs3D: (enabled: boolean) => void;
   setTerrainExaggeration: (value: number) => void;
   setChoroplethMetric: (metric: ChoroplethMetric) => void;
+  setChoroplethOpacity: (opacity: number) => void;
   toggleLayer: (key: keyof LayerVisibility) => void;
   setHoveredProvinceId: (id: string | null) => void;
   setCursorCoords: (coords: [number, number] | null) => void;
+  setMapCenterCoords: (coords: [number, number]) => void;
   requestCamera: (req: Omit<CameraRequest, 'timestamp'>) => void;
   setMapError: (err: string | null) => void;
   setElevationHoverCoord: (coord: [number, number] | null) => void;
@@ -200,6 +215,7 @@ const initialPrefs: PersistedPrefs =
 function persistFromState(s: AtlasState) {
   savePrefsSafe({
     language: s.language,
+    mapLabelMode: s.mapLabelMode,
     theme: s.theme,
     mapStyle: s.mapStyle,
     is3D: s.is3D,
@@ -226,6 +242,7 @@ const DEFAULT_FILTERS: LandmarkFilters = {
 
 export const useAtlasStore = create<AtlasState>((set, get) => ({
   language: initialPrefs.language,
+  mapLabelMode: initialPrefs.mapLabelMode,
   theme: initialPrefs.theme,
   resolvedTheme: initialPrefs.theme === 'dark' ? 'dark' : 'light',
 
@@ -233,17 +250,24 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   is3D: initialPrefs.is3D,
   terrainExaggeration: initialPrefs.terrainExaggeration,
   choroplethMetric: initialPrefs.mapStyle === 'population' ? 'population' : 'none',
+  choroplethOpacity: 0.65,
   layers: {
     countryBoundary: true,
     provinceBoundaries: true,
     districtBoundaries: false,
     provinceLabels: true,
+    districtLabels: true,
+    physicalLabels: true,
+    landmarkLabels: true,
     landmarks: true,
+    waterways: true,
+    ancientCapitals: false,
     hillshade: true,
     extrusion3dStats: false,
   },
   hoveredProvinceId: null,
   cursorCoords: null,
+  mapCenterCoords: [104.99, 12.56],
   cameraRequest: null,
   mapError: null,
   elevationHoverCoord: null,
@@ -282,7 +306,15 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   collections: initialPrefs.collections,
 
   setLanguage: (language) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+    void i18n.changeLanguage(language);
     set({ language });
+    persistFromState(get());
+  },
+  setMapLabelMode: (mapLabelMode) => {
+    set({ mapLabelMode });
     persistFromState(get());
   },
   setTheme: (theme) => {
@@ -305,6 +337,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
         ...s.layers,
         districtBoundaries: mapStyle === 'administrative' ? true : s.layers.districtBoundaries,
         hillshade: mapStyle === 'terrain' ? true : s.layers.hillshade,
+        ancientCapitals: mapStyle === 'heritage' ? true : s.layers.ancientCapitals,
       },
       is3D: mapStyle === 'terrain' ? true : s.is3D,
     }));
@@ -319,9 +352,11 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     persistFromState(get());
   },
   setChoroplethMetric: (choroplethMetric) => set({ choroplethMetric }),
+  setChoroplethOpacity: (choroplethOpacity) => set({ choroplethOpacity }),
   toggleLayer: (key) => set((s) => ({ layers: { ...s.layers, [key]: !s.layers[key] } })),
   setHoveredProvinceId: (hoveredProvinceId) => set({ hoveredProvinceId }),
   setCursorCoords: (cursorCoords) => set({ cursorCoords }),
+  setMapCenterCoords: (mapCenterCoords) => set({ mapCenterCoords }),
   requestCamera: (req) => set({ cameraRequest: { ...req, timestamp: Date.now() } }),
   setMapError: (mapError) => set({ mapError }),
   setElevationHoverCoord: (elevationHoverCoord) => set({ elevationHoverCoord }),

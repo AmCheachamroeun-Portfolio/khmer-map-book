@@ -1,6 +1,7 @@
+import { EXPANSION_STORY_MAPS } from '@/data/stories-expansion';
 import type { StoryMap } from '@/schemas/experiences.schema';
 
-export const STORY_MAPS: StoryMap[] = [
+const BASE_STORY_MAPS: StoryMap[] = [
   {
     id: 'rise-and-legacy-of-angkor',
     title: {
@@ -367,3 +368,5 @@ export const STORY_MAPS: StoryMap[] = [
     sourceIds: ['moe-cambodia', 'odc-cambodia'],
   },
 ];
+
+export const STORY_MAPS: StoryMap[] = [...BASE_STORY_MAPS, ...EXPANSION_STORY_MAPS];

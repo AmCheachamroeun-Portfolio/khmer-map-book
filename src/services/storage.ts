@@ -17,6 +17,7 @@ export type QuizAttempt = z.infer<typeof QuizAttemptSchema>;
 
 const PersistedPrefsSchema = z.object({
   language: z.enum(['en', 'km']).default('en'),
+  mapLabelMode: z.enum(['en', 'km', 'bilingual']).default('bilingual'),
   theme: z.enum(['light', 'dark', 'system']).default('light'),
   mapStyle: z
     .enum([

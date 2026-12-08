@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos, hasLandmarkPhotos } from '@/data/media';
@@ -91,6 +92,15 @@ export function NationalOverviewPanel() {
         <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
           {tText(CAMBODIA_OVERVIEW.overview, language)}
         </p>
+
+        <AudioNarrationBar
+          articleId="country:cambodia"
+          titleEn={CAMBODIA_OVERVIEW.name.en}
+          titleKm={CAMBODIA_OVERVIEW.name.km}
+          textEn={`${CAMBODIA_OVERVIEW.name.en}. ${CAMBODIA_OVERVIEW.overview.en}`}
+          textKm={`${CAMBODIA_OVERVIEW.name.km}។ ${CAMBODIA_OVERVIEW.overview.km}`}
+          routePath="/"
+        />
 
         {/* Clean Editorial Hairline Ledger (No Boxed Dashboard Cards) */}
         <dl className="grid grid-cols-2 divide-x divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-3">
@@ -302,10 +312,18 @@ export function NationalOverviewPanel() {
                 aria-label={t('overview.filterHeritage')}
                 className="h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)]"
               >
-                <option value="all">All Heritage Status</option>
-                <option value="world-heritage">UNESCO World Heritage</option>
-                <option value="tentative">UNESCO Tentative List</option>
-                <option value="national-heritage">National Heritage</option>
+                <option value="all">
+                  {language === 'km' ? 'គ្រប់ស្ថានភាពបេតិកភណ្ឌ' : 'All Heritage Status'}
+                </option>
+                <option value="world-heritage">
+                  {language === 'km' ? 'បេតិកភណ្ឌពិភពលោក UNESCO' : 'UNESCO World Heritage'}
+                </option>
+                <option value="tentative">
+                  {language === 'km' ? 'បញ្ជីបម្រុង UNESCO' : 'UNESCO Tentative List'}
+                </option>
+                <option value="national-heritage">
+                  {language === 'km' ? 'បេតិកភណ្ឌជាតិ' : 'National Heritage'}
+                </option>
               </select>
             </div>
 

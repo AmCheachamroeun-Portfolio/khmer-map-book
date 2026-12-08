@@ -123,6 +123,8 @@ export type ProvinceProfile = z.infer<typeof ProvinceProfileSchema>;
 export const DistrictRecordSchema = z.object({
   id: z.string().min(1),
   nameEn: z.string().min(1),
+  nameKm: z.string().min(1).optional(),
+  fullAdminNameKm: z.string().min(1).optional(),
   provinceId: z.string().min(1),
   provinceNameEn: z.string().min(1),
   provinceNameKm: z.string().min(1),
@@ -130,6 +132,13 @@ export const DistrictRecordSchema = z.object({
   centroid: CoordinatesSchema,
   bbox: BBoxSchema,
   shapeId: z.string(),
+  altSpellings: z.array(z.string()).optional(),
+  boundaryStatus: z
+    .enum(['verified-2014-polygon', 'post-2014-no-polygon'])
+    .default('verified-2014-polygon'),
+  establishedYear: z.number().int().optional(),
+  subDecreeNote: z.string().optional(),
+  splitFromDistrictIds: z.array(z.string()).optional(),
 });
 export type DistrictRecord = z.infer<typeof DistrictRecordSchema>;
 

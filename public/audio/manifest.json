@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08",
+  "providerNotes": "Prerecorded neural narration assets (e.g., km-KH-SreymomNeural, km-KH-PisethNeural, en-US-AriaNeural) are optional static files produced via scripts/generate-audio/generate-narration.ts when provider credentials are configured. Browser Web Speech Synthesis serves as the zero-key fallback where supported by the OS.",
+  "assets": []
+}

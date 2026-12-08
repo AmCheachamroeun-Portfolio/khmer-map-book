@@ -1,14 +1,20 @@
 import Fuse from 'fuse.js';
-import { DISTRICTS } from '@/data/districts';
+import { VERIFIED_COMMUNES, VERIFIED_VILLAGES } from '@/data/admin-hierarchy';
+import { ANCIENT_CAPITALS } from '@/data/ancient-capitals';
+import { CULTURAL_ARTICLES } from '@/data/culture-and-unesco';
+import { ALL_OFFICIAL_DISTRICTS } from '@/data/districts';
+import { AUTHORITATIVE_PROVINCES } from '@/data/geographic-names';
+import { HISTORICAL_FIGURES } from '@/data/historical-figures';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '@/data/museum-artifacts';
+import { PHYSICAL_CATEGORY_META, PHYSICAL_FEATURES } from '@/data/physical-geography';
 import { PROVINCES } from '@/data/provinces';
 import { STORY_MAPS } from '@/data/stories';
 
 export interface SearchItem {
   id: string;
-  type: 'province' | 'landmark' | 'district' | 'artifact' | 'story';
+  type: 'province' | 'landmark' | 'district' | 'artifact' | 'story' | 'geography' | 'history';
   titleEn: string;
   titleKm: string;
   subtitleEn: string;
@@ -18,25 +24,42 @@ export interface SearchItem {
   coordinates?: [number, number];
   thumbSrc?: string;
   category?: string;
+  routePath?: string;
 }
 
 const SEARCH_CORPUS: SearchItem[] = [
-  ...PROVINCES.map((p) => ({
-    id: p.id,
-    type: 'province' as const,
-    titleEn: p.name.en,
-    titleKm: p.name.km,
-    subtitleEn: p.isCapitalMunicipality
-      ? `Capital Municipality · ${p.isoCode}`
-      : `Province · Capital: ${p.capital.en}`,
-    subtitleKm: p.isCapitalMunicipality
-      ? `រាជធានី · ${p.isoCode}`
-      : `ខេត្ត · ទីរួមខេត្ត៖ ${p.capital.km}`,
-    provinceId: p.id,
-    thumbSrc: getProvincePhotos(p.id)[0]?.thumbSrc,
-    keywords: [p.name.en, p.name.km, p.capital.en, p.capital.km, p.isoCode, p.region].join(' '),
-    coordinates: p.coordinates,
-  })),
+  ...PROVINCES.map((p) => {
+    const auth = AUTHORITATIVE_PROVINCES[p.id];
+    return {
+      id: p.id,
+      type: 'province' as const,
+      titleEn: auth?.nameEn ?? p.name.en,
+      titleKm: auth?.fullAdminNameKm ?? p.name.km,
+      subtitleEn: p.isCapitalMunicipality
+        ? `Capital · ${p.isoCode}`
+        : `Province · Capital: ${p.capital.en}`,
+      subtitleKm: p.isCapitalMunicipality
+        ? `រាជធានី · ${p.isoCode}`
+        : `ខេត្ត · ទីរួមខេត្ត៖ ${p.capital.km}`,
+      provinceId: p.id,
+      thumbSrc: getProvincePhotos(p.id)[0]?.thumbSrc,
+      keywords: [
+        p.name.en,
+        p.name.km,
+        auth?.nameKm ?? '',
+        auth?.fullAdminNameKm ?? '',
+        auth?.fullAdminNameEn ?? '',
+        ...(auth?.altSpellings ?? []),
+        ...(auth?.historicalNames ?? []),
+        p.capital.en,
+        p.capital.km,
+        p.isoCode,
+        auth?.ncddCode ?? '',
+        p.region,
+      ].join(' '),
+      coordinates: p.coordinates,
+    };
+  }),
   ...LANDMARKS.map((l) => {
     const cat = LANDMARK_CATEGORY_META[l.category];
     return {
@@ -88,27 +111,99 @@ const SEARCH_CORPUS: SearchItem[] = [
         : undefined,
     keywords: [art.title.en, art.title.km, art.material.en, art.category, art.holdingInstitution.en].join(' '),
   })),
-  ...DISTRICTS.map((d) => ({
+  ...ALL_OFFICIAL_DISTRICTS.map((d) => ({
     id: d.id,
     type: 'district' as const,
     titleEn: d.nameEn,
-    titleKm: d.nameEn,
+    titleKm: d.fullAdminNameKm ?? d.nameKm ?? d.nameEn,
     subtitleEn: `${d.adminType === 'khan' ? 'Khan' : d.adminType === 'municipality' ? 'Municipality' : 'District'} · ${d.provinceNameEn}`,
     subtitleKm: `${d.adminType === 'khan' ? 'ខណ្ឌ' : d.adminType === 'municipality' ? 'ក្រុង' : 'ស្រុក'} · ${d.provinceNameKm}`,
     provinceId: d.provinceId,
-    keywords: `${d.nameEn} ${d.provinceNameEn} ${d.provinceNameKm}`,
+    keywords: [
+      d.nameEn,
+      d.nameKm ?? '',
+      d.fullAdminNameKm ?? '',
+      ...(d.altSpellings ?? []),
+      d.provinceNameEn,
+      d.provinceNameKm,
+    ].join(' '),
     coordinates: d.centroid,
+  })),
+  ...VERIFIED_COMMUNES.map((c) => ({
+    id: c.id,
+    type: 'district' as const,
+    titleEn: `${c.adminType === 'sangkat' ? 'Sangkat' : 'Commune'} ${c.nameEn}`,
+    titleKm: `${c.adminType === 'sangkat' ? 'សង្កាត់' : 'ឃុំ'}${c.nameKm}`,
+    subtitleEn: `ADM3 · ${AUTHORITATIVE_PROVINCES[c.provinceId]?.nameEn ?? c.provinceId}`,
+    subtitleKm: `ឃុំ-សង្កាត់ · ${AUTHORITATIVE_PROVINCES[c.provinceId]?.nameKm ?? c.provinceId}`,
+    provinceId: c.provinceId,
+    keywords: `${c.nameEn} ${c.nameKm} ${c.ncddCode ?? ''}`,
+    coordinates: c.coordinates,
+  })),
+  ...VERIFIED_VILLAGES.map((v) => ({
+    id: v.id,
+    type: 'district' as const,
+    titleEn: `Phum ${v.nameEn}`,
+    titleKm: `ភូមិ${v.nameKm}`,
+    subtitleEn: `Village (ADM4) · ${AUTHORITATIVE_PROVINCES[v.provinceId]?.nameEn ?? v.provinceId}`,
+    subtitleKm: `ភូមិ · ${AUTHORITATIVE_PROVINCES[v.provinceId]?.nameKm ?? v.provinceId}`,
+    provinceId: v.provinceId,
+    keywords: `${v.nameEn} ${v.nameKm}`,
+    coordinates: v.coordinates,
+  })),
+  ...PHYSICAL_FEATURES.map((pf) => ({
+    id: pf.id,
+    type: 'geography' as const,
+    titleEn: pf.name.en,
+    titleKm: pf.name.km,
+    subtitleEn: PHYSICAL_CATEGORY_META[pf.category].en,
+    subtitleKm: PHYSICAL_CATEGORY_META[pf.category].km,
+    keywords: `${pf.name.en} ${pf.name.km} ${pf.category}`,
+    coordinates: pf.coordinates,
+    routePath: '/geography',
+  })),
+  ...HISTORICAL_FIGURES.map((fig) => ({
+    id: fig.id,
+    type: 'history' as const,
+    titleEn: fig.name.en,
+    titleKm: fig.name.km,
+    subtitleEn: fig.title.en,
+    subtitleKm: fig.title.km,
+    keywords: `${fig.name.en} ${fig.name.km} ${fig.title.en} ${fig.activePeriod.en}`,
+    routePath: '/history',
+  })),
+  ...ANCIENT_CAPITALS.map((cap) => ({
+    id: cap.id,
+    type: 'history' as const,
+    titleEn: cap.name.en,
+    titleKm: cap.name.km,
+    subtitleEn: `Ancient Capital · ${cap.periodRange.en}`,
+    subtitleKm: `រាជធានីបុរាណ · ${cap.periodRange.km}`,
+    keywords: `${cap.name.en} ${cap.name.km} ${cap.historicalTitle.en}`,
+    coordinates: cap.coordinates,
+    routePath: '/history',
+  })),
+  ...CULTURAL_ARTICLES.map((art) => ({
+    id: art.id,
+    type: 'history' as const,
+    titleEn: art.title.en,
+    titleKm: art.title.km,
+    subtitleEn: 'Cambodian Culture & Heritage',
+    subtitleKm: 'វប្បធម៌ និងបេតិកភណ្ឌខ្មែរ',
+    keywords: `${art.title.en} ${art.title.km} ${art.category}`,
+    routePath: '/history',
   })),
 ];
 
 const fuse = new Fuse(SEARCH_CORPUS, {
+  includeScore: true,
   keys: [
     { name: 'titleEn', weight: 0.45 },
     { name: 'titleKm', weight: 0.45 },
-    { name: 'keywords', weight: 0.3 },
-    { name: 'subtitleEn', weight: 0.15 },
+    { name: 'keywords', weight: 0.32 },
+    { name: 'subtitleEn', weight: 0.14 },
   ],
-  threshold: 0.35,
+  threshold: 0.34,
   ignoreLocation: true,
   minMatchCharLength: 1,
 });
@@ -119,26 +214,62 @@ export interface GroupedSearchResults {
   stories: SearchItem[];
   artifacts: SearchItem[];
   districts: SearchItem[];
+  geography: SearchItem[];
+  history: SearchItem[];
   total: number;
 }
 
 export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResults {
-  const q = query.trim();
+  const q = query.trim().normalize('NFC');
   if (!q) {
-    return { provinces: [], landmarks: [], stories: [], artifacts: [], districts: [], total: 0 };
+    return {
+      provinces: [],
+      landmarks: [],
+      stories: [],
+      artifacts: [],
+      districts: [],
+      geography: [],
+      history: [],
+      total: 0,
+    };
   }
-  const hits = fuse.search(q, { limit: 40 }).map((r) => r.item);
-  const provinces = hits.filter((i) => i.type === 'province').slice(0, limitPerGroup);
-  const landmarks = hits.filter((i) => i.type === 'landmark').slice(0, limitPerGroup);
-  const stories = hits.filter((i) => i.type === 'story').slice(0, 3);
-  const artifacts = hits.filter((i) => i.type === 'artifact').slice(0, 3);
-  const districts = hits.filter((i) => i.type === 'district').slice(0, limitPerGroup);
+  const hits = fuse.search(q, { limit: 80 });
+  const scored = hits.map((r) => ({ item: r.item, score: r.score ?? 1 }));
+  const byType = (type: SearchItem['type'], limit: number) =>
+    scored
+      .filter((r) => r.item.type === type)
+      .sort((a, b) => {
+        // Keep clearly stronger text matches first; break close ties favoring iconic UNESCO / flagship landmarks
+        if (Math.abs(a.score - b.score) > 0.08) return a.score - b.score;
+        const aBoost = a.item.id === 'bayon' || a.item.id === 'angkor-wat' || a.item.id === 'ta-prohm' ? -0.05 : 0;
+        const bBoost = b.item.id === 'bayon' || b.item.id === 'angkor-wat' || b.item.id === 'ta-prohm' ? -0.05 : 0;
+        return a.score + aBoost - (b.score + bBoost);
+      })
+      .slice(0, limit)
+      .map((r) => r.item);
+
+  const provinces = byType('province', limitPerGroup);
+  const landmarks = byType('landmark', limitPerGroup);
+  const stories = byType('story', 3);
+  const artifacts = byType('artifact', 3);
+  const districts = byType('district', limitPerGroup);
+  const geography = byType('geography', 4);
+  const history = byType('history', 4);
   return {
     provinces,
     landmarks,
     stories,
     artifacts,
     districts,
-    total: provinces.length + landmarks.length + stories.length + artifacts.length + districts.length,
+    geography,
+    history,
+    total:
+      provinces.length +
+      landmarks.length +
+      stories.length +
+      artifacts.length +
+      districts.length +
+      geography.length +
+      history.length,
   };
 }

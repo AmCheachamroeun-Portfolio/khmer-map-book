@@ -1,3 +1,5 @@
+import { EXPANSION_GLOSSARY_TERMS } from '@/data/glossary-expansion';
+import { EXPANSION_QUIZ_QUESTIONS } from '@/data/quiz-expansion';
 import type { CuratedCollection, GlossaryTerm, QuizQuestion } from '@/schemas/experiences.schema';
 
 export const CURATED_COLLECTIONS: CuratedCollection[] = [
@@ -63,7 +65,7 @@ export const CURATED_COLLECTIONS: CuratedCollection[] = [
   },
 ];
 
-export const GLOSSARY_TERMS: GlossaryTerm[] = [
+const BASE_GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     id: 'province',
     term: { en: 'Province (Khaet / ខេត្ត)', km: 'ខេត្ត (Province)' },
@@ -192,7 +194,13 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   },
 ];
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
+const seenGlossaryIds = new Set(BASE_GLOSSARY_TERMS.map((g) => g.id));
+export const GLOSSARY_TERMS: GlossaryTerm[] = [
+  ...BASE_GLOSSARY_TERMS,
+  ...EXPANSION_GLOSSARY_TERMS.filter((g) => !seenGlossaryIds.has(g.id)),
+];
+
+const BASE_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-highest-peak',
     mode: 'multiple-choice',
@@ -442,4 +450,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     },
     sourceId: 'apsara-authority',
   },
+];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  ...BASE_QUIZ_QUESTIONS,
+  ...EXPANSION_QUIZ_QUESTIONS,
 ];

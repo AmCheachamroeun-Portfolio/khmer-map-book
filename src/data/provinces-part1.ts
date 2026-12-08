@@ -465,7 +465,7 @@ export const PROVINCES_PART_1: ProvinceProfile[] = [
     populationDensity: 131.7,
     overview: {
       en: 'Bridging the central plains west of Phnom Penh and the rugged eastern Cardamom massif, Kampong Speu is home to Cambodia’s highest peak—Phnom Aural (1,813 m)—pine-forested Kirirom National Park, and Cambodia’s most celebrated palm sugar.',
-      km: 'ភ្ជាប់ពីវាលទំនាបកណ្តាលទៅជួរភ្នំក្រវាញ ខេត្តកំពង់ស្ពឺមានកំពូលភ្នំខ្ពស់ជាងគេនៅកម្ពុជាគឺភ្នំឱរ៉ាល់ (១,៨១៣ ម៉ែត្រ) ឧទ្យានជាតិគិរីរម្យ និងស្ករត្នោតដ៏ល្បីល្បាញ។',
+      km: 'ភ្ជាប់ពីវាលទំនាបកណ្ដាលទៅជួរភ្នំក្រវាញ ខេត្តកំពង់ស្ពឺមានកំពូលភ្នំខ្ពស់ជាងគេនៅកម្ពុជាគឺភ្នំឱរ៉ាល់ (១,៨១៣ ម៉ែត្រ) ឧទ្យានជាតិគិរីរម្យ និងស្ករត្នោតដ៏ល្បីល្បាញ។',
     },
     geography: {
       terrain: {
@@ -536,7 +536,7 @@ export const PROVINCES_PART_1: ProvinceProfile[] = [
     populationDensity: 58.4,
     overview: {
       en: 'Cambodia’s second-largest province by land area lies at the geographic heart of the nation. Along the Stung Sen River stand the 7th-century brick towers of Sambor Prei Kuk—ancient Ishanapura, capital of Chenla and a UNESCO World Heritage Site.',
-      km: 'ជាខេត្តធំជាងគេទីពីររបស់កម្ពុជា ខេត្តកំពង់ធំស្ថិតនៅចំកណ្តាលប្រទេស និងជាទីតាំងនៃប្រាសាទសំបូរព្រៃគុក (អតីតរាជធានីឦសានបុរៈសម័យចេនឡា) ដែលជាបេតិកភណ្ឌពិភពលោក UNESCO។',
+      km: 'ជាខេត្តធំជាងគេទីពីររបស់កម្ពុជា ខេត្តកំពង់ធំស្ថិតនៅចំកណ្ដាលប្រទេស និងជាទីតាំងនៃប្រាសាទសំបូរព្រៃគុក (អតីតរាជធានីឦសានបុរៈសម័យចេនឡា) ដែលជាបេតិកភណ្ឌពិភពលោក UNESCO។',
     },
     geography: {
       terrain: {
@@ -589,7 +589,7 @@ export const PROVINCES_PART_1: ProvinceProfile[] = [
       ],
       transport: {
         en: 'Midway hub along National Road 6 connecting Phnom Penh and Siem Reap.',
-        km: 'ស្ថិតនៅពាក់កណ្តាលផ្លូវជាតិលេខ ៦ រវាងភ្នំពេញ និងសៀមរាប។',
+        km: 'ស្ថិតនៅពាក់កណ្ដាលផ្លូវជាតិលេខ ៦ រវាងភ្នំពេញ និងសៀមរាប។',
       },
     },
     sourceIds: ['nis-cips-2024', 'unesco-sambor', 'geoboundaries-khm'],
@@ -668,7 +668,7 @@ export const PROVINCES_PART_1: ProvinceProfile[] = [
   },
   {
     id: 'kandal',
-    name: { en: 'Kandal', km: 'កណ្តាល' },
+    name: { en: 'Kandal', km: 'កណ្ដាល' },
     isoCode: 'KH-8',
     capital: { en: 'Ta Khmau', km: 'តាខ្មៅ' },
     region: 'plains',
@@ -679,7 +679,7 @@ export const PROVINCES_PART_1: ProvinceProfile[] = [
     populationDensity: 425.4,
     overview: {
       en: 'Completely encircling Phnom Penh, Kandal is Cambodia’s second most populous administrative division, defined by fertile river islands (Koh Dach), historic pagodas, and the former royal capital of Oudong.',
-      km: 'ហ៊ុមព័ទ្ធជុំវិញរាជធានីភ្នំពេញ ខេត្តកណ្តាលជាខេត្តដែលមានប្រជាជនច្រើនជាងគេទីពីរ ល្បីល្បាញដោយកោះតម្បាញសូត្រ (កោះដាច់) និងអតីតរាជធានីឧត្តុង្គ។',
+      km: 'ហ៊ុមព័ទ្ធជុំវិញរាជធានីភ្នំពេញ ខេត្តកណ្ដាលជាខេត្តដែលមានប្រជាជនច្រើនជាងគេទីពីរ ល្បីល្បាញដោយកោះតម្បាញសូត្រ (កោះដាច់) និងអតីតរាជធានីឧត្តុង្គ។',
     },
     geography: {
       terrain: {
@@ -731,7 +731,7 @@ export const PROVINCES_PART_1: ProvinceProfile[] = [
       ],
       transport: {
         en: 'Crossed by all major national radial highways radiating from Phnom Penh.',
-        km: 'ផ្លូវជាតិសំខាន់ៗទាំងអស់ចេញពីភ្នំពេញឆ្លងកាត់ខេត្តកណ្តាល។',
+        km: 'ផ្លូវជាតិសំខាន់ៗទាំងអស់ចេញពីភ្នំពេញឆ្លងកាត់ខេត្តកណ្ដាល។',
       },
     },
     sourceIds: ['nis-cips-2024', 'unesco-tentative-kh', 'geoboundaries-khm'],

@@ -72,9 +72,17 @@ body,
 html[lang='km'] body,
 html[lang='km'] .font-editorial,
 .font-khmer {
-  font-family: 'Noto Sans Khmer', 'Inter', sans-serif;
+  font-family: 'Noto Sans Khmer', 'Khmer Sangam MN', 'Inter', sans-serif;
   line-height: 1.72;
-  letter-spacing: 0;
+  letter-spacing: 0 !important;
+}
+
+/* Never apply positive or negative tracking to Khmer Unicode clusters — prevents subscript/syllable separation */
+html[lang='km'] *,
+.font-khmer,
+.font-khmer * {
+  letter-spacing: 0 !important;
+  word-spacing: normal;
 }
 
 .tabular-nums {

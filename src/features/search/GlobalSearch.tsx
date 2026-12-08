@@ -7,6 +7,8 @@ import {
   Landmark,
   Map as MapIcon,
   MapPin,
+  Mountain,
+  ScrollText,
   Search,
   Sparkles,
   X,
@@ -36,6 +38,8 @@ export function GlobalSearch() {
     () => [
       ...grouped.provinces,
       ...grouped.landmarks,
+      ...grouped.geography,
+      ...grouped.history,
       ...grouped.districts,
       ...grouped.stories,
       ...grouped.artifacts,
@@ -84,6 +88,12 @@ export function GlobalSearch() {
       navigate(`/stories/${item.id}`);
     } else if (item.type === 'artifact') {
       navigate(`/museum/${item.id}`);
+    } else if (item.type === 'geography') {
+      navigate('/geography');
+      if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 9.8 });
+    } else if (item.type === 'history') {
+      navigate('/history');
+      if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 10.6 });
     }
   };
 
@@ -205,6 +215,18 @@ export function GlobalSearch() {
                     label: t('search.groups.landmarks'),
                     items: grouped.landmarks,
                     Icon: Landmark,
+                  },
+                  {
+                    key: 'geography',
+                    label: language === 'km' ? 'ភូមិសាស្ត្ររូបវន្ត និងធម្មជាតិ' : 'Rivers, Mountains & Parks',
+                    items: grouped.geography,
+                    Icon: Mountain,
+                  },
+                  {
+                    key: 'history',
+                    label: language === 'km' ? 'ប្រវត្តិសាស្ត្រ រាជធានី និងវប្បធម៌' : 'History, Figures & Culture',
+                    items: grouped.history,
+                    Icon: ScrollText,
                   },
                   {
                     key: 'stories',

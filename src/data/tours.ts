@@ -1,6 +1,7 @@
+import { EXPANSION_GUIDED_TOURS } from '@/data/tours-expansion';
 import type { GuidedTour } from '@/schemas/experiences.schema';
 
-export const GUIDED_TOURS: GuidedTour[] = [
+const BASE_GUIDED_TOURS: GuidedTour[] = [
   {
     id: 'unesco-world-heritage-cambodia',
     title: {
@@ -200,3 +201,5 @@ export const GUIDED_TOURS: GuidedTour[] = [
     sourceIds: ['moe-cambodia', 'odc-cambodia'],
   },
 ];
+
+export const GUIDED_TOURS: GuidedTour[] = [...BASE_GUIDED_TOURS, ...EXPANSION_GUIDED_TOURS];

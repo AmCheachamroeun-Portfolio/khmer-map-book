@@ -32,10 +32,12 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const language = useAtlasStore((s) => s.language);
+  const mapLabelMode = useAtlasStore((s) => s.mapLabelMode);
   const mapStyle = useAtlasStore((s) => s.mapStyle);
   const is3D = useAtlasStore((s) => s.is3D);
   const terrainExaggeration = useAtlasStore((s) => s.terrainExaggeration);
   const choroplethMetric = useAtlasStore((s) => s.choroplethMetric);
+  const setMapLabelMode = useAtlasStore((s) => s.setMapLabelMode);
   const setMapStyle = useAtlasStore((s) => s.setMapStyle);
   const setIs3D = useAtlasStore((s) => s.setIs3D);
   const setTerrainExaggeration = useAtlasStore((s) => s.setTerrainExaggeration);
@@ -79,11 +81,40 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
 
   return (
     <>
-      {/* Top-left coordinate readout & zoom level — keeps bottom-right attribution 100% clear */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 hidden items-center gap-1.5 sm:flex">
+      {/* Top-left coordinate readout, zoom level & independent Map Label Language selector */}
+      <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
         <CoordinateReadout />
-        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] tabular-nums backdrop-blur-md">
+        <div className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] tabular-nums backdrop-blur-md sm:block">
           Z {zoomLevel.toFixed(1)}
+        </div>
+        <div
+          role="group"
+          aria-label={language === 'km' ? 'ភាសាឈ្មោះលើផែនទី' : 'Map label language'}
+          className="pointer-events-auto flex items-center overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-[10px] font-semibold shadow-[var(--shadow-control)] backdrop-blur-md"
+        >
+          {(
+            [
+              ['en', 'EN'],
+              ['km', 'ខ្មែរ'],
+              ['bilingual', 'EN+ខ្មែរ'],
+            ] as const
+          ).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setMapLabelMode(mode)}
+              aria-pressed={mapLabelMode === mode}
+              className={cn(
+                'rounded px-1.5 py-0.5 transition',
+                mode !== 'en' && 'font-khmer',
+                mapLabelMode === mode
+                  ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -199,8 +230,8 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
         )}
       </div>
 
-      {/* Bottom-left compact style switcher & legend only — zero overlap with MapLibre attribution */}
-      <div className="pointer-events-none absolute bottom-16 left-3 z-10 flex flex-col items-start gap-2 md:bottom-4">
+      {/* Bottom-left compact style switcher & legend — sits above peek mobile bottom sheet */}
+      <div className="pointer-events-none absolute bottom-40 left-3 z-10 flex flex-col items-start gap-2 md:bottom-4">
         {styleMenuOpen && (
           <div className="pointer-events-auto w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-panel)]">
             <div className="grid grid-cols-1 gap-1">

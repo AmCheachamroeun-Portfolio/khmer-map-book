@@ -156,9 +156,6 @@ export function StoryMapsPanel() {
   }
 
   const progressPct = Math.round(((chapterIdx + 1) / activeStory.chapters.length) * 100);
-  const fullNarrationText = activeStory.chapters
-    .map((c) => `${tText(c.title, language)}. ${tText(c.body, language)}`)
-    .join(' ');
 
   const handleSaveOffline = async () => {
     const urls = activeStory.chapters.flatMap((c) => {
@@ -267,7 +264,24 @@ export function StoryMapsPanel() {
           </button>
         </div>
 
-        <AudioNarrationBar text={fullNarrationText} />
+        <AudioNarrationBar
+          articleId={`story:${activeStory.id}`}
+          titleEn={activeStory.title.en}
+          titleKm={activeStory.title.km}
+          textEn={`${activeStory.title.en}. ${activeStory.summary.en}\n${activeStory.chapters.map((c) => `${c.title.en}. ${c.body.en}`).join('\n')}`}
+          textKm={`${activeStory.title.km}។ ${activeStory.summary.km}\n${activeStory.chapters.map((c) => `${c.title.km}។ ${c.body.km}`).join('\n')}`}
+          sectionsEn={activeStory.chapters.map((c) => ({
+            id: c.id,
+            title: c.title.en,
+            text: `${c.title.en}. ${c.body.en}`,
+          }))}
+          sectionsKm={activeStory.chapters.map((c) => ({
+            id: c.id,
+            title: c.title.km,
+            text: `${c.title.km}។ ${c.body.km}`,
+          }))}
+          routePath={`/stories/${activeStory.id}`}
+        />
       </header>
 
       {/* Scroll-Driven Chapters */}

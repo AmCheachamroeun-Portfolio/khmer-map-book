@@ -8,6 +8,8 @@ export const enCommon = {
   nav: {
     atlas: 'Atlas',
     explore: 'Explore',
+    geography: 'Nature',
+    history: 'History',
     stories: 'Stories',
     tours: 'Tours',
     discover: 'Discover',

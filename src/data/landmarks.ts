@@ -1,10 +1,12 @@
 import { EXPANSION_LANDMARKS } from '@/data/landmarks-expansion';
 import { NATURE_AND_CULTURE_LANDMARKS } from '@/data/landmarks-nature-culture';
 import { TEMPLE_LANDMARKS } from '@/data/landmarks-temples';
+import { TEMPLES_EXPANSION_LANDMARKS } from '@/data/landmarks-temples-expansion';
 import type { Landmark, LandmarkCategory } from '@/schemas/atlas.schema';
 
 export const LANDMARKS: Landmark[] = [
   ...TEMPLE_LANDMARKS,
+  ...TEMPLES_EXPANSION_LANDMARKS,
   ...NATURE_AND_CULTURE_LANDMARKS,
   ...EXPANSION_LANDMARKS,
 ];

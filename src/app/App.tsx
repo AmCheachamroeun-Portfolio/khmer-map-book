@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { PersistentAudioPlayer } from '@/components/PersistentAudioPlayer';
 import i18n from '@/locales/i18n';
 import { AtlasLayout } from '@/layouts/AtlasLayout';
 import { useAtlasStore } from '@/stores/useAtlasStore';
@@ -55,6 +56,8 @@ export function App() {
       <ThemeAndLocaleSync />
       <Routes>
         <Route path="/" element={<AtlasLayout />} />
+        <Route path="/geography" element={<AtlasLayout />} />
+        <Route path="/history" element={<AtlasLayout />} />
         <Route path="/province/:id" element={<AtlasLayout />} />
         <Route path="/landmark/:id" element={<AtlasLayout />} />
         <Route path="/stories" element={<AtlasLayout />} />
@@ -109,6 +112,7 @@ export function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <PersistentAudioPlayer />
     </BrowserRouter>
   );
 }

@@ -14,8 +14,10 @@ import {
   Map as MapIcon,
   Monitor,
   Moon,
+  Mountain,
   Navigation,
   Ruler,
+  ScrollText,
   Sparkles,
   Sun,
 } from 'lucide-react';
@@ -60,6 +62,16 @@ const CambodiaQuizPanel = lazy(() =>
     default: m.CambodiaQuizPanel,
   })),
 );
+const PhysicalGeographyPanel = lazy(() =>
+  import('@/features/geography/PhysicalGeographyPanel').then((m) => ({
+    default: m.PhysicalGeographyPanel,
+  })),
+);
+const HistoryHeritagePanel = lazy(() =>
+  import('@/features/history/HistoryHeritagePanel').then((m) => ({
+    default: m.HistoryHeritagePanel,
+  })),
+);
 
 type SheetSnap = 'peek' | 'half' | 'full';
 
@@ -86,12 +98,22 @@ export function AtlasLayout() {
 
   const [mobileSnap, setMobileSnap] = useState<SheetSnap>('peek');
   const dragStartY = useRef<number | null>(null);
+  const desktopScrollRef = useRef<HTMLDivElement | null>(null);
+  const mobileScrollRef = useRef<HTMLDivElement | null>(null);
 
   const isProvinceRoute = location.pathname.startsWith('/province/');
   const isLandmarkRoute = location.pathname.startsWith('/landmark/');
   const isStoriesRoute = location.pathname === '/stories' || location.pathname.startsWith('/stories/');
+  const isGeographyRoute = location.pathname === '/geography';
+  const isHistoryRoute = location.pathname === '/history';
   const activeProvince = isProvinceRoute && id ? getProvinceById(id) : undefined;
   const activeLandmark = isLandmarkRoute && id ? getLandmarkById(id) : undefined;
+
+  // Reset sidebar scroll position cleanly on route / tab changes
+  useEffect(() => {
+    desktopScrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    mobileScrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname, id, activeSidebarTab]);
 
   // Synchronize URL routes & deep links with Zustand selection & document title
   useEffect(() => {
@@ -111,6 +133,14 @@ export function AtlasLayout() {
       setSidebarTab('explore');
       setMobileSnap('half');
       document.title = `${activeProvince.name.en} (${activeProvince.name.km}) — Khmer Map Book`;
+    } else if (isGeographyRoute) {
+      setSidebarTab('geography');
+      setMobileSnap('half');
+      document.title = 'Physical Geography, Rivers & Parks — Khmer Map Book';
+    } else if (isHistoryRoute) {
+      setSidebarTab('history');
+      setMobileSnap('half');
+      document.title = 'History, Kings, Capitals & Culture — Khmer Map Book';
     } else if (isStoriesRoute) {
       setSidebarTab('stories');
       setMobileSnap('half');
@@ -161,6 +191,8 @@ export function AtlasLayout() {
     path: string;
   }[] = [
     { id: 'explore', label: t('nav.explore'), Icon: MapIcon, path: '/' },
+    { id: 'geography', label: t('nav.geography'), Icon: Mountain, path: '/geography' },
+    { id: 'history', label: t('nav.history'), Icon: ScrollText, path: '/history' },
     { id: 'stories', label: t('nav.stories'), Icon: BookMarked, path: '/stories' },
     { id: 'tours', label: t('nav.tours'), Icon: Navigation, path: '/tours' },
     { id: 'discover', label: t('nav.discover'), Icon: Sparkles, path: '/discover' },
@@ -174,10 +206,10 @@ export function AtlasLayout() {
 
   const mobileTabs = [
     navTabs[0], // Explore
-    navTabs[1], // Stories
-    navTabs[3], // Discover
-    navTabs[4], // Layers
-    navTabs[9], // Saved
+    navTabs[1], // Geography / Nature
+    navTabs[2], // History
+    navTabs[3], // Stories
+    navTabs[11], // Saved
   ];
 
   const cycleTheme = () => {
@@ -191,6 +223,20 @@ export function AtlasLayout() {
   );
 
   const renderPanelContent = () => {
+    if (activeSidebarTab === 'geography') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <PhysicalGeographyPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'history') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <HistoryHeritagePanel />
+        </Suspense>
+      );
+    }
     if (activeSidebarTab === 'stories') {
       return (
         <Suspense fallback={panelFallback}>
@@ -267,12 +313,34 @@ export function AtlasLayout() {
               onClick={() => setSidebarTab('explore')}
               className={cn(
                 'rounded-md px-2.5 py-1.5 transition',
-                !isStoriesRoute
+                !isStoriesRoute && !isGeographyRoute && !isHistoryRoute
                   ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
             >
               {t('nav.atlas')}
+            </Link>
+            <Link
+              to="/geography"
+              className={cn(
+                'rounded-md px-2.5 py-1.5 transition',
+                isGeographyRoute
+                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              {t('nav.geography')}
+            </Link>
+            <Link
+              to="/history"
+              className={cn(
+                'rounded-md px-2.5 py-1.5 transition',
+                isHistoryRoute
+                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              {t('nav.history')}
             </Link>
             <Link
               to="/stories"
@@ -407,7 +475,7 @@ export function AtlasLayout() {
             sidebarOpen ? 'w-[390px] lg:w-[420px]' : 'w-0 overflow-hidden border-r-0',
           )}
         >
-          <div className="h-full overflow-y-auto px-4 pt-4">
+          <div ref={desktopScrollRef} className="h-full overflow-y-auto px-4 pt-4">
             <ErrorBoundary>{renderPanelContent()}</ErrorBoundary>
           </div>
         </aside>
@@ -476,7 +544,7 @@ export function AtlasLayout() {
                   : t('overview.nationalTitle')}
             </span>
           </button>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+          <div ref={mobileScrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
             <ErrorBoundary>{renderPanelContent()}</ErrorBoundary>
           </div>
         </section>

@@ -119,10 +119,6 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
     }
   };
 
-  const narrationText = province
-    ? `${tText(province.name, language)}. ${tText(province.overview, language)} ${tText(province.geography.terrain, language)} ${tText(province.historyAndCulture.summary, language)}`
-    : `${tText(landmark!.name, language)}. ${tText(landmark!.summary, language)} ${tText(landmark!.history, language)} ${tText(landmark!.culturalSignificance, language)}`;
-
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Editorial Sticky Header with Reading Progress Line */}
@@ -223,7 +219,22 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
           </p>
 
           <div className="pt-2">
-            <AudioNarrationBar text={narrationText} />
+            <AudioNarrationBar
+              articleId={province ? `province:${province.id}` : `landmark:${landmark!.id}`}
+              titleEn={province ? province.name.en : landmark!.name.en}
+              titleKm={province ? province.name.km : landmark!.name.km}
+              textEn={
+                province
+                  ? `${province.name.en}. ${province.overview.en} ${province.historyAndCulture.summary.en}`
+                  : `${landmark!.name.en}. ${landmark!.summary.en} ${landmark!.history.en}`
+              }
+              textKm={
+                province
+                  ? `${province.name.km}។ ${province.overview.km} ${province.historyAndCulture.summary.km}`
+                  : `${landmark!.name.km}។ ${landmark!.summary.km} ${landmark!.history.km}`
+              }
+              routePath={province ? `/book/province/${province.id}` : `/book/landmark/${landmark!.id}`}
+            />
           </div>
         </header>
 

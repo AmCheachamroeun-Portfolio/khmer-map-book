@@ -7,7 +7,12 @@ import {
   GLOSSARY_TERMS,
   QUIZ_QUESTIONS,
 } from '@/data/discover-glossary-quiz';
-import { DISTRICTS } from '@/data/districts';
+import { ALL_OFFICIAL_DISTRICTS, DISTRICTS, POST_2014_DISTRICT_RECORDS } from '@/data/districts';
+import { AUTHORITATIVE_PROVINCES } from '@/data/geographic-names';
+import { HISTORICAL_FIGURES } from '@/data/historical-figures';
+import { ANCIENT_CAPITALS } from '@/data/ancient-capitals';
+import { CULTURAL_ARTICLES, UNESCO_HERITAGE_ENTRIES } from '@/data/culture-and-unesco';
+import { PHYSICAL_FEATURES } from '@/data/physical-geography';
 import { HISTORICAL_COMPARISONS, HISTORICAL_MEDIA } from '@/data/historical-comparisons';
 import { HISTORICAL_PERIODS } from '@/data/historical-periods';
 import { LANDMARKS, LANDMARKS_BY_ID } from '@/data/landmarks';
@@ -234,5 +239,29 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
 
     const wrongSchema = parseAtlasBackup(JSON.stringify({ app: 'other-app', schemaVersion: 99 }));
     expect(wrongSchema.ok).toBe(false);
+  });
+
+  it('verifies authoritative Khmer spellings, Unicode NFC normalization, and 2023/2024 ADM2 reconciliation', () => {
+    expect(AUTHORITATIVE_PROVINCES['tboung-khmum']?.nameKm).toBe('ត្បូងឃ្មុំ');
+    expect(AUTHORITATIVE_PROVINCES['tboung-khmum']?.fullAdminNameKm).toBe('ខេត្តត្បូងឃ្មុំ');
+    expect(AUTHORITATIVE_PROVINCES['kandal']?.nameKm).toBe('កណ្ដាល');
+    expect(AUTHORITATIVE_PROVINCES['phnom-penh']?.fullAdminNameKm).toBe('រាជធានីភ្នំពេញ');
+
+    for (const auth of Object.values(AUTHORITATIVE_PROVINCES)) {
+      expect(auth.nameKm).toBe(auth.nameKm.normalize('NFC'));
+      expect(auth.fullAdminNameKm).toBe(auth.fullAdminNameKm.normalize('NFC'));
+    }
+
+    // 197 (2014 polygons) + 12 post-2014 = 209 (208 in Oct 2023 Gazetteer)
+    expect(DISTRICTS).toHaveLength(197);
+    expect(POST_2014_DISTRICT_RECORDS).toHaveLength(12);
+    expect(ALL_OFFICIAL_DISTRICTS).toHaveLength(209);
+    expect(ALL_OFFICIAL_DISTRICTS.every((d) => Boolean(d.nameKm && d.nameKm !== d.nameEn))).toBe(true);
+
+    expect(PHYSICAL_FEATURES.length).toBeGreaterThanOrEqual(20);
+    expect(HISTORICAL_FIGURES.length).toBeGreaterThanOrEqual(15);
+    expect(ANCIENT_CAPITALS.length).toBeGreaterThanOrEqual(10);
+    expect(CULTURAL_ARTICLES.length).toBeGreaterThanOrEqual(10);
+    expect(UNESCO_HERITAGE_ENTRIES.filter((u) => u.recognitionType === 'world-heritage')).toHaveLength(5);
   });
 });

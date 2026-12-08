@@ -118,7 +118,6 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
   };
 
   const hasExtraMediaTabs = Boolean(model || panorama);
-  const narrationText = `${tText(landmark.name, language)}. ${tText(landmark.summary, language)} ${tText(landmark.history, language)}`;
 
   return (
     <div className="space-y-4 pb-8">
@@ -336,8 +335,15 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         <PhotoGallery photos={photos} />
       )}
 
-      {/* Audio Narration Bar */}
-      <AudioNarrationBar text={narrationText} />
+      {/* Shared Bilingual Audio Guide Bar */}
+      <AudioNarrationBar
+        articleId={`landmark:${landmark.id}`}
+        titleEn={landmark.name.en}
+        titleKm={landmark.name.km}
+        textEn={`${landmark.name.en}. ${landmark.summary.en} ${landmark.history.en} ${landmark.culturalSignificance.en}`}
+        textKm={`${landmark.name.km}។ ${landmark.summary.km} ${landmark.history.km} ${landmark.culturalSignificance.km}`}
+        routePath={`/landmark/${landmark.id}`}
+      />
 
       {/* Core Narrative */}
       <section className="space-y-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">

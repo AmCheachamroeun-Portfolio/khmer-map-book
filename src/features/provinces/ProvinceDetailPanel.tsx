@@ -18,10 +18,11 @@ import {
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { PhotoGallery } from '@/components/PhotoGallery';
+import { getCommunesByProvince, getVillagesByCommune } from '@/data/admin-hierarchy';
 import { getDistrictsByProvince } from '@/data/districts';
 import { getLandmarksByProvince, LANDMARK_CATEGORY_META } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
-import { PROVINCES_BY_ID, REGION_LABELS } from '@/data/provinces';
+import { getAuthoritativeProvinceName, PROVINCES_BY_ID, REGION_LABELS } from '@/data/provinces';
 import { DATA_SOURCES } from '@/data/sources';
 import type { ProvinceProfile } from '@/schemas/atlas.schema';
 import {
@@ -59,10 +60,13 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
 
   useEffect(() => {
     setSavedOffline(isSavedOffline('province', province.id));
+    setActiveTab('overview');
   }, [province.id]);
 
+  const authName = getAuthoritativeProvinceName(province.id);
   const photos = getProvincePhotos(province.id);
   const districts = getDistrictsByProvince(province.id);
+  const communes = getCommunesByProvince(province.id);
   const landmarks = getLandmarksByProvince(province.id);
   const isFav = favoriteProvinces.includes(province.id);
   const isCompared = comparedProvinceIds.includes(province.id);
@@ -91,7 +95,13 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
     }
   };
 
-  const narrationText = `${tText(province.name, language)}. ${tText(province.overview, language)} ${tText(province.historyAndCulture.summary, language)}`;
+  const fullTitle =
+    language === 'km'
+      ? (authName?.fullAdminNameKm ?? province.name.km)
+      : (authName?.fullAdminNameEn ?? province.name.en);
+
+  const narrationTextEn = `${authName?.fullAdminNameEn ?? province.name.en}. ${province.overview.en} ${province.historyAndCulture.summary.en}`;
+  const narrationTextKm = `${authName?.fullAdminNameKm ?? province.name.km}។ ${province.overview.km} ${province.historyAndCulture.summary.km}`;
 
   return (
     <div className="space-y-4 pb-8">
@@ -106,12 +116,10 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
           {t('levels.country')}
         </button>
         <ChevronRight className="h-3 w-3" />
-        <span className="truncate font-medium text-[var(--text-primary)]">
-          {tText(province.name, language)}
-        </span>
+        <span className="truncate font-medium text-[var(--text-primary)]">{fullTitle}</span>
       </nav>
 
-      {/* Cover Photograph */}
+      {/* Cover Photograph with High-Contrast Editorial Scrim */}
       {photos[0] && (
         <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
           <img
@@ -119,15 +127,19 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             alt={language === 'km' ? photos[0].altKm : photos[0].altEn}
             className="aspect-[16/9] w-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3.5 pt-8 pb-3 text-white">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3.5 pt-10 pb-3 text-white">
             <div className="text-[10px] font-medium uppercase tracking-widest text-[#e6d6bc]">
-              {province.isoCode} · {tText(REGION_LABELS[province.region], language)}
+              {province.isoCode}
+              {authName?.ncddCode ? ` · NCDD ${authName.ncddCode}` : ''} ·{' '}
+              {tText(REGION_LABELS[province.region], language)}
             </div>
-            <h1 className="font-editorial text-2xl font-semibold leading-tight">
+            <h1 className="font-editorial text-2xl leading-tight font-semibold">
               {tText(province.name, language)}
             </h1>
-            <div className="text-xs text-white/85">
-              {language === 'km' ? province.name.en : province.name.km}
+            <div className="text-xs text-white/90">
+              {language === 'km'
+                ? `${authName?.fullAdminNameKm ?? province.name.km} · ${authName?.nameEn ?? province.name.en}`
+                : `${authName?.fullAdminNameKm ?? province.name.km} · ${authName?.fullAdminNameEn ?? province.name.en}`}
             </div>
           </div>
         </div>
@@ -175,7 +187,15 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
           type="button"
           onClick={() => void handleToggleOffline()}
           aria-pressed={savedOffline}
-          title={savedOffline ? 'Saved for offline reading' : 'Save chapter for offline reading'}
+          title={
+            savedOffline
+              ? language === 'km'
+                ? 'បានរក្សាទុកសម្រាប់អានក្រៅបណ្ដាញ'
+                : 'Saved for offline reading'
+              : language === 'km'
+                ? 'រក្សាទុកជំពូកសម្រាប់អានក្រៅបណ្ដាញ'
+                : 'Save chapter for offline reading'
+          }
           className={cn(
             'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
             savedOffline
@@ -191,7 +211,9 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       <dl className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-2.5">
         <div className="pr-2">
           <dt className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-            Pop. ({province.population.year})
+            {language === 'km'
+              ? `ប្រជាជន (${province.population.year})`
+              : `Pop. (${province.population.year})`}
           </dt>
           <dd className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
             {formatNumber(province.population.total, language)}
@@ -202,7 +224,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             {t('overview.areaLabel')}
           </dt>
           <dd className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-            {formatNumber(province.areaKm2, language)} km²
+            {formatNumber(province.areaKm2, language)} {language === 'km' ? 'គ.ម²' : 'km²'}
           </dd>
         </div>
         <div className="pl-2">
@@ -210,32 +232,45 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             {t('overview.densityLabel')}
           </dt>
           <dd className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-            {formatDecimal(province.populationDensity, 1)} /km²
+            {formatDecimal(province.populationDensity, 1)} {language === 'km' ? '/គ.ម²' : '/km²'}
           </dd>
         </div>
       </dl>
 
-      {/* Active District Banner (Level 3) */}
+      {/* Active District Banner (Level 2) */}
       {activeDistrict && (
         <div className="rounded-lg border border-[var(--accent-bronze)]/50 bg-[var(--accent-bronze)]/10 p-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-bronze)]">
                 {t(`levels.${activeDistrict.adminType}`)} · ADM2
+                {activeDistrict.establishedYear ? ` · Est. ${activeDistrict.establishedYear}` : ''}
               </div>
               <div className="text-sm font-semibold text-[var(--text-primary)]">
-                {activeDistrict.nameEn}
+                {language === 'km'
+                  ? (activeDistrict.fullAdminNameKm ?? activeDistrict.nameKm ?? activeDistrict.nameEn)
+                  : activeDistrict.nameEn}
+              </div>
+              <div className="text-[11px] text-[var(--text-secondary)]">
+                {language === 'km'
+                  ? activeDistrict.nameEn
+                  : (activeDistrict.fullAdminNameKm ?? activeDistrict.nameKm)}
               </div>
               <div className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
                 {formatCoords(activeDistrict.centroid)}
               </div>
+              {activeDistrict.subDecreeNote && (
+                <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                  {activeDistrict.subDecreeNote}
+                </p>
+              )}
             </div>
             <button
               type="button"
               onClick={() => selectDistrict(null)}
               className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             >
-              Clear
+              {language === 'km' ? 'បិទ' : 'Clear'}
             </button>
           </div>
         </div>
@@ -277,7 +312,13 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       {/* Tab Content */}
       {activeTab === 'overview' && (
         <div className="space-y-4">
-          <AudioNarrationBar text={narrationText} />
+          <AudioNarrationBar
+            articleId={`province:${province.id}`}
+            titleEn={authName?.fullAdminNameEn ?? province.name.en}
+            titleKm={authName?.fullAdminNameKm ?? province.name.km}
+            textEn={narrationTextEn}
+            textKm={narrationTextKm}
+          />
 
           <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
             {tText(province.overview, language)}
@@ -289,11 +330,25 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
               <div className="font-medium text-[var(--text-primary)]">
                 {tText(province.capital, language)}
               </div>
-              <div className="text-[var(--text-muted)]">2019 Census</div>
-              <div className="font-medium text-[var(--text-primary)] tabular-nums">
-                {formatNumber(province.population.census2019, language)} (NIS)
+              <div className="text-[var(--text-muted)]">
+                {language === 'km' ? 'ជំរឿនឆ្នាំ ២០១៩' : '2019 Census'}
               </div>
-              <div className="text-[var(--text-muted)]">Coordinates</div>
+              <div className="font-medium text-[var(--text-primary)] tabular-nums">
+                {formatNumber(province.population.census2019, language)}{' '}
+                {language === 'km' ? '(វិទ្យាស្ថានជាតិស្ថិតិ)' : '(NIS)'}
+              </div>
+              <div className="text-[var(--text-muted)]">
+                {language === 'km' ? 'ស្រុក-ក្រុង-ខណ្ឌ (២០២៣)' : 'ADM2 Units (2023)'}
+              </div>
+              <div className="font-medium text-[var(--text-primary)] tabular-nums">
+                {authName?.gazetteer2023DistrictCount ?? districts.length}
+                {authName && authName.gazetteer2024DistrictCount > authName.gazetteer2023DistrictCount
+                  ? ` (${authName.gazetteer2024DistrictCount} in 2024)`
+                  : ''}
+              </div>
+              <div className="text-[var(--text-muted)]">
+                {language === 'km' ? 'កូអរដោនេ' : 'Coordinates'}
+              </div>
               <div className="font-medium text-[var(--text-primary)] tabular-nums">
                 {formatCoords(province.coordinates)}
               </div>
@@ -318,12 +373,29 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             </div>
           </div>
 
-          <section className="space-y-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              {t('detail.photography')}
-            </h2>
-            <PhotoGallery photos={photos} />
-          </section>
+          {photos.length > 1 ? (
+            <section className="space-y-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {t('detail.photography')}
+              </h2>
+              <PhotoGallery photos={photos} />
+            </section>
+          ) : photos[0] ? (
+            <div className="text-[11px] text-[var(--text-muted)]">
+              <span className="font-medium text-[var(--text-secondary)]">
+                {t('detail.photoCredits')}:{' '}
+              </span>
+              {photos[0].photographer} ({photos[0].license}) ·{' '}
+              <a
+                href={photos[0].sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[var(--accent-bronze)]"
+              >
+                Wikimedia Commons
+              </a>
+            </div>
+          ) : null}
 
           <section className="space-y-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -401,26 +473,36 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       )}
 
       {activeTab === 'districts' && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex items-start gap-2 rounded-lg bg-[var(--bg-canvas)] p-2.5 text-[11px] text-[var(--text-muted)]">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-mekong)]" />
-            <span>{t('detail.districtNotice')}</span>
+            <span>
+              {language === 'km'
+                ? 'ឈ្មោះស្រុក ក្រុង និងខណ្ឌយោងតាមបញ្ជីភូមិសាស្ត្រកម្ពុជាឆ្នាំ ២០២៣–២០២៤ (NCDD)។ ព្រំប្រទល់ពហុកោណយោងតាម geoBoundaries (២០១៤, ១៩៧ ស្រុក-ខណ្ឌ) ហើយអង្គភាពថ្មីក្រោយឆ្នាំ ២០១៤ បង្ហាញទីតាំងចំណុចដោយមិនប្រឌិតព្រំប្រទល់ឡើយ។'
+                : 'District, Municipality, and Khan names follow the 2023–2024 Cambodia Gazetteer (NCDD). Polygon geometries come from geoBoundaries (ADM2) (2014, 197 polygons); post-2014 creations are mapped by documented center without fabricating boundaries.'}
+            </span>
           </div>
+
           <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {districts.map((dist) => {
               const selected = dist.id === selectedDistrictId;
+              const isPost2014 = dist.boundaryStatus === 'post-2014-no-polygon';
               return (
                 <li key={dist.id}>
                   <button
                     type="button"
                     onClick={() => {
                       selectDistrict(dist.id, province.id);
-                      requestCamera({
-                        bounds: [
-                          [dist.bbox[0], dist.bbox[1]],
-                          [dist.bbox[2], dist.bbox[3]],
-                        ],
-                      });
+                      if (isPost2014) {
+                        requestCamera({ center: dist.centroid, zoom: 11.4 });
+                      } else {
+                        requestCamera({
+                          bounds: [
+                            [dist.bbox[0], dist.bbox[1]],
+                            [dist.bbox[2], dist.bbox[3]],
+                          ],
+                        });
+                      }
                     }}
                     className={cn(
                       'flex w-full items-center justify-between px-2 py-2.5 text-left text-xs transition',
@@ -432,9 +514,16 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
                     <div className="flex items-center gap-2">
                       <MapPin className="h-3.5 w-3.5 shrink-0 opacity-75" />
                       <div>
-                        <div className="font-medium">{dist.nameEn}</div>
-                        <div className="text-[10px] opacity-75">
-                          {t(`levels.${dist.adminType}`)}
+                        <div className="font-medium">
+                          {language === 'km'
+                            ? (dist.fullAdminNameKm ?? dist.nameKm ?? dist.nameEn)
+                            : dist.nameEn}
+                        </div>
+                        <div className="text-[10px] opacity-80">
+                          {language === 'km'
+                            ? dist.nameEn
+                            : `${dist.fullAdminNameKm ?? dist.nameKm ?? ''} · ${t(`levels.${dist.adminType}`)}`}
+                          {isPost2014 && dist.establishedYear ? ` · Est. ${dist.establishedYear}` : ''}
                         </div>
                       </div>
                     </div>
@@ -446,6 +535,65 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
               );
             })}
           </ul>
+
+          {/* Level 3 (Communes / Sangkats) & Level 4 (Villages) where verified records exist */}
+          {communes.length > 0 && (
+            <section className="space-y-2">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {language === 'km'
+                  ? `ឃុំ-សង្កាត់ និងភូមិសំខាន់ៗបានផ្ទៀងផ្ទាត់ (${communes.length})`
+                  : `Verified Communes, Sangkats & Villages (${communes.length})`}
+              </h3>
+              <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                {communes.map((cm) => {
+                  const villages = getVillagesByCommune(cm.id);
+                  return (
+                    <li key={cm.id} className="py-2.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => requestCamera({ center: cm.coordinates, zoom: 12.6 })}
+                            className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-forest)] hover:underline"
+                          >
+                            {language === 'km'
+                              ? `${cm.adminType === 'sangkat' ? 'សង្កាត់' : 'ឃុំ'}${cm.nameKm}`
+                              : `${cm.adminType === 'sangkat' ? 'Sangkat' : 'Commune'} ${cm.nameEn}`}
+                          </button>
+                          <span className="ml-1.5 text-[10px] text-[var(--text-muted)]">
+                            {language === 'km' ? cm.nameEn : cm.nameKm}
+                            {cm.ncddCode ? ` · #${cm.ncddCode}` : ''}
+                          </span>
+                        </div>
+                        <span className="shrink-0 text-[10px] text-[var(--text-muted)] tabular-nums">
+                          {cm.coordinates[1].toFixed(3)}°N
+                        </span>
+                      </div>
+                      {(cm.noteEn || cm.noteKm) && (
+                        <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                          {language === 'km' ? (cm.noteKm ?? cm.noteEn) : cm.noteEn}
+                        </p>
+                      )}
+                      {villages.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {villages.map((v) => (
+                            <button
+                              key={v.id}
+                              type="button"
+                              onClick={() => requestCamera({ center: v.coordinates, zoom: 13.5 })}
+                              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent-bronze)]"
+                            >
+                              {language === 'km' ? `ភូមិ${v.nameKm}` : `Phum ${v.nameEn}`}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
         </div>
       )}
 
@@ -522,7 +670,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
           {province.historyAndCulture.traditions.length > 0 && (
             <div>
               <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                Living Traditions
+                {language === 'km' ? 'ប្រពៃណី និងវប្បធម៌រស់រវើក' : 'Living Traditions'}
               </h3>
               <ul className="list-disc space-y-1 pl-4 text-xs">
                 {province.historyAndCulture.traditions.map((tr, i) => (
@@ -549,7 +697,9 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
           <p className="leading-relaxed">{tText(province.economy.summary, language)}</p>
           <div className="space-y-2.5 border-y border-[var(--border-subtle)] py-3 text-xs">
             <div>
-              <div className="font-semibold text-[var(--text-primary)]">Key Products</div>
+              <div className="font-semibold text-[var(--text-primary)]">
+                {language === 'km' ? 'ផលិតផលសំខាន់ៗ' : 'Key Products'}
+              </div>
               <ul className="mt-1 list-disc space-y-0.5 pl-4">
                 {province.economy.keyProducts.map((p, i) => (
                   <li key={i}>{tText(p, language)}</li>
