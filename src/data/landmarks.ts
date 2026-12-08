@@ -1,8 +1,13 @@
+import { EXPANSION_LANDMARKS } from '@/data/landmarks-expansion';
 import { NATURE_AND_CULTURE_LANDMARKS } from '@/data/landmarks-nature-culture';
 import { TEMPLE_LANDMARKS } from '@/data/landmarks-temples';
 import type { Landmark, LandmarkCategory } from '@/schemas/atlas.schema';
 
-export const LANDMARKS: Landmark[] = [...TEMPLE_LANDMARKS, ...NATURE_AND_CULTURE_LANDMARKS];
+export const LANDMARKS: Landmark[] = [
+  ...TEMPLE_LANDMARKS,
+  ...NATURE_AND_CULTURE_LANDMARKS,
+  ...EXPANSION_LANDMARKS,
+];
 
 export const LANDMARKS_BY_ID: Record<string, Landmark> = Object.fromEntries(
   LANDMARKS.map((l) => [l.id, l]),

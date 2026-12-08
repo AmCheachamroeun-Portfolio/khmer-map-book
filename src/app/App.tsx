@@ -8,6 +8,14 @@ const MapBookReader = lazy(() =>
   import('@/features/map-book/MapBookReader').then((m) => ({ default: m.MapBookReader })),
 );
 
+const DigitalMuseumPage = lazy(() =>
+  import('@/features/museum/DigitalMuseumPage').then((m) => ({ default: m.DigitalMuseumPage })),
+);
+
+const GlossaryPage = lazy(() =>
+  import('@/features/glossary/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
+);
+
 function ThemeAndLocaleSync() {
   const language = useAtlasStore((s) => s.language);
   const theme = useAtlasStore((s) => s.theme);
@@ -35,6 +43,12 @@ function ThemeAndLocaleSync() {
   return null;
 }
 
+const PageLoader = ({ label }: { label: string }) => (
+  <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
+    {label}
+  </div>
+);
+
 export function App() {
   return (
     <BrowserRouter>
@@ -43,21 +57,44 @@ export function App() {
         <Route path="/" element={<AtlasLayout />} />
         <Route path="/province/:id" element={<AtlasLayout />} />
         <Route path="/landmark/:id" element={<AtlasLayout />} />
+        <Route path="/stories" element={<AtlasLayout />} />
+        <Route path="/stories/:id" element={<AtlasLayout />} />
+        <Route path="/tours" element={<AtlasLayout />} />
+        <Route path="/discover" element={<AtlasLayout />} />
+        <Route path="/quiz" element={<AtlasLayout />} />
         <Route path="/compare" element={<AtlasLayout />} />
         <Route path="/timeline" element={<AtlasLayout />} />
         <Route path="/layers" element={<AtlasLayout />} />
         <Route path="/tools" element={<AtlasLayout />} />
         <Route path="/collections" element={<AtlasLayout />} />
         <Route
+          path="/museum"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Digital Heritage Museum…" />}>
+              <DigitalMuseumPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/museum/:id"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Digital Heritage Museum…" />}>
+              <DigitalMuseumPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/glossary"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Cultural & Geographic Glossary…" />}>
+              <GlossaryPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/book/province/:id"
           element={
-            <Suspense
-              fallback={
-                <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
-                  Opening Khmer Map Book…
-                </div>
-              }
-            >
+            <Suspense fallback={<PageLoader label="Opening Khmer Map Book…" />}>
               <MapBookReader mode="province" />
             </Suspense>
           }
@@ -65,13 +102,7 @@ export function App() {
         <Route
           path="/book/landmark/:id"
           element={
-            <Suspense
-              fallback={
-                <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
-                  Opening Khmer Map Book…
-                </div>
-              }
-            >
+            <Suspense fallback={<PageLoader label="Opening Khmer Map Book…" />}>
               <MapBookReader mode="landmark" />
             </Suspense>
           }

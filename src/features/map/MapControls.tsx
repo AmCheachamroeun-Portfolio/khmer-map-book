@@ -2,9 +2,11 @@ import { useState, type RefObject } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { useTranslation } from 'react-i18next';
 import {
+  Check,
   Compass,
   Home,
   Layers,
+  Link2,
   Maximize2,
   Minimize2,
   Minus,
@@ -27,7 +29,9 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
+  const language = useAtlasStore((s) => s.language);
   const mapStyle = useAtlasStore((s) => s.mapStyle);
   const is3D = useAtlasStore((s) => s.is3D);
   const terrainExaggeration = useAtlasStore((s) => s.terrainExaggeration);
@@ -39,17 +43,50 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
 
   const handleZoomIn = () => mapRef.current?.zoomIn({ duration: 280 });
   const handleZoomOut = () => mapRef.current?.zoomOut({ duration: 280 });
-  const handleResetNorth = () => mapRef.current?.easeTo({ bearing: 0, pitch: is3D ? 52 : 0, duration: 450 });
+  const handleResetNorth = () =>
+    mapRef.current?.easeTo({ bearing: 0, pitch: is3D ? 52 : 0, duration: 450 });
   const handleFullscreen = () => {
     if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+      void document.documentElement
+        .requestFullscreen()
+        .then(() => setIsFullscreen(true))
+        .catch(() => {});
     } else {
-      void document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+      void document
+        .exitFullscreen()
+        .then(() => setIsFullscreen(false))
+        .catch(() => {});
     }
+  };
+
+  const handleCopyMapLink = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    const c = map.getCenter();
+    const url = new URL(window.location.href);
+    url.searchParams.set('style', mapStyle);
+    url.searchParams.set('lat', c.lat.toFixed(4));
+    url.searchParams.set('lng', c.lng.toFixed(4));
+    url.searchParams.set('z', map.getZoom().toFixed(2));
+    url.searchParams.set('pitch', Math.round(map.getPitch()).toString());
+    url.searchParams.set('bearing', Math.round(map.getBearing()).toString());
+    url.searchParams.set('3d', is3D ? '1' : '0');
+    void navigator.clipboard?.writeText(url.toString()).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    });
   };
 
   return (
     <>
+      {/* Top-left coordinate readout & zoom level — keeps bottom-right attribution 100% clear */}
+      <div className="pointer-events-none absolute top-3 left-3 z-10 hidden items-center gap-1.5 sm:flex">
+        <CoordinateReadout />
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] tabular-nums backdrop-blur-md">
+          Z {zoomLevel.toFixed(1)}
+        </div>
+      </div>
+
       {/* Top-right floating map controls */}
       <div className="pointer-events-none absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
         <div className="pointer-events-auto flex flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-control)] backdrop-blur-md">
@@ -91,6 +128,27 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
             className="flex h-9 w-9 items-center justify-center border-b border-[var(--border-subtle)] text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
           >
             <Home className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyMapLink}
+            aria-label={language === 'km' ? 'ចម្លងតំណទិដ្ឋភាពផែនទី' : 'Copy shareable map view link'}
+            title={
+              copiedLink
+                ? language === 'km'
+                  ? 'បានចម្លងតំណ!'
+                  : 'Link copied!'
+                : language === 'km'
+                  ? 'ចម្លងតំណទិដ្ឋភាពផែនទី'
+                  : 'Copy shareable map view link'
+            }
+            className="flex h-9 w-9 items-center justify-center border-b border-[var(--border-subtle)] text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
+          >
+            {copiedLink ? (
+              <Check className="h-4 w-4 text-[var(--accent-forest)]" />
+            ) : (
+              <Link2 className="h-4 w-4" />
+            )}
           </button>
           <button
             type="button"
@@ -141,7 +199,7 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
         )}
       </div>
 
-      {/* Bottom-left style switcher, legend & coordinates */}
+      {/* Bottom-left compact style switcher & legend only — zero overlap with MapLibre attribution */}
       <div className="pointer-events-none absolute bottom-16 left-3 z-10 flex flex-col items-start gap-2 md:bottom-4">
         {styleMenuOpen && (
           <div className="pointer-events-auto w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-panel)]">
@@ -216,7 +274,7 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
           </div>
         )}
 
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-auto flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
@@ -239,12 +297,6 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
           >
             {t('map.legend.title')}
           </button>
-
-          <CoordinateReadout />
-
-          <div className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] tabular-nums backdrop-blur-md lg:block">
-            Z {zoomLevel.toFixed(1)}
-          </div>
         </div>
       </div>
     </>

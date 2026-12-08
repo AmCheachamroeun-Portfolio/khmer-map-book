@@ -4,18 +4,31 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Compass } from 'lucide-react';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
-import { buildLandmarksGeoJson, LANDMARKS } from '@/data/landmarks';
+import { buildLandmarksGeoJson, getLandmarkById, LANDMARKS } from '@/data/landmarks';
 import { hasLandmarkPhotos } from '@/data/media';
 import { PROVINCES, PROVINCES_BY_ID } from '@/data/provinces';
 import {
   AWS_TERRARIUM_TILES,
   createOfflineFallbackStyle,
   getMapStyleSpec,
+  MAP_STYLE_OPTIONS,
 } from '@/features/map/mapStyles';
 import { MapControls } from '@/features/map/MapControls';
-import { useAtlasStore, type ChoroplethMetric } from '@/stores/useAtlasStore';
+import { useAtlasStore, type ChoroplethMetric, type MapStyleId } from '@/stores/useAtlasStore';
 import { formatCoords, formatNumber } from '@/utils/format';
 import { isWebGLSupported } from '@/utils/geo';
+
+function getResponsiveFitPadding() {
+  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    return {
+      top: 44,
+      bottom: Math.round(window.innerHeight * 0.48),
+      left: 28,
+      right: 28,
+    };
+  }
+  return { top: 72, bottom: 72, left: 60, right: 60 };
+}
 
 // Module-level GeoJSON cache to avoid re-fetching across style switches
 const geoCache: Record<string, GeoJSON.FeatureCollection> = {};
@@ -120,10 +133,14 @@ export function CambodiaMap() {
   const cameraRequest = useAtlasStore((s) => s.cameraRequest);
   const measureMode = useAtlasStore((s) => s.measureMode);
   const measurePoints = useAtlasStore((s) => s.measurePoints);
+  const activePlanLandmarkIds = useAtlasStore((s) => s.activePlanLandmarkIds);
+  const elevationHoverCoord = useAtlasStore((s) => s.elevationHoverCoord);
+  const quizMapPickActive = useAtlasStore((s) => s.quizMapPickActive);
 
   const setHoveredProvinceId = useAtlasStore((s) => s.setHoveredProvinceId);
   const setCursorCoords = useAtlasStore((s) => s.setCursorCoords);
   const addMeasurePoint = useAtlasStore((s) => s.addMeasurePoint);
+  const setQuizPickedProvinceId = useAtlasStore((s) => s.setQuizPickedProvinceId);
 
   const isDark = resolvedTheme === 'dark' || mapStyle === 'dark';
 
@@ -144,24 +161,68 @@ export function CambodiaMap() {
   // Keep refs to latest values for native MapLibre event handlers without recreating map
   const stateRef = useRef({
     measureMode,
+    quizMapPickActive,
     language,
     navigate,
     addMeasurePoint,
     setHoveredProvinceId,
     setCursorCoords,
+    setQuizPickedProvinceId,
   });
   stateRef.current = {
     measureMode,
+    quizMapPickActive,
     language,
     navigate,
     addMeasurePoint,
     setHoveredProvinceId,
     setCursorCoords,
+    setQuizPickedProvinceId,
   };
 
-  // Mount MapLibre GL JS once
+  // Mount MapLibre GL JS once (respecting optional shareable URL camera & style params)
   useEffect(() => {
     if (!webglOk || !containerRef.current || mapRef.current) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const paramStyle = params.get('style') as MapStyleId | null;
+    if (paramStyle && MAP_STYLE_OPTIONS.some((o) => o.id === paramStyle)) {
+      useAtlasStore.getState().setMapStyle(paramStyle);
+    }
+    const param3d = params.get('3d');
+    if (param3d === '1' || param3d === 'true') {
+      useAtlasStore.getState().setIs3D(true);
+    } else if (param3d === '0' || param3d === 'false') {
+      useAtlasStore.getState().setIs3D(false);
+    }
+    const paramPlan = params.get('plan');
+    if (paramPlan) {
+      const ids = paramPlan.split(',').filter((id) => Boolean(getLandmarkById(id)));
+      if (ids.length > 0) {
+        const st = useAtlasStore.getState();
+        st.clearActivePlan();
+        for (const id of ids) st.addLandmarkToPlan(id);
+      }
+    }
+
+    const latNum = Number(params.get('lat'));
+    const lngNum = Number(params.get('lng'));
+    const zNum = Number(params.get('z'));
+    const pitchNum = Number(params.get('pitch'));
+    const bearingNum = Number(params.get('bearing'));
+
+    const initialCenter: [number, number] =
+      Number.isFinite(latNum) && Number.isFinite(lngNum) && latNum > 9 && latNum < 16 && lngNum > 101 && lngNum < 109
+        ? [lngNum, latNum]
+        : CAMBODIA_OVERVIEW.center;
+    const initialZoom = Number.isFinite(zNum) && zNum >= 5.2 && zNum <= 17.5 ? zNum : 6.6;
+    const initialPitch =
+      Number.isFinite(pitchNum) && pitchNum >= 0 && pitchNum <= 75
+        ? pitchNum
+        : useAtlasStore.getState().is3D
+          ? 52
+          : 0;
+    const initialBearing = Number.isFinite(bearingNum) ? bearingNum : 0;
 
     const initialStyle = getMapStyleSpec(
       useAtlasStore.getState().mapStyle,
@@ -171,11 +232,12 @@ export function CambodiaMap() {
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: initialStyle,
-      center: CAMBODIA_OVERVIEW.center,
-      zoom: 6.6,
+      center: initialCenter,
+      zoom: initialZoom,
       minZoom: 5.2,
       maxZoom: 17.5,
-      pitch: useAtlasStore.getState().is3D ? 52 : 0,
+      pitch: initialPitch,
+      bearing: initialBearing,
       maxPitch: 75,
       attributionControl: false,
     });
@@ -227,8 +289,24 @@ export function CambodiaMap() {
       popup.remove();
     });
 
-    // Click handler (measurement mode vs landmarks vs clusters vs provinces)
+    // Click handler (quiz map-pick vs measurement mode vs landmarks vs clusters vs provinces)
     map.on('click', (e) => {
+      if (stateRef.current.quizMapPickActive) {
+        if (map.getLayer('provinces-fill')) {
+          const provFeats = map.queryRenderedFeatures(e.point, {
+            layers: ['provinces-fill'],
+          });
+          if (provFeats.length > 0) {
+            const pid = provFeats[0].properties?.provinceId as string | undefined;
+            if (pid) {
+              stateRef.current.setQuizPickedProvinceId(pid);
+              return;
+            }
+          }
+        }
+        return;
+      }
+
       if (stateRef.current.measureMode !== 'off') {
         stateRef.current.addMeasurePoint([e.lngLat.lng, e.lngLat.lat]);
         return;
@@ -712,6 +790,73 @@ export function CambodiaMap() {
           },
         });
       }
+
+      // 7. Exploration Route Plan overlay (numbered stops & Mekong-blue dashed polyline)
+      if (!map.getSource('route-plan-source')) {
+        map.addSource('route-plan-source', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'route-plan-line',
+          type: 'line',
+          source: 'route-plan-source',
+          filter: ['==', ['geometry-type'], 'LineString'],
+          paint: {
+            'line-color': isDark ? '#73a3b8' : '#3b677a',
+            'line-width': 3,
+            'line-dasharray': [3, 2],
+          },
+        });
+        map.addLayer({
+          id: 'route-plan-stops',
+          type: 'circle',
+          source: 'route-plan-source',
+          filter: ['==', ['geometry-type'], 'Point'],
+          paint: {
+            'circle-radius': 10,
+            'circle-color': '#193c34',
+            'circle-stroke-color': '#f7f5ef',
+            'circle-stroke-width': 2,
+          },
+        });
+        if (map.getStyle()?.glyphs) {
+          map.addLayer({
+            id: 'route-plan-numbers',
+            type: 'symbol',
+            source: 'route-plan-source',
+            filter: ['==', ['geometry-type'], 'Point'],
+            layout: {
+              'text-field': ['to-string', ['get', 'order']],
+              'text-font': ['Noto Sans Bold'],
+              'text-size': 10,
+              'text-allow-overlap': true,
+            },
+            paint: {
+              'text-color': '#f7f5ef',
+            },
+          });
+        }
+      }
+
+      // 8. Elevation profile interactive hover marker
+      if (!map.getSource('elevation-hover-source')) {
+        map.addSource('elevation-hover-source', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'elevation-hover-dot',
+          type: 'circle',
+          source: 'elevation-hover-source',
+          paint: {
+            'circle-radius': 7,
+            'circle-color': '#d2ae75',
+            'circle-stroke-color': '#193c34',
+            'circle-stroke-width': 2.5,
+          },
+        });
+      }
     }
 
     void setupAtlasLayers();
@@ -938,6 +1083,56 @@ export function CambodiaMap() {
     src.setData({ type: 'FeatureCollection', features });
   }, [measurePoints, measureMode, styleLoadedTick]);
 
+  // Update route planner overlay geometry
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || styleLoadedTick === 0) return;
+    const src = map.getSource('route-plan-source') as GeoJSONSource | undefined;
+    if (!src) return;
+
+    const stops = activePlanLandmarkIds
+      .map((id) => getLandmarkById(id))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+    const features: GeoJSON.Feature[] = stops.map((lm, idx) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: lm.coordinates },
+      properties: { order: idx + 1, id: lm.id },
+    }));
+
+    if (stops.length >= 2) {
+      features.unshift({
+        type: 'Feature',
+        geometry: {
+          type: 'LineString',
+          coordinates: stops.map((s) => s.coordinates),
+        },
+        properties: {},
+      });
+    }
+
+    src.setData({ type: 'FeatureCollection', features });
+  }, [activePlanLandmarkIds, styleLoadedTick]);
+
+  // Update elevation hover marker
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || styleLoadedTick === 0) return;
+    const src = map.getSource('elevation-hover-source') as GeoJSONSource | undefined;
+    if (!src) return;
+
+    const features: GeoJSON.Feature[] = elevationHoverCoord
+      ? [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: elevationHoverCoord },
+            properties: {},
+          },
+        ]
+      : [];
+    src.setData({ type: 'FeatureCollection', features });
+  }, [elevationHoverCoord, styleLoadedTick]);
+
   // Execute camera fly-to / fitBounds requests
   useEffect(() => {
     const map = mapRef.current;
@@ -945,7 +1140,7 @@ export function CambodiaMap() {
 
     if (cameraRequest.bounds) {
       map.fitBounds(cameraRequest.bounds, {
-        padding: { top: 72, bottom: 72, left: 60, right: 60 },
+        padding: getResponsiveFitPadding(),
         pitch: cameraRequest.pitch ?? map.getPitch(),
         bearing: cameraRequest.bearing ?? 0,
         duration: 850,
@@ -975,7 +1170,7 @@ export function CambodiaMap() {
         [prov.bbox[2], prov.bbox[3]],
       ],
       {
-        padding: { top: 80, bottom: 80, left: 60, right: 60 },
+        padding: getResponsiveFitPadding(),
         duration: 850,
         maxZoom: 10.8,
       },
@@ -1008,7 +1203,21 @@ export function CambodiaMap() {
         data-testid="cambodia-map-canvas"
       />
 
-      {tileFallbackNotice && (
+      {quizMapPickActive && (
+        <div
+          role="status"
+          className="pointer-events-none absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-[var(--accent-bronze)] bg-[var(--accent-forest)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-on-primary)] shadow-[var(--shadow-control)]"
+        >
+          <Compass className="h-3.5 w-3.5 shrink-0 text-[var(--accent-sandstone)]" />
+          <span>
+            {language === 'km'
+              ? 'សូមចុចលើខេត្តនៅលើផែនទី ដើម្បីឆ្លើយសំណួរ'
+              : 'Click a province on the map to answer the quiz'}
+          </span>
+        </div>
+      )}
+
+      {tileFallbackNotice && !quizMapPickActive && (
         <div
           role="status"
           className="pointer-events-auto absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-primary)] shadow-sm backdrop-blur-md"

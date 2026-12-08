@@ -3,15 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Bookmark,
+  BookMarked,
   ChevronLeft,
   ChevronRight,
   Compass,
   GitCompareArrows,
+  GraduationCap,
   History,
   Layers,
+  Map as MapIcon,
   Monitor,
   Moon,
+  Navigation,
   Ruler,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -27,12 +32,32 @@ import { NationalOverviewPanel } from '@/features/provinces/NationalOverviewPane
 import { ProvinceDetailPanel } from '@/features/provinces/ProvinceDetailPanel';
 import { GlobalSearch } from '@/features/search/GlobalSearch';
 import { GeographicToolsPanel } from '@/features/tools/GeographicToolsPanel';
-import { useAtlasStore } from '@/stores/useAtlasStore';
+import { useAtlasStore, type SidebarTabId } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 
 const ProvinceComparisonPanel = lazy(() =>
   import('@/features/comparison/ProvinceComparisonPanel').then((m) => ({
     default: m.ProvinceComparisonPanel,
+  })),
+);
+const StoryMapsPanel = lazy(() =>
+  import('@/features/stories/StoryMapsPanel').then((m) => ({
+    default: m.StoryMapsPanel,
+  })),
+);
+const GuidedToursPanel = lazy(() =>
+  import('@/features/tours/GuidedToursPanel').then((m) => ({
+    default: m.GuidedToursPanel,
+  })),
+);
+const DiscoverPanel = lazy(() =>
+  import('@/features/discover/DiscoverPanel').then((m) => ({
+    default: m.DiscoverPanel,
+  })),
+);
+const CambodiaQuizPanel = lazy(() =>
+  import('@/features/quiz/CambodiaQuizPanel').then((m) => ({
+    default: m.CambodiaQuizPanel,
   })),
 );
 
@@ -64,6 +89,7 @@ export function AtlasLayout() {
 
   const isProvinceRoute = location.pathname.startsWith('/province/');
   const isLandmarkRoute = location.pathname.startsWith('/landmark/');
+  const isStoriesRoute = location.pathname === '/stories' || location.pathname.startsWith('/stories/');
   const activeProvince = isProvinceRoute && id ? getProvinceById(id) : undefined;
   const activeLandmark = isLandmarkRoute && id ? getLandmarkById(id) : undefined;
 
@@ -85,6 +111,22 @@ export function AtlasLayout() {
       setSidebarTab('explore');
       setMobileSnap('half');
       document.title = `${activeProvince.name.en} (${activeProvince.name.km}) — Khmer Map Book`;
+    } else if (isStoriesRoute) {
+      setSidebarTab('stories');
+      setMobileSnap('half');
+      document.title = 'Interactive Story Maps — Khmer Map Book';
+    } else if (location.pathname === '/tours') {
+      setSidebarTab('tours');
+      setMobileSnap('half');
+      document.title = 'Guided Geographic Tours — Khmer Map Book';
+    } else if (location.pathname === '/discover') {
+      setSidebarTab('discover');
+      setMobileSnap('half');
+      document.title = 'Curated Collections & Discover — Khmer Map Book';
+    } else if (location.pathname === '/quiz') {
+      setSidebarTab('quiz');
+      setMobileSnap('half');
+      document.title = 'Cambodia Knowledge Quiz — Khmer Map Book';
     } else if (location.pathname === '/compare') {
       setSidebarTab('compare');
       setMobileSnap('half');
@@ -100,9 +142,11 @@ export function AtlasLayout() {
     } else if (location.pathname === '/layers') {
       setSidebarTab('layers');
       setMobileSnap('half');
+      document.title = 'Map Layers — Khmer Map Book';
     } else if (location.pathname === '/tools') {
       setSidebarTab('tools');
       setMobileSnap('half');
+      document.title = 'Geographic Tools & Route Planner — Khmer Map Book';
     } else {
       selectProvince(null);
       document.title = 'Khmer Map Book — សៀវភៅផែនទីខ្មែរ | Every Place. Every Story.';
@@ -110,14 +154,31 @@ export function AtlasLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, id, searchParams.toString()]);
 
-  const navTabs = [
-    { id: 'explore', label: t('nav.explore'), Icon: Compass, path: '/' },
+  const navTabs: {
+    id: SidebarTabId;
+    label: string;
+    Icon: typeof Compass;
+    path: string;
+  }[] = [
+    { id: 'explore', label: t('nav.explore'), Icon: MapIcon, path: '/' },
+    { id: 'stories', label: t('nav.stories'), Icon: BookMarked, path: '/stories' },
+    { id: 'tours', label: t('nav.tours'), Icon: Navigation, path: '/tours' },
+    { id: 'discover', label: t('nav.discover'), Icon: Sparkles, path: '/discover' },
     { id: 'layers', label: t('nav.layers'), Icon: Layers, path: '/layers' },
     { id: 'timeline', label: t('nav.timeline'), Icon: History, path: '/timeline' },
     { id: 'compare', label: t('nav.compare'), Icon: GitCompareArrows, path: '/compare' },
     { id: 'tools', label: t('nav.tools'), Icon: Ruler, path: '/tools' },
+    { id: 'quiz', label: t('nav.quiz'), Icon: GraduationCap, path: '/quiz' },
     { id: 'collections', label: t('nav.collections'), Icon: Bookmark, path: '/collections' },
-  ] as const;
+  ];
+
+  const mobileTabs = [
+    navTabs[0], // Explore
+    navTabs[1], // Stories
+    navTabs[3], // Discover
+    navTabs[4], // Layers
+    navTabs[9], // Saved
+  ];
 
   const cycleTheme = () => {
     const order: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system'];
@@ -125,18 +186,44 @@ export function AtlasLayout() {
     setTheme(next);
   };
 
+  const panelFallback = (
+    <div className="py-10 text-center text-xs text-[var(--text-muted)]">Loading…</div>
+  );
+
   const renderPanelContent = () => {
+    if (activeSidebarTab === 'stories') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <StoryMapsPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'tours') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <GuidedToursPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'discover') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <DiscoverPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'quiz') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <CambodiaQuizPanel />
+        </Suspense>
+      );
+    }
     if (activeSidebarTab === 'layers') return <LayersPanel />;
     if (activeSidebarTab === 'timeline') return <HistoricalTimelinePanel />;
     if (activeSidebarTab === 'compare') {
       return (
-        <Suspense
-          fallback={
-            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
-              Loading comparison charts…
-            </div>
-          }
-        >
+        <Suspense fallback={panelFallback}>
           <ProvinceComparisonPanel />
         </Suspense>
       );
@@ -155,21 +242,65 @@ export function AtlasLayout() {
 
   return (
     <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Compact Application Header */}
+      {/* Editorial Application Header */}
       <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 sm:px-4">
-        <Link
-          to="/"
-          onClick={() => {
-            selectNational();
-            setSidebarTab('explore');
-          }}
-          className="shrink-0 focus-visible:rounded-md"
-        >
-          <BrandLogo compact className="sm:hidden" />
-          <BrandLogo className="hidden sm:flex" />
-        </Link>
+        <div className="flex items-center gap-5">
+          <Link
+            to="/"
+            onClick={() => {
+              selectNational();
+              setSidebarTab('explore');
+            }}
+            className="shrink-0 focus-visible:rounded-md"
+          >
+            <BrandLogo compact className="sm:hidden" />
+            <BrandLogo className="hidden sm:flex" />
+          </Link>
 
-        <div className="flex flex-1 justify-center px-1 sm:px-4">
+          {/* Desktop Primary Editorial Links */}
+          <nav
+            aria-label="Primary sections"
+            className="hidden items-center gap-1 border-l border-[var(--border-subtle)] pl-4 text-xs font-medium lg:flex"
+          >
+            <Link
+              to="/"
+              onClick={() => setSidebarTab('explore')}
+              className={cn(
+                'rounded-md px-2.5 py-1.5 transition',
+                !isStoriesRoute
+                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              {t('nav.atlas')}
+            </Link>
+            <Link
+              to="/stories"
+              className={cn(
+                'rounded-md px-2.5 py-1.5 transition',
+                isStoriesRoute
+                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              {t('nav.stories')}
+            </Link>
+            <Link
+              to="/museum"
+              className="rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            >
+              {t('nav.museum')}
+            </Link>
+            <Link
+              to="/glossary"
+              className="rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            >
+              {t('nav.glossary')}
+            </Link>
+          </nav>
+        </div>
+
+        <div className="flex flex-1 justify-center px-1 sm:px-3">
           <GlobalSearch />
         </div>
 
@@ -229,10 +360,10 @@ export function AtlasLayout() {
 
       {/* Main Map-First Workspace */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        {/* Desktop Left Navigation Rail */}
+        {/* Desktop Left Navigation Rail — w-[72px] prevents EN & Khmer label truncation */}
         <nav
           aria-label="Primary atlas tools"
-          className="z-20 hidden w-16 shrink-0 flex-col items-center gap-1 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3 md:flex"
+          className="z-20 hidden w-[72px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 md:flex"
         >
           {navTabs.map(({ id: tabId, label, Icon, path }) => {
             const active = activeSidebarTab === tabId && sidebarOpen;
@@ -255,14 +386,14 @@ export function AtlasLayout() {
                 aria-pressed={active}
                 title={label}
                 className={cn(
-                  'flex w-12 flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[10px] font-medium transition',
+                  'flex w-[60px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px] leading-tight font-medium',
                   active
                     ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                 )}
               >
-                <Icon className="h-4 w-4" />
-                <span className="max-w-[44px] truncate">{label}</span>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="max-w-[56px] truncate">{label}</span>
               </button>
             );
           })}
@@ -288,10 +419,14 @@ export function AtlasLayout() {
           aria-label={sidebarOpen ? 'Collapse exploration panel' : 'Expand exploration panel'}
           className={cn(
             'absolute top-1/2 z-20 hidden h-12 w-5 -translate-y-1/2 items-center justify-center rounded-r-md border border-l-0 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-sm transition hover:bg-[var(--bg-subtle)] md:flex',
-            sidebarOpen ? 'left-[454px] lg:left-[484px]' : 'left-16',
+            sidebarOpen ? 'left-[462px] lg:left-[492px]' : 'left-[72px]',
           )}
         >
-          {sidebarOpen ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+          {sidebarOpen ? (
+            <ChevronLeft className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5" />
+          )}
         </button>
 
         {/* Full-Screen Interactive Map Canvas */}
@@ -352,7 +487,7 @@ export function AtlasLayout() {
         aria-label="Mobile navigation"
         className="pb-safe z-30 flex h-14 shrink-0 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 md:hidden"
       >
-        {navTabs.slice(0, 5).map(({ id: tabId, label, Icon, path }) => {
+        {mobileTabs.map(({ id: tabId, label, Icon, path }) => {
           const active = activeSidebarTab === tabId;
           return (
             <button

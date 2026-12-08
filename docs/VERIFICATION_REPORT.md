@@ -1,26 +1,27 @@
 # Verification Report — Khmer Map Book
 
-**Verification Date:** 2026-12-08
+**Verification Date:** 2026-12-08 (Post-Refinement & Feature Expansion Release)
 
 ## 1. Automated Verification Results
 
 | Check | Command | Result | Details |
 | --- | --- | --- | --- |
-| Data & Asset Integrity Validator | `tsx --tsconfig tsconfig.app.json scripts/validate-data/validate-all.ts` | **PASS** | 25 provinces, 197 districts, 65 landmarks (25/25 provinces covered), 26 temples/archaeological sites, 7 historical periods, 137 unique verified photos (all files present), 1 CC0 `.glb` model, 3 valid GeoJSON files |
+| Sitemap & Source Manifest Generator | `tsx --tsconfig tsconfig.app.json scripts/generate-manifests/generate.ts` | **PASS** | Generated `public/sitemap.xml` (**266 URLs**) and `public/sources-manifest.json` (13 authoritative sources) |
+| Data & Asset Integrity Validator | `tsx --tsconfig tsconfig.app.json scripts/validate-data/validate-all.ts` | **PASS** | 25 provinces, 197 districts, **95 landmarks** (25/25 provinces), **37 temples/archaeological sites**, 7 historical periods, **173 unique verified photos**, 1 CC0 `.glb` model, **5 Story Maps**, **4 Guided Tours**, **4 Architecture Guides**, **9 Museum Artifacts**, **3 Historical Then & Now Comparisons**, **1 360° Panorama** (6 cubemap faces), **6 Curated Collections**, **14 Glossary Terms**, **12 Quiz Questions**, 3 valid GeoJSON files |
 | TypeScript Strict Typecheck | `tsc -b` | **PASS** | 0 errors across `tsconfig.app.json` and `tsconfig.node.json` |
 | ESLint Static Analysis | `eslint .` | **PASS** | 0 errors, 0 warnings |
-| Vitest Unit & Component Tests | `vitest run` | **PASS** | 3 test suites, **16/16 tests passed** (dataset schemas, GeoJSON counts, photo existence, GLB header, EN/KM Fuse.js search, Turf.js distance/area, store persistence & corrupted storage recovery, UI components & non-WebGL fallback) |
-| Production Build | `vite build` | **PASS** | Clean build in 5.53s with code-split MapBook, Recharts, and Three.js chunks |
-| Playwright E2E + axe-core WCAG | `playwright test` | **PASS** | **3/3 E2E & accessibility specs passed** in 8.2s against live production preview (`127.0.0.1:4173`) covering map-first load, Angkor Wat search, Khmer switching, Dark theme, Map Book reader, Compare, Timeline, Collections, mobile 390×844 sheet, and zero critical/serious axe-core WCAG AA violations across `/`, `/province/siem-reap`, and `/book/province/siem-reap` |
+| Vitest Unit & Component Tests | `vitest run` | **PASS** | 3 test suites, **18/18 tests passed** in 1.45s (all Zod schemas, GeoJSON counts, photo/museum/historical/panorama existence, GLB header, v1 JSON backup parser valid & invalid payloads, EN/KM Fuse.js search, Turf.js GIS, store persistence, conditional 3D/360°/Architecture/Then&Now UI rendering, non-WebGL fallback) |
+| Production Build | `vite build` | **PASS** | Clean build in 7.67s with lazy code-split chunks for MapBook, Digital Museum, Story Maps, Guided Tours, Discover, Quiz, Glossary, Elevation Chart, Recharts, Three.js 3D Viewer, and 360° Panorama Viewer |
+| Playwright E2E + axe-core WCAG | `playwright test` | **PASS** | **3/3 E2E & accessibility specs passed** in 14.7s against live production preview covering map-first load, Angkor Wat search + Architecture Explorer + Then & Now, Khmer & Dark mode, Map Book reader, Story Maps, Guided Tours, Discover, Quiz, Digital Museum, Glossary, Route Planner, Compare, Timeline, Collections + Offline/Backup UI, mobile 390×844 sheet, and **zero critical/serious axe-core WCAG 2.1 AA violations** across `/`, `/province/siem-reap`, `/stories`, `/museum`, `/glossary`, and `/book/province/siem-reap` |
 
-## 2. Bugs Discovered & Fixed During Verification
+## 2. Live Visual & Accessibility Defects Discovered & Fixed
 
-1. **WCAG 2.1 AA Color Contrast Failure (Caught by axe-core):** Initial `--accent-bronze` (`#A5824E`) on Warm Ivory surface (`#FDFCF9`) measured `3.46:1` on 11px uppercase labels (below `4.5:1` AA threshold). Adjusted Light Mode `--accent-bronze` to `#7F5F2F` (`5.66:1` on `#FDFCF9`, `5.25:1` on `#F7F5EF`) and `--accent-mekong` to `#3B677A`, eliminating all axe-core serious/critical violations.
-2. **OG Card Typography Spacing (Caught by Visual Inspection):** On the initial 1200×630 social card, the final letter of `"Khmer Map Book"` touched the western border of Cambodia's GeoJSON silhouette. Repositioned the silhouette right (`x=715, width=415`) for clean editorial separation.
-3. **3D Heritage Provenance Filtering:** Verified Minneapolis Institute of Art Wikimedia Commons 3D scans individually; excluded Javanese Ganesha and South Asian Uma-Maheshvara scans and retained strictly the authentic Cambodian 12th–13th century bronze Garuda finial (`CC0`).
-4. **Recharts Startup Bundle Elimination:** Converted `ProvinceComparisonPanel` to `React.lazy()` so the 395 kB Recharts chunk is never loaded until the user opens Compare.
-5. **jsdom `URL.createObjectURL` Polyfill for MapLibre Tests:** Added `window.URL.createObjectURL` stub in `tests/setup.ts` so UI tests importing `CambodiaMap` cleanly test the WebGL fallback path.
-
-## 3. Verification Scope Notes
-
-- Automated Lighthouse CLI audit was not executed in headless CI (external tile/font CDN timing varies in local preview); production bundle metrics and Playwright + axe-core WCAG audits were executed and verified directly.
+1. **CARTO Dark Mode Tile Watermark (Visual Audit Before):** CARTO dark vector tiles displayed `"API KEY REQUIRED"` across Cambodia in Nocturne Dark mode. Replaced all CARTO dependencies with HTTP-200 verified **OpenFreeMap** styles (`dark`, `fiord`, `liberty`, `positron`, `bright`), verified clean in `desktop-khmer-dark.png`.
+2. **Bottom-Left Controls Overlapping Attribution (Visual Audit Before):** Coordinates and zoom badges collided with MapLibre's bottom-right attribution on 1440px screens. Relocated coordinates + zoom readout to a clean top-left floating pill, leaving bottom-left and bottom-right 100% unobstructed.
+3. **Province Tab Label Bug & Wrapping (Visual Audit Before & After):** Fixed `t('overview.landmarksLabel').split(' ')[0]` producing `"Verified (16)"` by introducing dedicated EN/KM `tabs.*` keys on a clean single-row scrollable underline tab strip.
+4. **Khmer Left-Rail Label Truncation (Visual Audit Before):** Widened desktop left rail to `72px` (`60px` inner width) and tightened Khmer labels so all 10 rail labels render completely without ellipsis.
+5. **Mobile Map Centering Behind Sheet (Visual Audit Before):** Added mobile-responsive `fitBounds` bottom padding (`48%` of viewport height on `<768px`) so selected provinces center cleanly in the visible top half of the map above the sheet (verified on `mobile-province-kampot.png`).
+6. **Digital Museum Card Line-Clamp Peeking (Visual Audit After):** Removed `flex-1` from `line-clamp-2` summary paragraphs in `DigitalMuseumPage.tsx` and moved spacing to `mt-auto` on the institution footer so third-line ascenders never clip.
+7. **WCAG 2.5.3 Label-in-Name (`AudioNarrationBar` — Caught by axe-core):** Removed mismatched `aria-label="Play narration"` on button already rendering explicit visible text (`Listen` / `Pause` / `Resume`).
+8. **WCAG 1.3.1 `<dl>` Semantics (`GlossaryPage` — Caught by axe-core):** Removed wrapper `<div>` around `<dt>` so `<dt>` and `<dd>` are direct children of `<dl> > <div>`.
+9. **Transient Transition Contrast Frame (`AtlasLayout` — Caught by axe-core):** Removed muddy fade transition on active desktop rail buttons so active state snaps cleanly to full WCAG contrast (`#193C34` / `#F7F5EF`).

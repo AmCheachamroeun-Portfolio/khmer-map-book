@@ -1,7 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Box, Camera, ChevronRight, Filter, Landmark as LandmarkIcon, MapPin, RotateCcw } from 'lucide-react';
+import {
+  BookMarked,
+  BookOpen,
+  Box,
+  Camera,
+  ChevronRight,
+  Compass,
+  Filter,
+  GraduationCap,
+  Landmark as LandmarkIcon,
+  MapPin,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos, hasLandmarkPhotos } from '@/data/media';
@@ -54,9 +67,9 @@ export function NationalOverviewPanel() {
     filters.onlyWith3DModel;
 
   return (
-    <div className="space-y-5 pb-6">
+    <div className="space-y-5 pb-8">
       {/* Editorial National Header */}
-      <section className="space-y-2.5 border-b border-[var(--border-subtle)] pb-4">
+      <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-bronze)]">
             {t('brand.tagline')}
@@ -70,87 +83,119 @@ export function NationalOverviewPanel() {
             {t('nav.mapBook')}
           </button>
         </div>
-        <h1 className="font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+
+        <h1 className="font-editorial text-[26px] leading-tight font-semibold tracking-tight text-[var(--text-primary)]">
           {tText(CAMBODIA_OVERVIEW.name, language)}
         </h1>
+
         <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
           {tText(CAMBODIA_OVERVIEW.overview, language)}
         </p>
 
-        {/* Verified National Ledger */}
-        <dl className="grid grid-cols-2 gap-2 pt-2">
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
-            <dt className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+        {/* Clean Editorial Hairline Ledger (No Boxed Dashboard Cards) */}
+        <dl className="grid grid-cols-2 divide-x divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-3">
+          <div className="pr-3">
+            <dt className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
               {t('overview.populationLabel')}
             </dt>
-            <dd className="mt-0.5 text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+            <dd className="mt-0.5 font-editorial text-lg font-semibold text-[var(--text-primary)] tabular-nums">
               {formatNumber(NATIONAL_STATS.totalPopulation2024, language)}
             </dd>
             <dd className="text-[10px] text-[var(--text-muted)] tabular-nums">
               {t('overview.census2019Note')}
             </dd>
           </div>
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
-            <dt className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+          <div className="pl-3">
+            <dt className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
               {t('overview.areaLabel')}
             </dt>
-            <dd className="mt-0.5 text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+            <dd className="mt-0.5 font-editorial text-lg font-semibold text-[var(--text-primary)] tabular-nums">
               {formatNumber(CAMBODIA_OVERVIEW.officialAreaKm2, language)} km²
             </dd>
             <dd className="text-[10px] text-[var(--text-muted)] tabular-nums">
-              {NATIONAL_STATS.provinceCount} {t('overview.provincesCount')} · {NATIONAL_STATS.totalDistricts}{' '}
-              {t('overview.districtsCount')}
+              {NATIONAL_STATS.provinceCount} {t('overview.provincesCount')} ·{' '}
+              {NATIONAL_STATS.totalDistricts} {t('overview.districtsCount')}
             </dd>
           </div>
         </dl>
+
+        {/* Curated Editorial Entry Strip */}
+        <div className="grid grid-cols-4 divide-x divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] pb-3 text-center">
+          {(
+            [
+              ['/stories', t('nav.stories'), BookMarked],
+              ['/tours', t('nav.tours'), Compass],
+              ['/museum', t('nav.museum'), Sparkles],
+              ['/quiz', t('nav.quiz'), GraduationCap],
+            ] as const
+          ).map(([path, label, Icon]) => (
+            <button
+              key={path}
+              type="button"
+              onClick={() => navigate(path)}
+              className="group flex flex-col items-center gap-1 px-1 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:text-[var(--accent-forest)]"
+            >
+              <Icon className="h-3.5 w-3.5 text-[var(--accent-bronze)] transition group-hover:scale-105" />
+              <span className="truncate">{label}</span>
+            </button>
+          ))}
+        </div>
       </section>
 
-      {/* Switch between 25 Provinces List & 65 Landmarks Explorer */}
-      <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+      {/* Editorial Underline Switcher: Divisions vs Landmarks */}
+      <div className="flex border-b border-[var(--border-subtle)] text-xs font-medium" role="tablist">
         <button
           type="button"
+          role="tab"
+          aria-selected={viewMode === 'provinces'}
           onClick={() => setViewMode('provinces')}
           className={cn(
-            'flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition',
+            '-mb-px flex flex-1 items-center justify-center gap-1.5 border-b-2 pb-2 transition',
             viewMode === 'provinces'
-              ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]',
           )}
         >
           <MapPin className="h-3.5 w-3.5" />
-          <span>{t('overview.browseProvinces')}</span>
+          <span>
+            {language === 'km' ? 'ខេត្ត-រាជធានី (២៥)' : `Provinces (${PROVINCES.length})`}
+          </span>
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={viewMode === 'landmarks'}
           onClick={() => setViewMode('landmarks')}
           className={cn(
-            'flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition',
+            '-mb-px flex flex-1 items-center justify-center gap-1.5 border-b-2 pb-2 transition',
             viewMode === 'landmarks'
-              ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]',
           )}
         >
           <LandmarkIcon className="h-3.5 w-3.5" />
           <span>
-            {t('overview.browseLandmarks')} ({filteredLandmarks.length})
+            {language === 'km'
+              ? `ទីតាំង (${filteredLandmarks.length})`
+              : `Landmarks (${filteredLandmarks.length})`}
           </span>
         </button>
       </div>
 
       {viewMode === 'provinces' ? (
         <div className="space-y-3">
-          {/* Region Filter Pills */}
-          <div className="flex flex-wrap gap-1.5">
+          {/* Region Filter Bar */}
+          <div className="flex flex-wrap gap-1">
             {(['all', 'plains', 'tonle-sap', 'coastal', 'plateau-mountain'] as const).map((reg) => (
               <button
                 key={reg}
                 type="button"
                 onClick={() => setRegionFilter(reg)}
                 className={cn(
-                  'rounded-md border px-2 py-1 text-[11px] font-medium transition',
+                  'rounded-md px-2 py-1 text-[11px] font-medium transition',
                   regionFilter === reg
-                    ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+                    ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                    : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
                 )}
               >
                 {reg === 'all' ? t('overview.allRegions') : tText(REGION_LABELS[reg], language)}
@@ -159,7 +204,7 @@ export function NationalOverviewPanel() {
           </div>
 
           {/* All 25 Administrative Divisions List */}
-          <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <ul className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
             {filteredProvinces.map((prov) => {
               const cover = getProvincePhotos(prov.id)[0];
               return (
@@ -169,17 +214,17 @@ export function NationalOverviewPanel() {
                     onClick={() => navigate(`/province/${prov.id}`)}
                     onMouseEnter={() => setHoveredProvinceId(prov.id)}
                     onMouseLeave={() => setHoveredProvinceId(null)}
-                    className="group flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/70"
+                    className="group flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/50"
                   >
                     {cover ? (
                       <img
                         src={cover.thumbSrc}
                         alt={language === 'km' ? cover.altKm : cover.altEn}
                         loading="lazy"
-                        className="h-10 w-12 shrink-0 rounded-md object-cover"
+                        className="h-10 w-13 shrink-0 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="h-10 w-12 shrink-0 rounded-md bg-[var(--bg-subtle)]" />
+                      <div className="h-10 w-13 shrink-0 rounded-md bg-[var(--bg-subtle)]" />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -206,7 +251,7 @@ export function NationalOverviewPanel() {
       ) : (
         <div className="space-y-3">
           {/* Landmark Filters */}
-          <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+          <div className="space-y-2 border-b border-[var(--border-subtle)] pb-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 <Filter className="h-3 w-3" />
@@ -246,7 +291,12 @@ export function NationalOverviewPanel() {
                 onChange={(e) =>
                   setFilter(
                     'unescoStatus',
-                    e.target.value as 'all' | 'world-heritage' | 'tentative' | 'national-heritage' | 'none',
+                    e.target.value as
+                      | 'all'
+                      | 'world-heritage'
+                      | 'tentative'
+                      | 'national-heritage'
+                      | 'none',
                   )
                 }
                 aria-label={t('overview.filterHeritage')}
@@ -284,7 +334,7 @@ export function NationalOverviewPanel() {
           </div>
 
           {/* Filtered Landmarks List */}
-          <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {filteredLandmarks.map((lm) => {
               const cover = getLandmarkPhotos(lm.id)[0];
               const cat = LANDMARK_CATEGORY_META[lm.category];
@@ -296,17 +346,17 @@ export function NationalOverviewPanel() {
                       navigate(`/landmark/${lm.id}`);
                       requestCamera({ center: lm.coordinates, zoom: 12.2 });
                     }}
-                    className="group flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/70"
+                    className="group flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/50"
                   >
                     {cover ? (
                       <img
                         src={cover.thumbSrc}
                         alt={language === 'km' ? cover.altKm : cover.altEn}
                         loading="lazy"
-                        className="h-10 w-12 shrink-0 rounded-md object-cover"
+                        className="h-10 w-13 shrink-0 rounded-md object-cover"
                       />
                     ) : (
-                      <div className="flex h-10 w-12 shrink-0 items-center justify-center rounded-md bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                      <div className="flex h-10 w-13 shrink-0 items-center justify-center rounded-md bg-[var(--bg-subtle)] text-[var(--text-muted)]">
                         <LandmarkIcon className="h-4 w-4" />
                       </div>
                     )}

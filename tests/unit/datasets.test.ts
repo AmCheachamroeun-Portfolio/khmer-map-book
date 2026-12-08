@@ -1,12 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TEMPLE_ARCHITECTURE_GUIDES } from '@/data/architecture-guides';
+import {
+  CURATED_COLLECTIONS,
+  GLOSSARY_TERMS,
+  QUIZ_QUESTIONS,
+} from '@/data/discover-glossary-quiz';
 import { DISTRICTS } from '@/data/districts';
+import { HISTORICAL_COMPARISONS, HISTORICAL_MEDIA } from '@/data/historical-comparisons';
 import { HISTORICAL_PERIODS } from '@/data/historical-periods';
 import { LANDMARKS, LANDMARKS_BY_ID } from '@/data/landmarks';
-import { MODEL_MANIFEST, PHOTO_MANIFEST } from '@/data/media';
+import { MODEL_MANIFEST, PANORAMA_MANIFEST, PHOTO_MANIFEST } from '@/data/media';
+import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '@/data/museum-artifacts';
 import { PROVINCES, PROVINCES_BY_ID } from '@/data/provinces';
 import { DATA_SOURCES } from '@/data/sources';
+import { STORY_MAPS } from '@/data/stories';
+import { GUIDED_TOURS } from '@/data/tours';
 import {
   DistrictRecordSchema,
   HistoricalPeriodSchema,
@@ -15,6 +25,18 @@ import {
   PhotoEntrySchema,
   ProvinceProfileSchema,
 } from '@/schemas/atlas.schema';
+import {
+  CuratedCollectionSchema,
+  GlossaryTermSchema,
+  GuidedTourSchema,
+  HistoricalComparisonSchema,
+  MuseumArtifactSchema,
+  PanoramaEntrySchema,
+  QuizQuestionSchema,
+  StoryMapSchema,
+  TempleArchitectureGuideSchema,
+} from '@/schemas/experiences.schema';
+import { parseAtlasBackup } from '@/services/storage';
 
 describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
   it('contains all 25 administrative divisions (24 provinces + Phnom Penh) with unique IDs and valid schemas', () => {
@@ -42,8 +64,11 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
     }
   });
 
-  it('validates all landmarks, covers all 25 provinces, and includes all 20 named temples', () => {
-    expect(LANDMARKS.length).toBeGreaterThanOrEqual(60);
+  it('validates all 95 landmarks, covers all 25 provinces, and includes 37+ detailed temples/archaeological sites', () => {
+    expect(LANDMARKS.length).toBeGreaterThanOrEqual(95);
+    const temples = LANDMARKS.filter((l) => Boolean(l.templeMeta));
+    expect(temples.length).toBeGreaterThanOrEqual(37);
+
     const coveredProvinces = new Set<string>();
     for (const l of LANDMARKS) {
       expect(LandmarkSchema.safeParse(l).success).toBe(true);
@@ -98,8 +123,8 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
     expect(adm2.features).toHaveLength(197);
   });
 
-  it('verifies all curated photographs exist on disk with unique hashes and valid attribution', () => {
-    expect(PHOTO_MANIFEST.photos.length).toBeGreaterThanOrEqual(100);
+  it('verifies all 173 curated photographs exist on disk with unique hashes and valid attribution', () => {
+    expect(PHOTO_MANIFEST.photos.length).toBeGreaterThanOrEqual(170);
     const hashes = new Set<string>();
     const provPhotos = new Set<string>();
 
@@ -132,5 +157,82 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
     for (const hp of HISTORICAL_PERIODS) {
       expect(HistoricalPeriodSchema.safeParse(hp).success).toBe(true);
     }
+  });
+
+  it('validates Story Maps, Guided Tours, Architecture Guides, Museum Artifacts, Historical Comparisons, Panoramas, Glossary & Quiz', () => {
+    expect(STORY_MAPS.length).toBeGreaterThanOrEqual(5);
+    for (const s of STORY_MAPS) expect(StoryMapSchema.safeParse(s).success).toBe(true);
+
+    expect(GUIDED_TOURS.length).toBeGreaterThanOrEqual(4);
+    for (const t of GUIDED_TOURS) expect(GuidedTourSchema.safeParse(t).success).toBe(true);
+
+    expect(Object.keys(TEMPLE_ARCHITECTURE_GUIDES).length).toBeGreaterThanOrEqual(4);
+    for (const g of Object.values(TEMPLE_ARCHITECTURE_GUIDES)) {
+      expect(TempleArchitectureGuideSchema.safeParse(g).success).toBe(true);
+    }
+
+    expect(MUSEUM_ARTIFACTS.length).toBeGreaterThanOrEqual(9);
+    for (const art of MUSEUM_ARTIFACTS) {
+      expect(MuseumArtifactSchema.safeParse(art).success).toBe(true);
+      if (art.mediaKey) {
+        const media = MUSEUM_MEDIA[art.mediaKey];
+        expect(media).toBeDefined();
+        expect(fs.existsSync(path.join('public', media.src))).toBe(true);
+      }
+    }
+
+    expect(HISTORICAL_COMPARISONS.length).toBeGreaterThanOrEqual(3);
+    for (const cmp of HISTORICAL_COMPARISONS) {
+      expect(HistoricalComparisonSchema.safeParse(cmp).success).toBe(true);
+      const media = HISTORICAL_MEDIA[cmp.thenMediaKey];
+      expect(media).toBeDefined();
+      expect(fs.existsSync(path.join('public', media.src))).toBe(true);
+    }
+
+    expect(PANORAMA_MANIFEST.panoramas.length).toBeGreaterThanOrEqual(1);
+    for (const pano of PANORAMA_MANIFEST.panoramas) {
+      expect(PanoramaEntrySchema.safeParse(pano).success).toBe(true);
+      if (pano.faces) {
+        for (const facePath of Object.values(pano.faces)) {
+          expect(fs.existsSync(path.join('public', facePath))).toBe(true);
+        }
+      }
+    }
+
+    expect(CURATED_COLLECTIONS.length).toBeGreaterThanOrEqual(6);
+    for (const col of CURATED_COLLECTIONS) {
+      expect(CuratedCollectionSchema.safeParse(col).success).toBe(true);
+    }
+
+    expect(GLOSSARY_TERMS.length).toBeGreaterThanOrEqual(14);
+    for (const term of GLOSSARY_TERMS) {
+      expect(GlossaryTermSchema.safeParse(term).success).toBe(true);
+    }
+
+    expect(QUIZ_QUESTIONS.length).toBeGreaterThanOrEqual(12);
+    for (const q of QUIZ_QUESTIONS) {
+      expect(QuizQuestionSchema.safeParse(q).success).toBe(true);
+    }
+  });
+
+  it('validates portable v1 JSON backup parser with valid and invalid payloads', () => {
+    const valid = parseAtlasBackup(
+      JSON.stringify({
+        app: 'khmer-map-book',
+        schemaVersion: 1,
+        exportedAt: '2026-12-08T00:00:00.000Z',
+        favoriteProvinces: ['siem-reap'],
+        favoriteLandmarks: ['angkor-wat'],
+        collections: [],
+        savedPlans: [],
+      }),
+    );
+    expect(valid.ok).toBe(true);
+
+    const invalidJson = parseAtlasBackup('{bad');
+    expect(invalidJson.ok).toBe(false);
+
+    const wrongSchema = parseAtlasBackup(JSON.stringify({ app: 'other-app', schemaVersion: 99 }));
+    expect(wrongSchema.ok).toBe(false);
   });
 });

@@ -1,6 +1,8 @@
 import photoManifestRaw from '@/data/generated/photo-manifest.json';
+import panoramaManifestRaw from '@/data/generated/panorama-manifest.json';
 import modelsManifestRaw from '../../public/models/manifest.json';
 import type { ModelEntry, PhotoEntry } from '@/schemas/atlas.schema';
+import type { PanoramaEntry } from '@/schemas/experiences.schema';
 
 interface PhotoManifest {
   generatedAt: string;
@@ -13,8 +15,14 @@ interface ModelManifest {
   models: ModelEntry[];
 }
 
+interface PanoramaManifest {
+  generatedAt: string;
+  panoramas: PanoramaEntry[];
+}
+
 export const PHOTO_MANIFEST = photoManifestRaw as PhotoManifest;
 export const MODEL_MANIFEST = modelsManifestRaw as ModelManifest;
+export const PANORAMA_MANIFEST = panoramaManifestRaw as unknown as PanoramaManifest;
 
 const photosByEntity = new Map<string, PhotoEntry[]>();
 for (const photo of PHOTO_MANIFEST.photos) {
@@ -43,4 +51,8 @@ export const MODELS_BY_ID: Record<string, ModelEntry> = Object.fromEntries(
 export function getModelById(modelId?: string): ModelEntry | undefined {
   if (!modelId) return undefined;
   return MODELS_BY_ID[modelId];
+}
+
+export function getPanoramaForLandmark(landmarkId: string): PanoramaEntry | undefined {
+  return PANORAMA_MANIFEST.panoramas.find((p) => p.landmarkId === landmarkId);
 }

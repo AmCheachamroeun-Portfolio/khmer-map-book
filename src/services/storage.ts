@@ -1,8 +1,19 @@
 import Dexie, { type Table } from 'dexie';
 import { z } from 'zod';
 import { UserCollectionSchema, type UserCollection } from '@/schemas/atlas.schema';
+import { ExplorationPlanSchema, type ExplorationPlan } from '@/schemas/experiences.schema';
 
 const STORAGE_KEY = 'khmer-map-book:prefs:v1';
+
+export const QuizAttemptSchema = z.object({
+  id: z.string(),
+  score: z.number().int().min(0),
+  total: z.number().int().positive(),
+  category: z.string(),
+  difficulty: z.string(),
+  completedAt: z.string(),
+});
+export type QuizAttempt = z.infer<typeof QuizAttemptSchema>;
 
 const PersistedPrefsSchema = z.object({
   language: z.enum(['en', 'km']).default('en'),
@@ -34,11 +45,37 @@ const PersistedPrefsSchema = z.object({
     )
     .default([]),
   collections: z.array(UserCollectionSchema).default([]),
+  savedPlans: z.array(ExplorationPlanSchema).default([]),
+  savedTourIds: z.array(z.string()).default([]),
+  quizHistory: z.array(QuizAttemptSchema).default([]),
 });
 
 export type PersistedPrefs = z.infer<typeof PersistedPrefsSchema>;
-
 export const DEFAULT_PREFS: PersistedPrefs = PersistedPrefsSchema.parse({});
+
+export const AtlasBackupSchema = z.object({
+  app: z.literal('khmer-map-book'),
+  schemaVersion: z.literal(1),
+  exportedAt: z.string(),
+  favoriteProvinces: z.array(z.string()),
+  favoriteLandmarks: z.array(z.string()),
+  collections: z.array(UserCollectionSchema),
+  savedPlans: z.array(ExplorationPlanSchema).default([]),
+});
+export type AtlasBackup = z.infer<typeof AtlasBackupSchema>;
+
+export function parseAtlasBackup(rawText: string): { ok: true; data: AtlasBackup } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(rawText);
+    const res = AtlasBackupSchema.safeParse(parsed);
+    if (!res.success) {
+      return { ok: false, error: 'File does not match the Khmer Map Book v1 backup schema.' };
+    }
+    return { ok: true, data: res.data };
+  } catch {
+    return { ok: false, error: 'Invalid JSON file.' };
+  }
+}
 
 export function loadPrefsSafe(): PersistedPrefs {
   try {
@@ -47,7 +84,6 @@ export function loadPrefsSafe(): PersistedPrefs {
     const parsed = JSON.parse(raw);
     const result = PersistedPrefsSchema.safeParse(parsed);
     if (result.success) return result.data;
-    // Recover gracefully from corrupted storage
     window.localStorage.removeItem(STORAGE_KEY);
     return DEFAULT_PREFS;
   } catch {
@@ -59,7 +95,7 @@ export function savePrefsSafe(prefs: PersistedPrefs): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   } catch {
-    // Storage unavailable (private browsing / quota) — fail silently without crashing UI
+    // Storage unavailable
   }
 }
 
@@ -70,15 +106,21 @@ export function clearLocalAtlasData(): void {
     // Ignore
   }
   void atlasDb.collections.clear().catch(() => {});
+  void atlasDb.plans.clear().catch(() => {});
 }
 
 class KhmerMapBookDB extends Dexie {
   collections!: Table<UserCollection, string>;
+  plans!: Table<ExplorationPlan, string>;
 
   constructor() {
     super('KhmerMapBookDB');
     this.version(1).stores({
       collections: 'id, name, createdAt',
+    });
+    this.version(2).stores({
+      collections: 'id, name, createdAt',
+      plans: 'id, name, createdAt',
     });
   }
 }
@@ -89,11 +131,20 @@ export async function syncCollectionsToIndexedDB(collections: UserCollection[]):
   try {
     await atlasDb.transaction('rw', atlasDb.collections, async () => {
       await atlasDb.collections.clear();
-      if (collections.length > 0) {
-        await atlasDb.collections.bulkPut(collections);
-      }
+      if (collections.length > 0) await atlasDb.collections.bulkPut(collections);
     });
   } catch {
-    // IndexedDB may be disabled in restricted environments; localStorage remains primary
+    // Fallback to localStorage
+  }
+}
+
+export async function syncPlansToIndexedDB(plans: ExplorationPlan[]): Promise<void> {
+  try {
+    await atlasDb.transaction('rw', atlasDb.plans, async () => {
+      await atlasDb.plans.clear();
+      if (plans.length > 0) await atlasDb.plans.bulkPut(plans);
+    });
+  } catch {
+    // Fallback to localStorage
   }
 }

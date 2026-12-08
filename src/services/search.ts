@@ -1,18 +1,22 @@
 import Fuse from 'fuse.js';
 import { DISTRICTS } from '@/data/districts';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
+import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
+import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '@/data/museum-artifacts';
 import { PROVINCES } from '@/data/provinces';
+import { STORY_MAPS } from '@/data/stories';
 
 export interface SearchItem {
   id: string;
-  type: 'province' | 'landmark' | 'district';
+  type: 'province' | 'landmark' | 'district' | 'artifact' | 'story';
   titleEn: string;
   titleKm: string;
   subtitleEn: string;
   subtitleKm: string;
-  provinceId: string;
+  provinceId?: string;
   keywords: string;
-  coordinates: [number, number];
+  coordinates?: [number, number];
+  thumbSrc?: string;
   category?: string;
 }
 
@@ -29,6 +33,7 @@ const SEARCH_CORPUS: SearchItem[] = [
       ? `រាជធានី · ${p.isoCode}`
       : `ខេត្ត · ទីរួមខេត្ត៖ ${p.capital.km}`,
     provinceId: p.id,
+    thumbSrc: getProvincePhotos(p.id)[0]?.thumbSrc,
     keywords: [p.name.en, p.name.km, p.capital.en, p.capital.km, p.isoCode, p.region].join(' '),
     coordinates: p.coordinates,
   })),
@@ -43,6 +48,7 @@ const SEARCH_CORPUS: SearchItem[] = [
       subtitleKm: cat.km,
       provinceId: l.provinceId,
       category: l.category,
+      thumbSrc: getLandmarkPhotos(l.id)[0]?.thumbSrc,
       keywords: [
         l.name.en,
         l.name.km,
@@ -58,6 +64,30 @@ const SEARCH_CORPUS: SearchItem[] = [
       coordinates: l.coordinates,
     };
   }),
+  ...STORY_MAPS.map((st) => ({
+    id: st.id,
+    type: 'story' as const,
+    titleEn: st.title.en,
+    titleKm: st.title.km,
+    subtitleEn: `Story Map · ${st.chapters.length} chapters`,
+    subtitleKm: `រឿងរ៉ាវផែនទី · ${st.chapters.length} ជំពូក`,
+    thumbSrc: st.coverLandmarkId ? getLandmarkPhotos(st.coverLandmarkId)[0]?.thumbSrc : undefined,
+    keywords: [st.title.en, st.title.km, st.subtitle.en, st.theme.en, st.theme.km].join(' '),
+  })),
+  ...MUSEUM_ARTIFACTS.map((art) => ({
+    id: art.id,
+    type: 'artifact' as const,
+    titleEn: art.title.en,
+    titleKm: art.title.km,
+    subtitleEn: `Museum Artifact · ${art.dateLabel.en}`,
+    subtitleKm: `វត្ថុបុរាណសារមន្ទីរ · ${art.dateLabel.km}`,
+    thumbSrc: art.mediaKey
+      ? MUSEUM_MEDIA[art.mediaKey]?.thumbSrc
+      : art.fallbackPhotoLandmarkId
+        ? getLandmarkPhotos(art.fallbackPhotoLandmarkId)[0]?.thumbSrc
+        : undefined,
+    keywords: [art.title.en, art.title.km, art.material.en, art.category, art.holdingInstitution.en].join(' '),
+  })),
   ...DISTRICTS.map((d) => ({
     id: d.id,
     type: 'district' as const,
@@ -86,23 +116,29 @@ const fuse = new Fuse(SEARCH_CORPUS, {
 export interface GroupedSearchResults {
   provinces: SearchItem[];
   landmarks: SearchItem[];
+  stories: SearchItem[];
+  artifacts: SearchItem[];
   districts: SearchItem[];
   total: number;
 }
 
-export function searchAtlas(query: string, limitPerGroup = 6): GroupedSearchResults {
+export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResults {
   const q = query.trim();
   if (!q) {
-    return { provinces: [], landmarks: [], districts: [], total: 0 };
+    return { provinces: [], landmarks: [], stories: [], artifacts: [], districts: [], total: 0 };
   }
-  const hits = fuse.search(q, { limit: 35 }).map((r) => r.item);
+  const hits = fuse.search(q, { limit: 40 }).map((r) => r.item);
   const provinces = hits.filter((i) => i.type === 'province').slice(0, limitPerGroup);
   const landmarks = hits.filter((i) => i.type === 'landmark').slice(0, limitPerGroup);
+  const stories = hits.filter((i) => i.type === 'story').slice(0, 3);
+  const artifacts = hits.filter((i) => i.type === 'artifact').slice(0, 3);
   const districts = hits.filter((i) => i.type === 'district').slice(0, limitPerGroup);
   return {
     provinces,
     landmarks,
+    stories,
+    artifacts,
     districts,
-    total: provinces.length + landmarks.length + districts.length,
+    total: provinces.length + landmarks.length + stories.length + artifacts.length + districts.length,
   };
 }

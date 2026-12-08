@@ -1,0 +1,82 @@
+{
+  "naga-enthroned-buddha-12c": {
+    "src": "/images/museum/naga-enthroned-buddha-12c.webp",
+    "thumbSrc": "/images/museum/naga-enthroned-buddha-12c-thumb.webp",
+    "width": 1280,
+    "height": 1956,
+    "photographer": "https://clevelandart.org/art/1963.263",
+    "license": "CC0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cambodia,_Angkor,_Angkor_Wat_Period,_12th_century_-_Naga-Enthroned_Buddha_-_1963.263_-_Cleveland_Museum_of_Art.tif",
+    "wikimediaFile": "File:Cambodia, Angkor, Angkor Wat Period, 12th century - Naga-Enthroned Buddha - 1963.263 - Cleveland Museum of Art.tif"
+  },
+  "eight-armed-avalokiteshvara-bayon": {
+    "src": "/images/museum/eight-armed-avalokiteshvara-bayon.webp",
+    "thumbSrc": "/images/museum/eight-armed-avalokiteshvara-bayon-thumb.webp",
+    "width": 1240,
+    "height": 1800,
+    "photographer": "Anonymous ( Cambodia ) Unknown author",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cambodian_-_Eight-armed_Avalokiteshvara_-_Walters_542726.jpg",
+    "wikimediaFile": "File:Cambodian - Eight-armed Avalokiteshvara - Walters 542726.jpg"
+  },
+  "standing-bronze-buddha-12c": {
+    "src": "/images/museum/standing-bronze-buddha-12c.webp",
+    "thumbSrc": "/images/museum/standing-bronze-buddha-12c-thumb.webp",
+    "width": 768,
+    "height": 1991,
+    "photographer": "Anonymous ( Cambodia ) Unknown author",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cambodian_-_Standing_Buddha_-_Walters_542724.jpg",
+    "wikimediaFile": "File:Cambodian - Standing Buddha - Walters 542724.jpg"
+  },
+  "bhaisajyaguru-buddha-of-healing": {
+    "src": "/images/museum/bhaisajyaguru-buddha-of-healing.webp",
+    "thumbSrc": "/images/museum/bhaisajyaguru-buddha-of-healing-thumb.webp",
+    "width": 800,
+    "height": 1200,
+    "photographer": "Wikipedia Loves Art participant \" shooting_brooklyn \"",
+    "license": "CC BY-SA 2.5",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:WLA_brooklynmuseum_Bhaisajyaguru_Buddha_of_Healing.jpg",
+    "wikimediaFile": "File:WLA brooklynmuseum Bhaisajyaguru Buddha of Healing.jpg"
+  },
+  "trimurti-angkor-relief": {
+    "src": "/images/museum/trimurti-angkor-relief.webp",
+    "thumbSrc": "/images/museum/trimurti-angkor-relief-thumb.webp",
+    "width": 1280,
+    "height": 1668,
+    "photographer": "AKS.9955",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trimurti_(from_Angkor,_Siem_Reap).jpg",
+    "wikimediaFile": "File:Trimurti (from Angkor, Siem Reap).jpg"
+  },
+  "shiva-linga-pedestal": {
+    "src": "/images/museum/shiva-linga-pedestal.webp",
+    "thumbSrc": "/images/museum/shiva-linga-pedestal-thumb.webp",
+    "width": 1280,
+    "height": 1088,
+    "photographer": "AKS.9955",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shiva_Ling.jpg",
+    "wikimediaFile": "File:Shiva Ling.jpg"
+  },
+  "west-mebon-reclining-vishnu": {
+    "src": "/images/museum/west-mebon-reclining-vishnu.webp",
+    "thumbSrc": "/images/museum/west-mebon-reclining-vishnu-thumb.webp",
+    "width": 624,
+    "height": 460,
+    "photographer": "អ្នកថតរូប",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kolossalstatue_Vishnu_Anantashayi_croped.jpg",
+    "wikimediaFile": "File:Kolossalstatue Vishnu Anantashayi croped.jpg"
+  },
+  "palhal-old-khmer-stele-k449": {
+    "src": "/images/museum/palhal-old-khmer-stele-k449.webp",
+    "thumbSrc": "/images/museum/palhal-old-khmer-stele-k449-thumb.webp",
+    "width": 1280,
+    "height": 2149,
+    "photographer": "Anonymous Unknown author (estampage); text of the inscription by unknown ancient Khmer authors",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Inscriptions_du_Cambodge_II_(1926)_pl._LXVI_-_K._449_Palhal_A.jpg",
+    "wikimediaFile": "File:Inscriptions du Cambodge II (1926) pl. LXVI - K. 449 Palhal A.jpg"
+  }
+}

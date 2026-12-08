@@ -2,15 +2,11 @@ import type { StyleSpecification } from 'maplibre-gl';
 import type { MapStyleId } from '@/stores/useAtlasStore';
 
 /**
- * Map style definitions for Khmer Map Book.
- *
- * Uses zero-API-key, openly documented tile sources:
- * - OpenFreeMap vector tiles (https://openfreemap.org — OpenMapTiles / © OpenStreetMap contributors)
- * - CARTO Basemaps raster fallback (© OpenStreetMap contributors, © CARTO)
+ * Verified zero-API-key, zero-watermark map styles for Khmer Map Book:
+ * - OpenFreeMap vector styles (HTTP 200 verified: liberty, bright, positron, dark, fiord)
+ *   © OpenStreetMap contributors, Tiles by OpenFreeMap (https://openfreemap.org)
  * - Esri World Imagery satellite tiles (© Esri, Maxar, Earthstar Geographics)
- * - AWS Open Data Mapzen Terrarium RGB elevation tiles for real 3D terrain & hillshade
- *
- * Also provides a pure local fallback style if external networks are unreachable.
+ * - AWS Open Data Mapzen Terrarium RGB elevation tiles for real 3D terrain & elevation profiles
  */
 
 export const AWS_TERRARIUM_TILES = [
@@ -76,24 +72,16 @@ export function getMapStyleSpec(
   switch (styleId) {
     case 'standard':
       return resolvedTheme === 'dark'
-        ? createRasterStyle(
-            'Nocturne Atlas',
-            ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'],
-            '© OpenStreetMap contributors, © CARTO',
-            '#111917',
-          )
+        ? 'https://tiles.openfreemap.org/styles/dark'
         : 'https://tiles.openfreemap.org/styles/liberty';
     case 'light':
       return 'https://tiles.openfreemap.org/styles/positron';
     case 'dark':
-      return createRasterStyle(
-        'Nocturne Dark',
-        ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'],
-        '© OpenStreetMap contributors, © CARTO',
-        '#0f1715',
-      );
+      return 'https://tiles.openfreemap.org/styles/dark';
     case 'terrain':
-      return 'https://tiles.openfreemap.org/styles/bright';
+      return resolvedTheme === 'dark'
+        ? 'https://tiles.openfreemap.org/styles/fiord'
+        : 'https://tiles.openfreemap.org/styles/bright';
     case 'satellite':
       return createRasterStyle(
         'Satellite Imagery',
@@ -106,27 +94,12 @@ export function getMapStyleSpec(
     case 'administrative':
     case 'population':
       return resolvedTheme === 'dark'
-        ? createRasterStyle(
-            'Analytical Dark',
-            ['https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png'],
-            '© OpenStreetMap contributors, © CARTO',
-            '#111917',
-          )
+        ? 'https://tiles.openfreemap.org/styles/dark'
         : 'https://tiles.openfreemap.org/styles/positron';
     case 'heritage':
       return resolvedTheme === 'dark'
-        ? createRasterStyle(
-            'Heritage Nocturne',
-            ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'],
-            '© OpenStreetMap contributors, © CARTO',
-            '#131b19',
-          )
-        : createRasterStyle(
-            'Heritage Parchment',
-            ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'],
-            '© OpenStreetMap contributors, © CARTO',
-            '#F4EFE6',
-          );
+        ? 'https://tiles.openfreemap.org/styles/fiord'
+        : 'https://tiles.openfreemap.org/styles/liberty';
     default:
       return 'https://tiles.openfreemap.org/styles/liberty';
   }
@@ -142,6 +115,6 @@ export const MAP_STYLE_OPTIONS: {
   { id: 'terrain', badgeColor: '#4A6E56' },
   { id: 'satellite', badgeColor: '#2E4A3E' },
   { id: 'administrative', badgeColor: '#608B9D' },
-  { id: 'population', badgeColor: '#A5824E' },
+  { id: 'population', badgeColor: '#7F5F2F' },
   { id: 'heritage', badgeColor: '#8C6239' },
 ];

@@ -1,15 +1,34 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, ExternalLink, MapPin } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  Download,
+  ExternalLink,
+  Library,
+  MapPin,
+} from 'lucide-react';
+import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { BrandLogo } from '@/components/BrandLogo';
 import { PhotoGallery } from '@/components/PhotoGallery';
+import { TEMPLE_ARCHITECTURE_GUIDES } from '@/data/architecture-guides';
 import { getDistrictsByProvince } from '@/data/districts';
+import { getComparisonsForLandmark } from '@/data/historical-comparisons';
 import { getLandmarkById, getLandmarksByProvince, LANDMARK_CATEGORY_META } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { getProvinceById, PROVINCES_BY_ID, REGION_LABELS } from '@/data/provinces';
 import { DATA_SOURCES } from '@/data/sources';
+import { ThenAndNowSlider } from '@/features/history/ThenAndNowSlider';
+import { ArchitectureExplorer } from '@/features/temples/ArchitectureExplorer';
+import {
+  isSavedOffline,
+  removeOfflineChapter,
+  saveChapterForOffline,
+} from '@/services/offline';
 import { useAtlasStore } from '@/stores/useAtlasStore';
+import { cn } from '@/utils/cn';
 import { formatCoords, formatDecimal, formatNumber, tText } from '@/utils/format';
 import { findNearbyLandmarks } from '@/utils/geo';
 
@@ -27,15 +46,33 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
   const landmark = mode === 'landmark' && id ? getLandmarkById(id) : undefined;
   const parentProvince = landmark ? getProvinceById(landmark.provinceId) : undefined;
 
+  const [readProgress, setReadProgress] = useState(0);
+  const [savedOffline, setSavedOffline] = useState<boolean>(() =>
+    id ? isSavedOffline(mode, id) : false,
+  );
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    setSavedOffline(id ? isSavedOffline(mode, id) : false);
     const title = province
       ? `${province.name.en} — Khmer Map Book`
       : landmark
         ? `${landmark.name.en} — Khmer Map Book`
         : 'Khmer Map Book';
     document.title = title;
-  }, [province, landmark]);
+  }, [province, landmark, id, mode]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      if (max <= 0) setReadProgress(0);
+      else setReadProgress(Math.min(100, Math.round((window.scrollY / max) * 100)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   if ((mode === 'province' && !province) || (mode === 'landmark' && !landmark)) {
     return (
@@ -61,23 +98,89 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
       : [];
   const hero = photos[0];
   const returnPath = province ? `/province/${province.id}` : `/landmark/${landmark?.id}`;
+  const archGuide = landmark ? TEMPLE_ARCHITECTURE_GUIDES[landmark.id] : undefined;
+  const comparisons = landmark ? getComparisonsForLandmark(landmark.id) : [];
+
+  const handleToggleOffline = async () => {
+    const entityId = province?.id ?? landmark?.id;
+    if (!entityId) return;
+    if (savedOffline) {
+      await removeOfflineChapter(mode, entityId);
+      setSavedOffline(false);
+    } else {
+      const ok = await saveChapterForOffline({
+        id: entityId,
+        type: mode,
+        titleEn: province ? province.name.en : landmark!.name.en,
+        titleKm: province ? province.name.km : landmark!.name.km,
+        urls: photos.flatMap((p) => [p.src, p.thumbSrc]),
+      });
+      if (ok) setSavedOffline(true);
+    }
+  };
+
+  const narrationText = province
+    ? `${tText(province.name, language)}. ${tText(province.overview, language)} ${tText(province.geography.terrain, language)} ${tText(province.historyAndCulture.summary, language)}`
+    : `${tText(landmark!.name, language)}. ${tText(landmark!.summary, language)} ${tText(landmark!.history, language)} ${tText(landmark!.culturalSignificance, language)}`;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Editorial Top Bar */}
+      {/* Editorial Sticky Header with Reading Progress Line */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
           <Link to="/" className="hover:opacity-90">
             <BrandLogo />
           </Link>
-          <button
-            type="button"
-            onClick={() => navigate(returnPath)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {t('nav.backToMap')}
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/glossary"
+              className="hidden items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] sm:inline-flex"
+            >
+              <Library className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+              {t('nav.glossary')}
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleToggleOffline()}
+              aria-pressed={savedOffline}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition',
+                savedOffline
+                  ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)]/15 text-[var(--accent-forest)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+              )}
+            >
+              {savedOffline ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {savedOffline
+                  ? language === 'km'
+                    ? 'បានរក្សាទុកក្រៅបណ្ដាញ'
+                    : 'Saved Offline'
+                  : language === 'km'
+                    ? 'រក្សាទុកក្រៅបណ្ដាញ'
+                    : 'Save Offline'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(returnPath)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {t('nav.backToMap')}
+            </button>
+          </div>
+        </div>
+        {/* Reading Progress Bar */}
+        <div className="h-0.5 w-full bg-transparent">
+          <div
+            className="h-full bg-[var(--accent-forest)] transition-[width] duration-150"
+            style={{ width: `${readProgress}%` }}
+          />
         </div>
       </header>
 
@@ -118,11 +221,15 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
           <p className="max-w-3xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
             {province ? tText(province.overview, language) : tText(landmark!.summary, language)}
           </p>
+
+          <div className="pt-2">
+            <AudioNarrationBar text={narrationText} />
+          </div>
         </header>
 
         {/* Full-Width Editorial Cover Photograph */}
         {hero && (
-          <figure className="my-8 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
+          <figure className="my-8 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <img
               src={hero.src}
               alt={language === 'km' ? hero.altKm : hero.altEn}
@@ -141,7 +248,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
         {province && (
           <div className="space-y-10">
             {/* Geographic Fact Ledger */}
-            <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-4 border-y border-[var(--border-subtle)] py-5 sm:grid-cols-4">
               <div>
                 <dt className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                   {t('detail.capitalLabel')}
@@ -176,7 +283,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
               </div>
             </dl>
 
-            <section className="space-y-3">
+            <section id="geography" className="space-y-3">
               <h2 className="font-editorial text-2xl font-semibold">I. {t('detail.geography')}</h2>
               <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 {tText(province.geography.terrain, language)}
@@ -187,7 +294,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
               </p>
             </section>
 
-            <section className="space-y-3">
+            <section id="history" className="space-y-3">
               <h2 className="font-editorial text-2xl font-semibold">
                 II. {t('detail.historyCulture')}
               </h2>
@@ -199,7 +306,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
               </p>
             </section>
 
-            <section className="space-y-3">
+            <section id="economy" className="space-y-3">
               <h2 className="font-editorial text-2xl font-semibold">III. {t('detail.economy')}</h2>
               <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 {tText(province.economy.summary, language)}
@@ -210,7 +317,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
             </section>
 
             {/* Landmarks in this Province */}
-            <section className="space-y-4">
+            <section id="attractions" className="space-y-4">
               <h2 className="font-editorial text-2xl font-semibold">
                 IV. {t('detail.attractions')}
               </h2>
@@ -233,7 +340,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
             </section>
 
             {/* Administrative Districts */}
-            <section className="space-y-3">
+            <section id="districts" className="space-y-3">
               <h2 className="font-editorial text-2xl font-semibold">
                 V. {t('detail.administration')} ({getDistrictsByProvince(province.id).length})
               </h2>
@@ -286,14 +393,28 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
               <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 {tText(landmark.culturalSignificance, language)}
               </p>
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] tabular-nums">
-                <MapPin className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
-                {formatCoords(landmark.coordinates)}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] tabular-nums">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+                  {formatCoords(landmark.coordinates)}
+                </div>
+                <Link
+                  to={`/landmark/${landmark.id}`}
+                  className="text-xs font-medium text-[var(--accent-forest)] hover:underline"
+                >
+                  {language === 'km' ? 'បើកទីតាំងលើផែនទី 3D →' : 'View on Interactive 3D Atlas →'}
+                </Link>
               </div>
             </section>
 
+            {/* Interactive Architecture Explorer & Historical Comparisons */}
+            {archGuide && <ArchitectureExplorer guide={archGuide} />}
+            {comparisons.map((cmp) => (
+              <ThenAndNowSlider key={cmp.id} comparison={cmp} />
+            ))}
+
             {landmark.templeMeta && (
-              <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+              <section className="space-y-4 border-y border-[var(--border-subtle)] py-6">
                 <h2 className="font-editorial text-2xl font-semibold">
                   II. {t('detail.templeArchitecture')}
                 </h2>
@@ -341,7 +462,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
             )}
 
             {landmark.natureMeta && (
-              <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+              <section className="space-y-3 border-y border-[var(--border-subtle)] py-6">
                 <h2 className="font-editorial text-2xl font-semibold">
                   II. {t('detail.natureProfile')}
                 </h2>

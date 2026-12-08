@@ -31,11 +31,11 @@ describe('Khmer Map Book — UI Components & Fallback Behavior', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: 'Siem Reap' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /District \(/i }));
+    await user.click(screen.getByRole('tab', { name: /Districts \(/i }));
     expect(screen.getByText(/geoBoundaries \(ADM2\)/i)).toBeInTheDocument();
   });
 
-  it('shows temple architecture for Angkor Wat, nature profile (not temple info) for Bou Sra, and 3D tab only when a licensed model exists', () => {
+  it('shows temple architecture, Then & Now slider, nature profile, 3D tab, and 360° tab only where authentic assets exist', () => {
     const { rerender } = render(
       <MemoryRouter>
         <LandmarkDetailPanel landmark={LANDMARKS_BY_ID['angkor-wat']} />
@@ -43,8 +43,11 @@ describe('Khmer Map Book — UI Components & Fallback Behavior', () => {
     );
     expect(screen.getByText('Temple Architecture & History')).toBeInTheDocument();
     expect(screen.getByText('Suryavarman II')).toBeInTheDocument();
-    // Angkor Wat does not yet have a bundled licensed 3D scan -> no misleading 3D tab
-    expect(screen.queryByRole('button', { name: /3D Viewer/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/Architectural Anatomy of Angkor Wat/i)).toBeInTheDocument();
+    expect(screen.getByText(/Angkor Wat Western Facade/i)).toBeInTheDocument();
+    // Angkor Wat does not have a bundled licensed 3D scan or 360° cubemap -> no misleading tabs
+    expect(screen.queryByRole('tab', { name: /3D Viewer/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /360°/i })).not.toBeInTheDocument();
 
     rerender(
       <MemoryRouter>
@@ -60,7 +63,15 @@ describe('Khmer Map Book — UI Components & Fallback Behavior', () => {
         <LandmarkDetailPanel landmark={LANDMARKS_BY_ID['national-museum-of-cambodia']} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: /3D Viewer/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /3D Viewer/i })).toBeInTheDocument();
+
+    // Central Market has verified CC0 6-face 360° cubemap -> shows 360° tab
+    rerender(
+      <MemoryRouter>
+        <LandmarkDetailPanel landmark={LANDMARKS_BY_ID['central-market']} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('tab', { name: /360°/i })).toBeInTheDocument();
   });
 
   it('renders transparent missing-photo fallback in PhotoGallery', () => {

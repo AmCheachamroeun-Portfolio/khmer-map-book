@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   Copy,
+  Download,
   ExternalLink,
   GitCompareArrows,
   Info,
@@ -15,6 +16,7 @@ import {
   MapPin,
   Share2,
 } from 'lucide-react';
+import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { PhotoGallery } from '@/components/PhotoGallery';
 import { getDistrictsByProvince } from '@/data/districts';
 import { getLandmarksByProvince, LANDMARK_CATEGORY_META } from '@/data/landmarks';
@@ -22,6 +24,11 @@ import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { PROVINCES_BY_ID, REGION_LABELS } from '@/data/provinces';
 import { DATA_SOURCES } from '@/data/sources';
 import type { ProvinceProfile } from '@/schemas/atlas.schema';
+import {
+  isSavedOffline,
+  removeOfflineChapter,
+  saveChapterForOffline,
+} from '@/services/offline';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { formatCoords, formatDecimal, formatNumber, tText } from '@/utils/format';
@@ -46,6 +53,13 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
     'overview' | 'geography' | 'districts' | 'history' | 'economy' | 'landmarks'
   >('overview');
   const [copiedKey, setCopiedKey] = useState<'coords' | 'link' | null>(null);
+  const [savedOffline, setSavedOffline] = useState<boolean>(() =>
+    isSavedOffline('province', province.id),
+  );
+
+  useEffect(() => {
+    setSavedOffline(isSavedOffline('province', province.id));
+  }, [province.id]);
 
   const photos = getProvincePhotos(province.id);
   const districts = getDistrictsByProvince(province.id);
@@ -59,6 +73,25 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 1800);
   };
+
+  const handleToggleOffline = async () => {
+    if (savedOffline) {
+      await removeOfflineChapter('province', province.id);
+      setSavedOffline(false);
+    } else {
+      const urls = photos.flatMap((p) => [p.src, p.thumbSrc]);
+      const ok = await saveChapterForOffline({
+        id: province.id,
+        type: 'province',
+        titleEn: province.name.en,
+        titleKm: province.name.km,
+        urls,
+      });
+      if (ok) setSavedOffline(true);
+    }
+  };
+
+  const narrationText = `${tText(province.name, language)}. ${tText(province.overview, language)} ${tText(province.historyAndCulture.summary, language)}`;
 
   return (
     <div className="space-y-4 pb-8">
@@ -86,7 +119,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             alt={language === 'km' ? photos[0].altKm : photos[0].altEn}
             className="aspect-[16/9] w-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-3.5 pt-8 pb-3 text-white">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3.5 pt-8 pb-3 text-white">
             <div className="text-[10px] font-medium uppercase tracking-widest text-[#e6d6bc]">
               {province.isoCode} · {tText(REGION_LABELS[province.region], language)}
             </div>
@@ -128,6 +161,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
           type="button"
           onClick={() => toggleCompareProvince(province.id)}
           aria-pressed={isCompared}
+          title={isCompared ? t('detail.inCompare') : t('detail.addToCompare')}
           className={cn(
             'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
             isCompared
@@ -136,26 +170,45 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
           )}
         >
           <GitCompareArrows className="h-3.5 w-3.5" />
-          <span>{isCompared ? t('detail.inCompare') : t('detail.addToCompare')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleToggleOffline()}
+          aria-pressed={savedOffline}
+          title={savedOffline ? 'Saved for offline reading' : 'Save chapter for offline reading'}
+          className={cn(
+            'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
+            savedOffline
+              ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)]/15 text-[var(--accent-forest)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+          )}
+        >
+          {savedOffline ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
         </button>
       </div>
 
-      {/* Key Verified Statistics Strip */}
-      <dl className="grid grid-cols-3 gap-2">
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2">
-          <dt className="text-[10px] text-[var(--text-muted)]">Pop. ({province.population.year})</dt>
+      {/* Editorial Hairline Verified Statistics Strip */}
+      <dl className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-2.5">
+        <div className="pr-2">
+          <dt className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            Pop. ({province.population.year})
+          </dt>
           <dd className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
             {formatNumber(province.population.total, language)}
           </dd>
         </div>
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2">
-          <dt className="text-[10px] text-[var(--text-muted)]">{t('overview.areaLabel')}</dt>
+        <div className="px-2">
+          <dt className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            {t('overview.areaLabel')}
+          </dt>
           <dd className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
             {formatNumber(province.areaKm2, language)} km²
           </dd>
         </div>
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2">
-          <dt className="text-[10px] text-[var(--text-muted)]">{t('overview.densityLabel')}</dt>
+        <div className="pl-2">
+          <dt className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            {t('overview.densityLabel')}
+          </dt>
           <dd className="mt-0.5 text-xs font-semibold text-[var(--text-primary)] tabular-nums">
             {formatDecimal(province.populationDensity, 1)} /km²
           </dd>
@@ -164,7 +217,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
 
       {/* Active District Banner (Level 3) */}
       {activeDistrict && (
-        <div className="rounded-xl border border-[var(--accent-bronze)]/50 bg-[var(--accent-bronze)]/10 p-3">
+        <div className="rounded-lg border border-[var(--accent-bronze)]/50 bg-[var(--accent-bronze)]/10 p-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-bronze)]">
@@ -188,27 +241,32 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
         </div>
       )}
 
-      {/* Sub-navigation Tabs */}
-      <div className="flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)] pb-1">
+      {/* Refined Editorial Underline Sub-Navigation Tabs — Single Row, Zero Wrapping */}
+      <div
+        className="flex flex-nowrap gap-3.5 overflow-x-auto border-b border-[var(--border-subtle)] whitespace-nowrap"
+        role="tablist"
+      >
         {(
           [
-            ['overview', t('detail.overview')],
-            ['landmarks', `${t('overview.landmarksLabel').split(' ')[0]} (${landmarks.length})`],
-            ['districts', `${t('levels.district')} (${districts.length})`],
-            ['geography', t('detail.geography').split(' ')[0]],
-            ['history', t('detail.historyCulture').split(' ')[0]],
-            ['economy', t('detail.economy').split(' ')[0]],
+            ['overview', t('tabs.overview')],
+            ['landmarks', `${t('tabs.landmarks')} (${landmarks.length})`],
+            ['districts', `${t('tabs.districts')} (${districts.length})`],
+            ['geography', t('tabs.geography')],
+            ['history', t('tabs.history')],
+            ['economy', t('tabs.economy')],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
+            role="tab"
+            aria-selected={activeTab === id}
             onClick={() => setActiveTab(id)}
             className={cn(
-              'shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium transition',
+              '-mb-px shrink-0 border-b-2 pb-2 text-xs font-medium transition',
               activeTab === id
-                ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+                ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]',
             )}
           >
             {label}
@@ -219,11 +277,13 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       {/* Tab Content */}
       {activeTab === 'overview' && (
         <div className="space-y-4">
+          <AudioNarrationBar text={narrationText} />
+
           <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
             {tText(province.overview, language)}
           </p>
 
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
+          <div className="border-y border-[var(--border-subtle)] py-3 text-xs">
             <div className="grid grid-cols-2 gap-y-2">
               <div className="text-[var(--text-muted)]">{t('detail.capitalLabel')}</div>
               <div className="font-medium text-[var(--text-primary)]">
@@ -238,7 +298,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
                 {formatCoords(province.coordinates)}
               </div>
             </div>
-            <div className="mt-3 flex gap-2 border-t border-[var(--border-subtle)] pt-2.5">
+            <div className="mt-3 flex gap-3 border-t border-[var(--border-subtle)] pt-2.5">
               <button
                 type="button"
                 onClick={() => copyText(formatCoords(province.coordinates), 'coords')}
@@ -269,12 +329,12 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               {t('detail.sources')}
             </h2>
-            <ul className="space-y-1.5 text-xs">
+            <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] text-xs">
               {province.sourceIds.map((sid) => {
                 const src = DATA_SOURCES[sid];
                 if (!src) return null;
                 return (
-                  <li key={sid} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
+                  <li key={sid} className="py-2">
                     <a
                       href={src.url}
                       target="_blank"
@@ -296,7 +356,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       )}
 
       {activeTab === 'landmarks' && (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
           {landmarks.map((lm) => {
             const cover = getLandmarkPhotos(lm.id)[0];
             const cat = LANDMARK_CATEGORY_META[lm.category];
@@ -308,17 +368,17 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
                   navigate(`/landmark/${lm.id}`);
                   requestCamera({ center: lm.coordinates, zoom: 12.2 });
                 }}
-                className="flex w-full items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-left transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]/50"
+                className="flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/50"
               >
                 {cover ? (
                   <img
                     src={cover.thumbSrc}
                     alt={language === 'km' ? cover.altKm : cover.altEn}
                     loading="lazy"
-                    className="h-14 w-16 shrink-0 rounded-lg object-cover"
+                    className="h-14 w-16 shrink-0 rounded-md object-cover"
                   />
                 ) : (
-                  <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                  <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-md bg-[var(--bg-subtle)] text-[var(--text-muted)]">
                     <LandmarkIcon className="h-5 w-5" />
                   </div>
                 )}
@@ -342,11 +402,11 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
 
       {activeTab === 'districts' && (
         <div className="space-y-3">
-          <div className="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 text-[11px] text-[var(--text-muted)]">
+          <div className="flex items-start gap-2 rounded-lg bg-[var(--bg-canvas)] p-2.5 text-[11px] text-[var(--text-muted)]">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-mekong)]" />
             <span>{t('detail.districtNotice')}</span>
           </div>
-          <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {districts.map((dist) => {
               const selected = dist.id === selectedDistrictId;
               return (
@@ -363,7 +423,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
                       });
                     }}
                     className={cn(
-                      'flex w-full items-center justify-between px-3 py-2.5 text-left text-xs transition',
+                      'flex w-full items-center justify-between px-2 py-2.5 text-left text-xs transition',
                       selected
                         ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
                         : 'hover:bg-[var(--bg-subtle)]',
@@ -392,7 +452,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       {activeTab === 'geography' && (
         <div className="space-y-3 text-[13px] text-[var(--text-secondary)]">
           <p className="leading-relaxed">{tText(province.geography.terrain, language)}</p>
-          <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
+          <div className="space-y-2.5 border-y border-[var(--border-subtle)] py-3 text-xs">
             {province.geography.mountains.length > 0 && (
               <div>
                 <div className="font-semibold text-[var(--text-primary)]">
@@ -487,7 +547,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       {activeTab === 'economy' && (
         <div className="space-y-3 text-[13px] text-[var(--text-secondary)]">
           <p className="leading-relaxed">{tText(province.economy.summary, language)}</p>
-          <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
+          <div className="space-y-2.5 border-y border-[var(--border-subtle)] py-3 text-xs">
             <div>
               <div className="font-semibold text-[var(--text-primary)]">Key Products</div>
               <ul className="mt-1 list-disc space-y-0.5 pl-4">

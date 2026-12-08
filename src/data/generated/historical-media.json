@@ -1,0 +1,42 @@
+{
+  "angkor-wat-1866-gsell": {
+    "src": "/images/historical/angkor-wat-1866-gsell.webp",
+    "thumbSrc": "/images/historical/angkor-wat-1866-gsell-thumb.webp",
+    "width": 1400,
+    "height": 1273,
+    "photographer": "Emile Gsell",
+    "license": "CC0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_Ouest_de_la_Grande_Pagode_MET_DP151650.jpg",
+    "wikimediaFile": "File:Façade Ouest de la Grande Pagode MET DP151650.jpg"
+  },
+  "angkor-wat-1866-thomson": {
+    "src": "/images/historical/angkor-wat-1866-thomson.webp",
+    "thumbSrc": "/images/historical/angkor-wat-1866-thomson-thumb.webp",
+    "width": 1400,
+    "height": 833,
+    "photographer": "https://wellcomeimages.org/indexplus/obf_images/68/61/488939526a25ce5f7f8cbebc1091.jpg Gallery: https://wellcomeimages.o",
+    "license": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nakhon_Watt,_Cambodia._Wellcome_L0056647.jpg",
+    "wikimediaFile": "File:Nakhon Watt, Cambodia. Wellcome L0056647.jpg"
+  },
+  "terrace-elephants-1866-thomson": {
+    "src": "/images/historical/terrace-elephants-1866-thomson.webp",
+    "thumbSrc": "/images/historical/terrace-elephants-1866-thomson-thumb.webp",
+    "width": 1400,
+    "height": 1183,
+    "photographer": "https://wellcomeimages.org/indexplus/obf_images/e2/07/a3fde7b0e414e3ce269d4175dbb5.jpg Gallery: https://wellcomeimages.o",
+    "license": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephant_sculpture,_Nakhon_Thom_Wellcome_L0056561.jpg",
+    "wikimediaFile": "File:Elephant sculpture, Nakhon Thom Wellcome L0056561.jpg"
+  },
+  "royal-palace-1900-throne-hall": {
+    "src": "/images/historical/royal-palace-1900-throne-hall.webp",
+    "thumbSrc": "/images/historical/royal-palace-1900-throne-hall-thumb.webp",
+    "width": 800,
+    "height": 490,
+    "photographer": "Pierre Dieulefils",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palais_royal_de_Phnom_Penh_(salle_du_tr%C3%B4ne,_avant_1910).jpg",
+    "wikimediaFile": "File:Palais royal de Phnom Penh (salle du trône, avant 1910).jpg"
+  }
+}

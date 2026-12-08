@@ -1,12 +1,16 @@
 import { create } from 'zustand';
 import type { HistoricalPeriodId, LandmarkCategory, UnescoStatus, UserCollection } from '@/schemas/atlas.schema';
+import type { ExplorationPlan } from '@/schemas/experiences.schema';
 import {
   clearLocalAtlasData,
   DEFAULT_PREFS,
   loadPrefsSafe,
   savePrefsSafe,
   syncCollectionsToIndexedDB,
+  syncPlansToIndexedDB,
+  type AtlasBackup,
   type PersistedPrefs,
+  type QuizAttempt,
 } from '@/services/storage';
 
 export type MapStyleId =
@@ -20,7 +24,19 @@ export type MapStyleId =
   | 'heritage';
 
 export type ChoroplethMetric = 'none' | 'population' | 'density' | 'area';
-export type MeasureMode = 'off' | 'distance' | 'area';
+export type MeasureMode = 'off' | 'distance' | 'area' | 'elevation';
+
+export type SidebarTabId =
+  | 'explore'
+  | 'stories'
+  | 'tours'
+  | 'discover'
+  | 'layers'
+  | 'timeline'
+  | 'compare'
+  | 'tools'
+  | 'collections'
+  | 'quiz';
 
 export interface LayerVisibility {
   countryBoundary: boolean;
@@ -66,12 +82,13 @@ interface AtlasState {
   cursorCoords: [number, number] | null;
   cameraRequest: CameraRequest | null;
   mapError: string | null;
+  elevationHoverCoord: [number, number] | null;
 
   // Selection & navigation
   selectedProvinceId: string | null;
   selectedDistrictId: string | null;
   selectedLandmarkId: string | null;
-  activeSidebarTab: 'explore' | 'layers' | 'timeline' | 'compare' | 'collections' | 'tools';
+  activeSidebarTab: SidebarTabId;
   sidebarOpen: boolean;
 
   // Discovery filters
@@ -84,6 +101,22 @@ interface AtlasState {
   // Geographic measurement tool
   measureMode: MeasureMode;
   measurePoints: [number, number][];
+
+  // Exploration Route Planner
+  activePlanLandmarkIds: string[];
+  savedPlans: ExplorationPlan[];
+
+  // Guided Tour Playback
+  activeTourId: string | null;
+  tourStopIndex: number;
+  tourPlaying: boolean;
+  tourSpeedMs: number;
+  savedTourIds: string[];
+
+  // Quiz Map Pick Mode
+  quizMapPickActive: boolean;
+  quizPickedProvinceId: string | null;
+  quizHistory: QuizAttempt[];
 
   // Local-first personal data
   favoriteProvinces: string[];
@@ -105,13 +138,14 @@ interface AtlasState {
   setCursorCoords: (coords: [number, number] | null) => void;
   requestCamera: (req: Omit<CameraRequest, 'timestamp'>) => void;
   setMapError: (err: string | null) => void;
+  setElevationHoverCoord: (coord: [number, number] | null) => void;
 
   selectNational: () => void;
   selectProvince: (provinceId: string | null) => void;
   selectDistrict: (districtId: string | null, provinceId?: string) => void;
   selectLandmark: (landmarkId: string | null, provinceId?: string) => void;
 
-  setSidebarTab: (tab: AtlasState['activeSidebarTab']) => void;
+  setSidebarTab: (tab: SidebarTabId) => void;
   setSidebarOpen: (open: boolean) => void;
 
   setFilter: <K extends keyof LandmarkFilters>(key: K, value: LandmarkFilters[K]) => void;
@@ -125,6 +159,30 @@ interface AtlasState {
   addMeasurePoint: (pt: [number, number]) => void;
   clearMeasure: () => void;
 
+  // Route Planner actions
+  addLandmarkToPlan: (landmarkId: string) => void;
+  removeLandmarkFromPlan: (landmarkId: string) => void;
+  movePlanLandmark: (index: number, direction: -1 | 1) => void;
+  clearActivePlan: () => void;
+  saveCurrentPlan: (name: string) => void;
+  renameSavedPlan: (id: string, name: string) => void;
+  deleteSavedPlan: (id: string) => void;
+  loadSavedPlan: (id: string) => void;
+
+  // Guided Tour actions
+  startTour: (tourId: string) => void;
+  stopTour: () => void;
+  setTourStopIndex: (idx: number) => void;
+  setTourPlaying: (playing: boolean) => void;
+  setTourSpeedMs: (ms: number) => void;
+  toggleSavedTour: (tourId: string) => void;
+
+  // Quiz actions
+  setQuizMapPickActive: (active: boolean) => void;
+  setQuizPickedProvinceId: (provinceId: string | null) => void;
+  recordQuizAttempt: (attempt: Omit<QuizAttempt, 'id' | 'completedAt'>) => void;
+
+  // Favorites, collections & backup
   toggleFavoriteProvince: (id: string) => void;
   toggleFavoriteLandmark: (id: string) => void;
   addRecentSearch: (q: string) => void;
@@ -132,6 +190,7 @@ interface AtlasState {
   createCollection: (name: string, description?: string) => void;
   deleteCollection: (id: string) => void;
   toggleItemInCollection: (collectionId: string, item: { type: 'province' | 'landmark'; id: string }) => void;
+  importBackupData: (backup: AtlasBackup, strategy: 'merge' | 'replace') => void;
   clearAllPersonalData: () => void;
 }
 
@@ -150,6 +209,9 @@ function persistFromState(s: AtlasState) {
     recentSearches: s.recentSearches,
     recentlyViewed: s.recentlyViewed,
     collections: s.collections,
+    savedPlans: s.savedPlans,
+    savedTourIds: s.savedTourIds,
+    quizHistory: s.quizHistory,
   });
 }
 
@@ -184,6 +246,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   cursorCoords: null,
   cameraRequest: null,
   mapError: null,
+  elevationHoverCoord: null,
 
   selectedProvinceId: null,
   selectedDistrictId: null,
@@ -198,6 +261,19 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
 
   measureMode: 'off',
   measurePoints: [],
+
+  activePlanLandmarkIds: [],
+  savedPlans: initialPrefs.savedPlans,
+
+  activeTourId: null,
+  tourStopIndex: 0,
+  tourPlaying: false,
+  tourSpeedMs: 5500,
+  savedTourIds: initialPrefs.savedTourIds,
+
+  quizMapPickActive: false,
+  quizPickedProvinceId: null,
+  quizHistory: initialPrefs.quizHistory,
 
   favoriteProvinces: initialPrefs.favoriteProvinces,
   favoriteLandmarks: initialPrefs.favoriteLandmarks,
@@ -243,12 +319,12 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     persistFromState(get());
   },
   setChoroplethMetric: (choroplethMetric) => set({ choroplethMetric }),
-  toggleLayer: (key) =>
-    set((s) => ({ layers: { ...s.layers, [key]: !s.layers[key] } })),
+  toggleLayer: (key) => set((s) => ({ layers: { ...s.layers, [key]: !s.layers[key] } })),
   setHoveredProvinceId: (hoveredProvinceId) => set({ hoveredProvinceId }),
   setCursorCoords: (cursorCoords) => set({ cursorCoords }),
   requestCamera: (req) => set({ cameraRequest: { ...req, timestamp: Date.now() } }),
   setMapError: (mapError) => set({ mapError }),
+  setElevationHoverCoord: (elevationHoverCoord) => set({ elevationHoverCoord }),
 
   selectNational: () =>
     set({
@@ -309,11 +385,15 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     persistFromState(get());
   },
 
-  setSidebarTab: (activeSidebarTab) => set({ activeSidebarTab, sidebarOpen: true }),
+  setSidebarTab: (activeSidebarTab) =>
+    set({
+      activeSidebarTab,
+      sidebarOpen: true,
+      quizMapPickActive: activeSidebarTab === 'quiz' ? get().quizMapPickActive : false,
+    }),
   setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
 
-  setFilter: (key, value) =>
-    set((s) => ({ filters: { ...s.filters, [key]: value } })),
+  setFilter: (key, value) => set((s) => ({ filters: { ...s.filters, [key]: value } })),
   resetFilters: () => set({ filters: DEFAULT_FILTERS, activeTimelinePeriodId: null }),
   setTimelinePeriod: (periodId) =>
     set((s) => ({
@@ -334,9 +414,94 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   clearCompare: () => set({ comparedProvinceIds: [] }),
 
   setMeasureMode: (measureMode) =>
-    set({ measureMode, measurePoints: measureMode === 'off' ? [] : get().measurePoints }),
+    set({
+      measureMode,
+      measurePoints: measureMode === 'off' ? [] : get().measurePoints,
+      elevationHoverCoord: measureMode === 'off' ? null : get().elevationHoverCoord,
+    }),
   addMeasurePoint: (pt) => set((s) => ({ measurePoints: [...s.measurePoints, pt] })),
-  clearMeasure: () => set({ measurePoints: [] }),
+  clearMeasure: () => set({ measurePoints: [], elevationHoverCoord: null }),
+
+  addLandmarkToPlan: (landmarkId) =>
+    set((s) => ({
+      activePlanLandmarkIds: s.activePlanLandmarkIds.includes(landmarkId)
+        ? s.activePlanLandmarkIds
+        : [...s.activePlanLandmarkIds, landmarkId],
+    })),
+  removeLandmarkFromPlan: (landmarkId) =>
+    set((s) => ({
+      activePlanLandmarkIds: s.activePlanLandmarkIds.filter((id) => id !== landmarkId),
+    })),
+  movePlanLandmark: (index, direction) =>
+    set((s) => {
+      const next = [...s.activePlanLandmarkIds];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return s;
+      [next[index], next[target]] = [next[target], next[index]];
+      return { activePlanLandmarkIds: next };
+    }),
+  clearActivePlan: () => set({ activePlanLandmarkIds: [] }),
+  saveCurrentPlan: (name) => {
+    const trimmed = name.trim();
+    const ids = get().activePlanLandmarkIds;
+    if (!trimmed || ids.length < 2) return;
+    const plan: ExplorationPlan = {
+      id: `plan-${Date.now().toString(36)}`,
+      name: trimmed,
+      landmarkIds: [...ids],
+      createdAt: new Date().toISOString(),
+    };
+    set((s) => ({ savedPlans: [plan, ...s.savedPlans] }));
+    const next = get();
+    persistFromState(next);
+    void syncPlansToIndexedDB(next.savedPlans);
+  },
+  renameSavedPlan: (id, name) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    set((s) => ({
+      savedPlans: s.savedPlans.map((p) => (p.id === id ? { ...p, name: trimmed } : p)),
+    }));
+    const next = get();
+    persistFromState(next);
+    void syncPlansToIndexedDB(next.savedPlans);
+  },
+  deleteSavedPlan: (id) => {
+    set((s) => ({ savedPlans: s.savedPlans.filter((p) => p.id !== id) }));
+    const next = get();
+    persistFromState(next);
+    void syncPlansToIndexedDB(next.savedPlans);
+  },
+  loadSavedPlan: (id) => {
+    const plan = get().savedPlans.find((p) => p.id === id);
+    if (plan) set({ activePlanLandmarkIds: [...plan.landmarkIds] });
+  },
+
+  startTour: (tourId) => set({ activeTourId: tourId, tourStopIndex: 0, tourPlaying: true }),
+  stopTour: () => set({ activeTourId: null, tourStopIndex: 0, tourPlaying: false }),
+  setTourStopIndex: (tourStopIndex) => set({ tourStopIndex }),
+  setTourPlaying: (tourPlaying) => set({ tourPlaying }),
+  setTourSpeedMs: (tourSpeedMs) => set({ tourSpeedMs }),
+  toggleSavedTour: (tourId) => {
+    set((s) => ({
+      savedTourIds: s.savedTourIds.includes(tourId)
+        ? s.savedTourIds.filter((x) => x !== tourId)
+        : [tourId, ...s.savedTourIds],
+    }));
+    persistFromState(get());
+  },
+
+  setQuizMapPickActive: (quizMapPickActive) => set({ quizMapPickActive }),
+  setQuizPickedProvinceId: (quizPickedProvinceId) => set({ quizPickedProvinceId }),
+  recordQuizAttempt: (attempt) => {
+    const rec: QuizAttempt = {
+      ...attempt,
+      id: `quiz-${Date.now().toString(36)}`,
+      completedAt: new Date().toISOString(),
+    };
+    set((s) => ({ quizHistory: [rec, ...s.quizHistory].slice(0, 20) }));
+    persistFromState(get());
+  },
 
   toggleFavoriteProvince: (id) => {
     set((s) => ({
@@ -411,6 +576,34 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     void syncCollectionsToIndexedDB(next.collections);
   },
 
+  importBackupData: (backup, strategy) => {
+    set((s) => {
+      if (strategy === 'replace') {
+        return {
+          favoriteProvinces: [...new Set(backup.favoriteProvinces)],
+          favoriteLandmarks: [...new Set(backup.favoriteLandmarks)],
+          collections: backup.collections,
+          savedPlans: backup.savedPlans,
+        };
+      }
+      // Merge while deduplicating by id
+      const colMap = new Map(s.collections.map((c) => [c.id, c]));
+      for (const c of backup.collections) colMap.set(c.id, c);
+      const planMap = new Map(s.savedPlans.map((p) => [p.id, p]));
+      for (const p of backup.savedPlans) planMap.set(p.id, p);
+      return {
+        favoriteProvinces: [...new Set([...s.favoriteProvinces, ...backup.favoriteProvinces])],
+        favoriteLandmarks: [...new Set([...s.favoriteLandmarks, ...backup.favoriteLandmarks])],
+        collections: Array.from(colMap.values()),
+        savedPlans: Array.from(planMap.values()),
+      };
+    });
+    const next = get();
+    persistFromState(next);
+    void syncCollectionsToIndexedDB(next.collections);
+    void syncPlansToIndexedDB(next.savedPlans);
+  },
+
   clearAllPersonalData: () => {
     clearLocalAtlasData();
     set({
@@ -419,6 +612,9 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       recentSearches: [],
       recentlyViewed: [],
       collections: [],
+      savedPlans: [],
+      savedTourIds: [],
+      quizHistory: [],
     });
   },
 }));

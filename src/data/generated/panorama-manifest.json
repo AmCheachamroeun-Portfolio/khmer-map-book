@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-08",
+  "panoramas": [
+    {
+      "id": "central-market-phnom-penh-360",
+      "landmarkId": "central-market",
+      "titleEn": "Central Market (Phsar Thmei) Interior Dome — 360° Panorama",
+      "titleKm": "ទិដ្ឋភាព 360° ខាងក្នុងផ្សារធំថ្មី រាជធានីភ្នំពេញ",
+      "projection": "cubemap",
+      "faces": {
+        "front": "/images/panoramas/central-market-phnom-penh/front.webp",
+        "back": "/images/panoramas/central-market-phnom-penh/back.webp",
+        "left": "/images/panoramas/central-market-phnom-penh/left.webp",
+        "right": "/images/panoramas/central-market-phnom-penh/right.webp",
+        "up": "/images/panoramas/central-market-phnom-penh/up.webp",
+        "down": "/images/panoramas/central-market-phnom-penh/down.webp"
+      },
+      "captureYear": "2022",
+      "photographer": "Kiensvay",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:360%C2%B0_Phnom_Penh_(Central_Market_2022)_(front).jpg",
+      "hotspots": [
+        {
+          "id": "dome",
+          "position": [
+            0,
+            3.2,
+            -2.5
+          ],
+          "titleEn": "Art Deco Reinforced Concrete Dome",
+          "titleKm": "ដំបូលកោងស្ថាបត្យកម្ម Art Deco",
+          "bodyEn": "Completed in 1937 by French architects Jean Desbois and Louis Chauchon; one of the largest unobstructed reinforced-concrete domes in Asia at the time of construction."
+        },
+        {
+          "id": "wings",
+          "position": [
+            3.5,
+            0.2,
+            0.5
+          ],
+          "titleEn": "Four Radial Market Wings",
+          "titleKm": "ស្លាបផ្សារទាំងបួនទិស",
+          "bodyEn": "Four lofty sunlit wings extend along the cardinal axes to provide natural cross-ventilation in Phnom Penh’s tropical heat."
+        }
+      ]
+    }
+  ]
+}

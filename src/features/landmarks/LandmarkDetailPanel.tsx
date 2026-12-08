@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -12,17 +12,30 @@ import {
   ChevronRight,
   Compass,
   Copy,
+  Download,
   ExternalLink,
+  Globe,
   Mountain,
+  Route,
   Share2,
 } from 'lucide-react';
+import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PhotoGallery } from '@/components/PhotoGallery';
+import { TEMPLE_ARCHITECTURE_GUIDES } from '@/data/architecture-guides';
+import { getComparisonsForLandmark } from '@/data/historical-comparisons';
 import { LANDMARK_CATEGORY_META } from '@/data/landmarks';
-import { getLandmarkPhotos, getModelById } from '@/data/media';
+import { getLandmarkPhotos, getModelById, getPanoramaForLandmark } from '@/data/media';
 import { getProvinceById } from '@/data/provinces';
 import { DATA_SOURCES } from '@/data/sources';
+import { ThenAndNowSlider } from '@/features/history/ThenAndNowSlider';
+import { ArchitectureExplorer } from '@/features/temples/ArchitectureExplorer';
 import type { Landmark } from '@/schemas/atlas.schema';
+import {
+  isSavedOffline,
+  removeOfflineChapter,
+  saveChapterForOffline,
+} from '@/services/offline';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { formatCoords, formatDecimal, tText } from '@/utils/format';
@@ -31,6 +44,12 @@ import { findNearbyLandmarks } from '@/utils/geo';
 const HeritageModelViewer = lazy(() =>
   import('@/features/model-viewer/HeritageModelViewer').then((m) => ({
     default: m.HeritageModelViewer,
+  })),
+);
+
+const PanoramaViewer = lazy(() =>
+  import('@/features/panorama/PanoramaViewer').then((m) => ({
+    default: m.PanoramaViewer,
   })),
 );
 
@@ -44,16 +63,31 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
   const language = useAtlasStore((s) => s.language);
   const favoriteLandmarks = useAtlasStore((s) => s.favoriteLandmarks);
   const toggleFavoriteLandmark = useAtlasStore((s) => s.toggleFavoriteLandmark);
+  const activePlanLandmarkIds = useAtlasStore((s) => s.activePlanLandmarkIds);
+  const addLandmarkToPlan = useAtlasStore((s) => s.addLandmarkToPlan);
+  const removeLandmarkFromPlan = useAtlasStore((s) => s.removeLandmarkFromPlan);
   const requestCamera = useAtlasStore((s) => s.requestCamera);
 
   const province = getProvinceById(landmark.provinceId);
   const photos = getLandmarkPhotos(landmark.id);
   const model = getModelById(landmark.modelId);
+  const panorama = getPanoramaForLandmark(landmark.id);
+  const archGuide = TEMPLE_ARCHITECTURE_GUIDES[landmark.id];
+  const comparisons = getComparisonsForLandmark(landmark.id);
   const catMeta = LANDMARK_CATEGORY_META[landmark.category];
   const isFav = favoriteLandmarks.includes(landmark.id);
+  const inRoute = activePlanLandmarkIds.includes(landmark.id);
 
-  const [mediaTab, setMediaTab] = useState<'photos' | '3d'>('photos');
+  const [mediaTab, setMediaTab] = useState<'photos' | '3d' | 'panorama'>('photos');
   const [copiedKey, setCopiedKey] = useState<'coords' | 'link' | null>(null);
+  const [savedOffline, setSavedOffline] = useState<boolean>(() =>
+    isSavedOffline('landmark', landmark.id),
+  );
+
+  useEffect(() => {
+    setMediaTab('photos');
+    setSavedOffline(isSavedOffline('landmark', landmark.id));
+  }, [landmark.id]);
 
   const nearby = useMemo(
     () => findNearbyLandmarks(landmark.coordinates, landmark.id, 5),
@@ -66,10 +100,33 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
+  const handleToggleOffline = async () => {
+    if (savedOffline) {
+      await removeOfflineChapter('landmark', landmark.id);
+      setSavedOffline(false);
+    } else {
+      const urls = photos.flatMap((p) => [p.src, p.thumbSrc]);
+      const ok = await saveChapterForOffline({
+        id: landmark.id,
+        type: 'landmark',
+        titleEn: landmark.name.en,
+        titleKm: landmark.name.km,
+        urls,
+      });
+      if (ok) setSavedOffline(true);
+    }
+  };
+
+  const hasExtraMediaTabs = Boolean(model || panorama);
+  const narrationText = `${tText(landmark.name, language)}. ${tText(landmark.summary, language)} ${tText(landmark.history, language)}`;
+
   return (
     <div className="space-y-4 pb-8">
       {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-[var(--text-muted)]">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1 text-xs text-[var(--text-muted)]"
+      >
         <button
           type="button"
           onClick={() => navigate('/')}
@@ -100,18 +157,18 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
       <header className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-semibold text-white"
+            className="inline-flex items-center rounded px-2 py-0.5 text-[10px] font-semibold text-white"
             style={{ backgroundColor: catMeta.color }}
           >
             {language === 'km' ? catMeta.km : catMeta.en}
           </span>
           {landmark.unescoStatus === 'world-heritage' && (
-            <span className="rounded-md border border-[var(--accent-bronze)]/40 bg-[var(--accent-bronze)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-bronze)]">
+            <span className="rounded border border-[var(--accent-bronze)]/40 bg-[var(--accent-bronze)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-bronze)]">
               UNESCO World Heritage
             </span>
           )}
           {landmark.unescoStatus === 'tentative' && (
-            <span className="rounded-md border border-[var(--border-strong)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+            <span className="rounded border border-[var(--border-strong)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
               UNESCO Tentative List
             </span>
           )}
@@ -142,6 +199,7 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
           type="button"
           onClick={() => toggleFavoriteLandmark(landmark.id)}
           aria-pressed={isFav}
+          title={isFav ? t('detail.favorited') : t('detail.favorite')}
           className={cn(
             'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
             isFav
@@ -150,7 +208,36 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
           )}
         >
           <Bookmark className={cn('h-3.5 w-3.5', isFav && 'fill-current')} />
-          <span>{isFav ? t('detail.favorited') : t('detail.favorite')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            inRoute ? removeLandmarkFromPlan(landmark.id) : addLandmarkToPlan(landmark.id)
+          }
+          aria-pressed={inRoute}
+          title={inRoute ? 'Remove from Exploration Route Plan' : 'Add to Exploration Route Plan'}
+          className={cn(
+            'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
+            inRoute
+              ? 'border-[var(--accent-mekong)] bg-[var(--accent-mekong)]/15 text-[var(--accent-mekong)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+          )}
+        >
+          <Route className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleToggleOffline()}
+          aria-pressed={savedOffline}
+          title={savedOffline ? 'Saved for offline reading' : 'Save chapter for offline reading'}
+          className={cn(
+            'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
+            savedOffline
+              ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)]/15 text-[var(--accent-forest)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+          )}
+        >
+          {savedOffline ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
         </button>
         <button
           type="button"
@@ -162,39 +249,62 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         </button>
       </div>
 
-      {/* Media Switcher — ONLY shows 3D Viewer tab if a verified licensed 3D model exists */}
-      {model ? (
+      {/* Media Switcher — ONLY shows 3D or 360° Panorama tabs when authentic verified assets exist */}
+      {hasExtraMediaTabs ? (
         <div className="space-y-2.5">
-          <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5">
+          <div className="flex border-b border-[var(--border-subtle)] text-xs font-medium" role="tablist">
             <button
               type="button"
+              role="tab"
+              aria-selected={mediaTab === 'photos'}
               onClick={() => setMediaTab('photos')}
               className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition',
+                '-mb-px flex flex-1 items-center justify-center gap-1.5 border-b-2 pb-2 transition',
                 mediaTab === 'photos'
-                  ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-                  : 'text-[var(--text-secondary)]',
+                  ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-muted)]',
               )}
             >
               <Camera className="h-3.5 w-3.5" />
               {t('detail.viewPhotos')} ({photos.length})
             </button>
-            <button
-              type="button"
-              onClick={() => setMediaTab('3d')}
-              className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition',
-                mediaTab === '3d'
-                  ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-                  : 'text-[var(--text-secondary)]',
-              )}
-            >
-              <Box className="h-3.5 w-3.5" />
-              {t('detail.view3D')}
-            </button>
+            {model && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mediaTab === '3d'}
+                onClick={() => setMediaTab('3d')}
+                className={cn(
+                  '-mb-px flex flex-1 items-center justify-center gap-1.5 border-b-2 pb-2 transition',
+                  mediaTab === '3d'
+                    ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-muted)]',
+                )}
+              >
+                <Box className="h-3.5 w-3.5" />
+                {t('detail.view3D')}
+              </button>
+            )}
+            {panorama && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mediaTab === 'panorama'}
+                onClick={() => setMediaTab('panorama')}
+                className={cn(
+                  '-mb-px flex flex-1 items-center justify-center gap-1.5 border-b-2 pb-2 transition',
+                  mediaTab === 'panorama'
+                    ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-muted)]',
+                )}
+              >
+                <Globe className="h-3.5 w-3.5" />
+                360°
+              </button>
+            )}
           </div>
 
-          {mediaTab === '3d' ? (
+          {mediaTab === '3d' && model ? (
             <ErrorBoundary fallbackTitle="3D Viewer unavailable">
               <Suspense
                 fallback={
@@ -206,6 +316,18 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
                 <HeritageModelViewer model={model} />
               </Suspense>
             </ErrorBoundary>
+          ) : mediaTab === 'panorama' && panorama ? (
+            <ErrorBoundary fallbackTitle="360° Panorama unavailable">
+              <Suspense
+                fallback={
+                  <div className="flex h-72 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-muted)]">
+                    Loading 360° panorama…
+                  </div>
+                }
+              >
+                <PanoramaViewer panorama={panorama} />
+              </Suspense>
+            </ErrorBoundary>
           ) : (
             <PhotoGallery photos={photos} />
           )}
@@ -214,6 +336,9 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         <PhotoGallery photos={photos} />
       )}
 
+      {/* Audio Narration Bar */}
+      <AudioNarrationBar text={narrationText} />
+
       {/* Core Narrative */}
       <section className="space-y-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
         <p className="font-medium text-[var(--text-primary)]">{tText(landmark.summary, language)}</p>
@@ -221,8 +346,16 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         <p>{tText(landmark.culturalSignificance, language)}</p>
       </section>
 
+      {/* Interactive Temple Architecture Explorer (when verified guide exists) */}
+      {archGuide && <ArchitectureExplorer guide={archGuide} />}
+
+      {/* Authentic Historical Then & Now Comparison Sliders (when archival photos exist) */}
+      {comparisons.map((cmp) => (
+        <ThenAndNowSlider key={cmp.id} comparison={cmp} />
+      ))}
+
       {/* Coordinates & Deep Link Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[var(--border-subtle)] py-2.5 text-xs">
         <span className="font-medium text-[var(--text-primary)] tabular-nums">
           {formatCoords(landmark.coordinates)}
         </span>
@@ -248,12 +381,12 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
 
       {/* Category-Specific Layout: TEMPLE & ARCHAEOLOGICAL METADATA */}
       {landmark.templeMeta && (
-        <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+        <section className="space-y-3 border-b border-[var(--border-subtle)] pb-4">
           <h2 className="font-editorial text-base font-semibold text-[var(--text-primary)]">
             {t('detail.templeArchitecture')}
           </h2>
 
-          <dl className="space-y-2 text-xs">
+          <dl className="divide-y divide-[var(--border-subtle)] text-xs">
             {[
               [t('detail.constructionPeriod'), tText(landmark.templeMeta.constructionPeriod, language)],
               [t('detail.associatedKing'), tText(landmark.templeMeta.associatedKing, language)],
@@ -270,7 +403,7 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
               [t('detail.conservation'), tText(landmark.templeMeta.conservation, language)],
               [t('detail.visitorInfo'), tText(landmark.templeMeta.visitorInfo, language)],
             ].map(([label, val]) => (
-              <div key={label} className="border-t border-[var(--border-subtle)] pt-2 first:border-t-0 first:pt-0">
+              <div key={label} className="py-2 first:pt-0">
                 <dt className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   {label}
                 </dt>
@@ -295,15 +428,15 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
 
       {/* Category-Specific Layout: NATURAL ATTRACTION PROFILE */}
       {landmark.natureMeta && (
-        <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+        <section className="space-y-3 border-b border-[var(--border-subtle)] pb-4">
           <h2 className="flex items-center gap-1.5 font-editorial text-base font-semibold text-[var(--text-primary)]">
             <Mountain className="h-4 w-4 text-[var(--accent-forest)]" />
             {t('detail.natureProfile')}
           </h2>
 
-          <dl className="space-y-2 text-xs">
+          <dl className="divide-y divide-[var(--border-subtle)] text-xs">
             {typeof landmark.natureMeta.elevationMeters === 'number' && (
-              <div>
+              <div className="pb-2">
                 <dt className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   {t('detail.elevation')}
                 </dt>
@@ -318,7 +451,7 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
               [t('detail.bestSeason'), tText(landmark.natureMeta.bestSeason, language)],
               [t('detail.conservationStatus'), tText(landmark.natureMeta.conservationStatus, language)],
             ].map(([label, val]) => (
-              <div key={label} className="border-t border-[var(--border-subtle)] pt-2">
+              <div key={label} className="py-2">
                 <dt className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   {label}
                 </dt>
@@ -334,7 +467,7 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           {t('detail.nearbyLandmarks')}
         </h2>
-        <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
           {nearby.map(({ landmark: nl, distanceKm }) => (
             <li key={nl.id}>
               <button
@@ -343,7 +476,7 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
                   navigate(`/landmark/${nl.id}`);
                   requestCamera({ center: nl.coordinates, zoom: 12.2 });
                 }}
-                className="flex w-full items-center justify-between px-3 py-2 text-left text-xs transition hover:bg-[var(--bg-subtle)]"
+                className="flex w-full items-center justify-between py-2 text-left text-xs transition hover:text-[var(--accent-forest)]"
               >
                 <span className="truncate font-medium text-[var(--text-primary)]">
                   {tText(nl.name, language)}
@@ -362,15 +495,12 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           {t('detail.sources')}
         </h2>
-        <ul className="space-y-1.5 text-xs">
+        <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] text-xs">
           {landmark.sourceIds.map((sid) => {
             const src = DATA_SOURCES[sid];
             if (!src) return null;
             return (
-              <li
-                key={sid}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2"
-              >
+              <li key={sid} className="py-2">
                 <a
                   href={src.url}
                   target="_blank"

@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Clock, Landmark, Map as MapIcon, MapPin, Search, X } from 'lucide-react';
+import {
+  BookMarked,
+  Clock,
+  Landmark,
+  Map as MapIcon,
+  MapPin,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { searchAtlas, type SearchItem } from '@/services/search';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
@@ -24,11 +33,16 @@ export function GlobalSearch() {
 
   const grouped = useMemo(() => searchAtlas(query, 5), [query]);
   const flatItems = useMemo<SearchItem[]>(
-    () => [...grouped.provinces, ...grouped.landmarks, ...grouped.districts],
+    () => [
+      ...grouped.provinces,
+      ...grouped.landmarks,
+      ...grouped.districts,
+      ...grouped.stories,
+      ...grouped.artifacts,
+    ],
     [grouped],
   );
 
-  // Close dropdown on outside click
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -39,7 +53,6 @@ export function GlobalSearch() {
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
-  // Keyboard shortcut `/` or Cmd+K to focus search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -62,11 +75,15 @@ export function GlobalSearch() {
       navigate(`/province/${item.id}`);
     } else if (item.type === 'landmark') {
       navigate(`/landmark/${item.id}`);
-      requestCamera({ center: item.coordinates, zoom: 12.2 });
-    } else {
+      if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 12.2 });
+    } else if (item.type === 'district') {
       selectDistrict(item.id, item.provinceId);
       navigate(`/province/${item.provinceId}?district=${encodeURIComponent(item.id)}`);
-      requestCamera({ center: item.coordinates, zoom: 10.6 });
+      if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 10.6 });
+    } else if (item.type === 'story') {
+      navigate(`/stories/${item.id}`);
+    } else if (item.type === 'artifact') {
+      navigate(`/museum/${item.id}`);
     }
   };
 
@@ -130,7 +147,7 @@ export function GlobalSearch() {
       {open && (
         <div
           role="listbox"
-          className="absolute top-11 right-0 left-0 z-40 max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-panel)]"
+          className="absolute top-11 right-0 left-0 z-40 max-h-[72vh] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-panel)]"
         >
           {!query.trim() ? (
             <div className="p-2">
@@ -190,6 +207,18 @@ export function GlobalSearch() {
                     Icon: Landmark,
                   },
                   {
+                    key: 'stories',
+                    label: t('search.groups.stories'),
+                    items: grouped.stories,
+                    Icon: BookMarked,
+                  },
+                  {
+                    key: 'artifacts',
+                    label: t('search.groups.artifacts'),
+                    items: grouped.artifacts,
+                    Icon: Sparkles,
+                  },
+                  {
                     key: 'districts',
                     label: t('search.groups.districts'),
                     items: grouped.districts,
@@ -215,18 +244,31 @@ export function GlobalSearch() {
                               aria-selected={isActive}
                               onClick={() => handleSelect(item)}
                               className={cn(
-                                'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition',
+                                'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition',
                                 isActive
                                   ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
                                   : 'hover:bg-[var(--bg-subtle)]',
                               )}
                             >
-                              <Icon
-                                className={cn(
-                                  'h-3.5 w-3.5 shrink-0',
-                                  isActive ? 'text-[var(--accent-on-primary)]' : 'text-[var(--accent-bronze)]',
-                                )}
-                              />
+                              {item.thumbSrc ? (
+                                <img
+                                  src={item.thumbSrc}
+                                  alt=""
+                                  loading="lazy"
+                                  className="h-8 w-10 shrink-0 rounded object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-8 w-10 shrink-0 items-center justify-center rounded bg-[var(--bg-canvas)]">
+                                  <Icon
+                                    className={cn(
+                                      'h-3.5 w-3.5',
+                                      isActive
+                                        ? 'text-[var(--accent-forest)]'
+                                        : 'text-[var(--accent-bronze)]',
+                                    )}
+                                  />
+                                </div>
+                              )}
                               <div className="min-w-0 flex-1">
                                 <div className="truncate text-xs font-medium">
                                   {language === 'km' ? item.titleKm : item.titleEn}
