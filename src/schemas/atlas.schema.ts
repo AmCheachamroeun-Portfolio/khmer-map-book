@@ -60,13 +60,28 @@ export const UnescoStatusSchema = z.enum([
 ]);
 export type UnescoStatus = z.infer<typeof UnescoStatusSchema>;
 
+export const SourceCategorySchema = z.enum([
+  'cambodian-institution',
+  'unesco-heritage',
+  'academic-archaeology',
+  'epigraphy-archive',
+  'geographic-environmental',
+  'museum-media',
+]);
+export type SourceCategory = z.infer<typeof SourceCategorySchema>;
+
 export const DataSourceSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
+  author: z.string().optional(),
   organization: z.string().min(1),
   url: z.string().url(),
   referenceYear: z.string().min(4),
   license: z.string().min(1),
+  category: SourceCategorySchema.optional(),
+  accessDate: z.string().optional(),
+  verificationStatus: z.enum(['verified-accessible', 'verified-published-reference']).optional(),
+  sectionOrPages: z.string().optional(),
   notes: z.string().optional(),
 });
 export type DataSource = z.infer<typeof DataSourceSchema>;

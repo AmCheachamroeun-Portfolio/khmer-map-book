@@ -1,8 +1,8 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Box, ExternalLink, Landmark, Moon, Search, Sun } from 'lucide-react';
+import { ArrowLeft, Box, ExternalLink, Landmark, Search } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
-import { BrandLogo } from '@/components/BrandLogo';
+import { EditorialNavHeader } from '@/components/EditorialNavHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { getLandmarkById } from '@/data/landmarks';
 import { getLandmarkPhotos, getModelById } from '@/data/media';
@@ -31,9 +31,6 @@ export function DigitalMuseumPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const language = useAtlasStore((s) => s.language);
-  const setLanguage = useAtlasStore((s) => s.setLanguage);
-  const resolvedTheme = useAtlasStore((s) => s.resolvedTheme);
-  const setTheme = useAtlasStore((s) => s.setTheme);
   const [category, setCategory] = useState<MuseumArtifact['category'] | 'all'>('all');
   const [query, setQuery] = useState('');
 
@@ -64,72 +61,33 @@ export function DigitalMuseumPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Editorial Museum Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="hover:opacity-90">
-            <BrandLogo />
-          </Link>
-          <div className="flex items-center gap-2">
-            <div className="flex overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => setLanguage('en')}
-                className={cn(
-                  'rounded px-2 py-0.5',
-                  language === 'en'
-                    ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-                    : 'text-[var(--text-secondary)]',
-                )}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage('km')}
-                className={cn(
-                  'rounded px-2 py-0.5 font-khmer',
-                  language === 'km'
-                    ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
-                    : 'text-[var(--text-secondary)]',
-                )}
-              >
-                ខ្មែរ
-              </button>
-            </div>
+      <EditorialNavHeader />
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+          {activeArtifact ? (
             <button
               type="button"
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              aria-label="Toggle theme"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-            >
-              {resolvedTheme === 'dark' ? (
-                <Sun className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
-              ) : (
-                <Moon className="h-3.5 w-3.5 text-[var(--accent-forest)]" />
-              )}
-            </button>
-            {activeArtifact && (
-              <button
-                type="button"
-                onClick={() => navigate('/museum')}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                {language === 'km' ? 'ត្រឡប់ទៅសាលតាំងបង្ហាញ' : 'All Artifacts'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              onClick={() => navigate('/museum')}
+              className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-forest)] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {language === 'km' ? 'ត្រឡប់ទៅផែនទី' : 'Return to Atlas'}
+              {language === 'km' ? 'ត្រឡប់ទៅសាលតាំងបង្ហាញទាំងអស់' : 'Back to All Exhibitions'}
             </button>
+          ) : (
+            <span className="text-[var(--text-muted)]">
+              {language === 'km' ? 'សារមន្ទីរបេតិកភណ្ឌឌីជីថល' : 'Digital Heritage Museum · Authentic Provenance & 3D Scans'}
+            </span>
+          )}
+          <div className="flex items-center gap-3">
+            <Link to="/library?tab=inscriptions" className="font-medium text-[var(--accent-forest)] hover:underline">
+              {language === 'km' ? 'សិលាចារឹកបុរាណ →' : 'Ancient Inscriptions →'}
+            </Link>
+            <Link to="/glossary" className="font-medium text-[var(--accent-forest)] hover:underline">
+              {language === 'km' ? 'វចនានុក្រមស្ថាបត្យកម្ម →' : 'Architecture Glossary →'}
+            </Link>
           </div>
         </div>
-      </header>
+      </div>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {activeArtifact ? (

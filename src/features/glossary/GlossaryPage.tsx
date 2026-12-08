@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Search } from 'lucide-react';
-import { BrandLogo } from '@/components/BrandLogo';
+import { Link } from 'react-router-dom';
+import { BookOpen, Search } from 'lucide-react';
+import { EditorialNavHeader } from '@/components/EditorialNavHeader';
 import { GLOSSARY_TERMS } from '@/data/discover-glossary-quiz';
 import type { GlossaryTerm } from '@/schemas/experiences.schema';
 import { useAtlasStore } from '@/stores/useAtlasStore';
@@ -9,7 +9,6 @@ import { cn } from '@/utils/cn';
 import { tText } from '@/utils/format';
 
 export function GlossaryPage() {
-  const navigate = useNavigate();
   const language = useAtlasStore((s) => s.language);
   const [cat, setCat] = useState<GlossaryTerm['category'] | 'all'>('all');
   const [q, setQ] = useState('');
@@ -29,31 +28,28 @@ export function GlossaryPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="hover:opacity-90">
-            <BrandLogo />
-          </Link>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {language === 'km' ? 'ត្រឡប់ទៅផែនទី' : 'Return to Atlas'}
-          </button>
-        </div>
-      </header>
+      <EditorialNavHeader />
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <header className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-bronze)]">
-            <BookOpen className="h-3.5 w-3.5" />
-            {language === 'km' ? 'វចនានុក្រមភូមិសាស្ត្រ និងស្ថាបត្យកម្ម' : 'Geographic & Architectural Reference'}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-bronze)]">
+              <BookOpen className="h-3.5 w-3.5" />
+              {language === 'km' ? 'សព្វវចនាធិប្បាយពាក្យស្ថាបត្យកម្ម និងភូមិសាស្ត្រ' : 'Architectural & Geographic Terminology Encyclopedia'}
+            </div>
+            <Link
+              to="/library/book-khmer-engineering"
+              className="text-xs font-medium text-[var(--accent-forest)] hover:underline"
+            >
+              {language === 'km' ? 'អានសៀវភៅវិស្វកម្មខ្មែរបុរាណ →' : 'Read Engineering Monograph →'}
+            </Link>
           </div>
-          <h1 className="font-editorial text-4xl font-semibold tracking-tight">
-            {language === 'km' ? 'វចនានុក្រមសៀវភៅផែនទីខ្មែរ' : 'Atlas Glossary'}
+          <h1 className="font-editorial text-3xl font-semibold tracking-tight sm:text-4xl">
+            {language === 'km' ? 'វចនានុក្រមស្ថាបត្យកម្ម និងភូមិសាស្ត្រខ្មែរ' : 'Khmer Architectural & Atlas Encyclopedia'}
           </h1>
+          <p className="text-xs text-[var(--text-muted)]">
+            {items.length} {language === 'km' ? 'ពាក្យបច្ចេកទេសផ្ទៀងផ្ទាត់' : 'verified bilingual architectural, geographic & epigraphic entries'}
+          </p>
         </header>
 
         <div className="flex flex-col gap-3 border-y border-[var(--border-subtle)] py-3.5 sm:flex-row sm:items-center sm:justify-between">

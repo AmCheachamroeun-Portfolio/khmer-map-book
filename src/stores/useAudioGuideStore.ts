@@ -91,8 +91,11 @@ interface AudioGuideState {
   resumePositions: Record<string, number>;
   savedAudioIds: string[];
   activePronunciationId: string | null;
+  sleepTimerMinutes: number | null;
+  sleepTimerEndsAt: number | null;
 
   // Actions
+  setSleepTimer: (minutes: number | null) => void;
   init: () => void;
   playTrack: (
     track: AudioTrackInput,
@@ -184,6 +187,7 @@ function splitIntoSections(text: string): AudioTrackSection[] {
 
 let activeAudioEl: HTMLAudioElement | null = null;
 let activePronEl: HTMLAudioElement | null = null;
+let sleepTimerHandle: ReturnType<typeof setTimeout> | null = null;
 let sessionCounter = 0;
 
 function stopActiveEngines() {
@@ -389,6 +393,26 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     resumePositions: loadJsonSafe<Record<string, number>>(RESUME_AUDIO_KEY, {}),
     savedAudioIds: loadJsonSafe<string[]>(SAVED_AUDIO_KEY, []),
     activePronunciationId: null,
+    sleepTimerMinutes: null,
+    sleepTimerEndsAt: null,
+
+    setSleepTimer: (minutes) => {
+      if (sleepTimerHandle) {
+        clearTimeout(sleepTimerHandle);
+        sleepTimerHandle = null;
+      }
+      if (!minutes || minutes <= 0) {
+        set({ sleepTimerMinutes: null, sleepTimerEndsAt: null });
+        return;
+      }
+      const endsAt = Date.now() + minutes * 60 * 1000;
+      set({ sleepTimerMinutes: minutes, sleepTimerEndsAt: endsAt });
+      sleepTimerHandle = setTimeout(() => {
+        sleepTimerHandle = null;
+        get().pause();
+        set({ sleepTimerMinutes: null, sleepTimerEndsAt: null });
+      }, minutes * 60 * 1000);
+    },
 
     init: () => {
       if (typeof window === 'undefined') return;

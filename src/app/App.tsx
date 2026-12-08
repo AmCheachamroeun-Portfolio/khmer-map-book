@@ -23,6 +23,18 @@ const AudioEncyclopediaPage = lazy(() =>
   })),
 );
 
+const DigitalLibraryPage = lazy(() =>
+  import('@/features/library/DigitalLibraryPage').then((m) => ({
+    default: m.DigitalLibraryPage,
+  })),
+);
+
+const DigitalBookReaderPage = lazy(() =>
+  import('@/features/library/DigitalBookReaderPage').then((m) => ({
+    default: m.DigitalBookReaderPage,
+  })),
+);
+
 function ThemeAndLocaleSync() {
   const language = useAtlasStore((s) => s.language);
   const theme = useAtlasStore((s) => s.theme);
@@ -105,8 +117,32 @@ export function App() {
         <Route
           path="/listen"
           element={
-            <Suspense fallback={<PageLoader label="Opening Cambodia Audio Encyclopedia…" />}>
+            <Suspense fallback={<PageLoader label="Opening Cambodia Audiobook Library…" />}>
               <AudioEncyclopediaPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/library"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Khmer Digital Library…" />}>
+              <DigitalLibraryPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/library/:bookId"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Digital Book…" />}>
+              <DigitalBookReaderPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/library/:bookId/:chapterId"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Digital Book Chapter…" />}>
+              <DigitalBookReaderPage />
             </Suspense>
           }
         />

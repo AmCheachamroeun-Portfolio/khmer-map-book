@@ -1,35 +1,42 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   Bookmark,
+  BookOpen,
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Download,
   Headphones,
   ListPlus,
+  Moon,
   Pause,
   Play,
   Volume2,
 } from 'lucide-react';
-import { BrandLogo } from '@/components/BrandLogo';
+import { EditorialNavHeader } from '@/components/EditorialNavHeader';
 import { ANCIENT_CAPITALS } from '@/data/ancient-capitals';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
 import { CULTURAL_ARTICLES } from '@/data/culture-and-unesco';
 import { HISTORICAL_FIGURES } from '@/data/historical-figures';
 import { HISTORICAL_PERIODS } from '@/data/historical-periods';
 import { LANDMARKS } from '@/data/landmarks';
+import { DIGITAL_LIBRARY_CATALOG } from '@/data/library/catalog';
+import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { PHYSICAL_FEATURES } from '@/data/physical-geography';
 import { PROVINCES } from '@/data/provinces';
 import { STORY_MAPS } from '@/data/stories';
-import { resolveAudioUrl } from '@/services/mediaResolver';
+import { resolveAudioUrl, resolveMediaUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { useAudioGuideStore, type AudioTrackInput } from '@/stores/useAudioGuideStore';
 import { cn } from '@/utils/cn';
+import { tText } from '@/utils/format';
 
 const AUDIO_OFFLINE_CACHE = 'khmer-map-book-audio-v1';
 
 type AudioBrowseTab =
+  | 'audiobooks'
   | 'all'
   | 'provinces'
   | 'temples'
@@ -40,14 +47,27 @@ type AudioBrowseTab =
   | 'saved';
 
 interface AudioCatalogItem extends AudioTrackInput {
-  browseCategory: Exclude<AudioBrowseTab, 'all' | 'pronunciation' | 'saved'>;
+  browseCategory: Exclude<AudioBrowseTab, 'audiobooks' | 'all' | 'pronunciation' | 'saved'>;
 }
 
 function formatDuration(sec?: number): string {
   if (!sec || !Number.isFinite(sec)) return '—';
-  const m = Math.floor(sec / 60);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
   const s = Math.round(sec % 60);
+  if (h > 0) return `${h}h ${m}m`;
   return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function getBookCover(
+  coverPhotoEntity?: { scope: 'provinces' | 'landmarks'; entityId: string },
+): string | null {
+  if (!coverPhotoEntity) return null;
+  const list =
+    coverPhotoEntity.scope === 'landmarks'
+      ? getLandmarkPhotos(coverPhotoEntity.entityId)
+      : getProvincePhotos(coverPhotoEntity.entityId);
+  return list[0] ? resolveMediaUrl(list[0].src) : null;
 }
 
 function buildAudioItems(): AudioCatalogItem[] {
@@ -162,59 +182,8 @@ function buildAudioItems(): AudioCatalogItem[] {
   return list;
 }
 
-const CURATED_PLAYLISTS = [
-  {
-    id: 'royal-angkor',
-    titleEn: 'Sacred Temples of Angkor & Beyond',
-    titleKm: 'ប្រាសាទបុរាណអង្គរ និងតំបន់បេតិកភណ្ឌ',
-    articleIds: [
-      'landmark:angkor-wat',
-      'landmark:bayon',
-      'landmark:ta-prohm',
-      'landmark:banteay-srei',
-      'landmark:preah-vihear-temple',
-      'landmark:koh-ker',
-      'landmark:sambor-prei-kuk',
-    ],
-  },
-  {
-    id: 'water-geography',
-    titleEn: 'Rivers, Lakes & Mountains of Cambodia',
-    titleKm: 'ទន្លេ បឹង និងជួរភ្នំនៃកម្ពុជា',
-    articleIds: [
-      'country:cambodia',
-      'physical:phys-mekong-river',
-      'physical:phys-tonle-sap-lake',
-      'physical:phys-tonle-sap-river',
-      'physical:phys-phnom-aural',
-      'physical:phys-cardamom-mountains',
-    ],
-  },
-  {
-    id: 'khmer-history',
-    titleEn: 'Chronicles of the Khmer Empire',
-    titleKm: 'ប្រវត្តិសាស្ត្រអាណាចក្រខ្មែរ',
-    articleIds: [
-      'period:prehistoric-funan',
-      'period:chenla',
-      'period:early-angkor',
-      'period:classical-angkor',
-      'period:bayon-late-angkor',
-      'period:post-angkor',
-      'period:modern-cambodia',
-    ],
-  },
-  {
-    id: 'provinces-journey',
-    titleEn: 'All 25 Provinces & Capital Audio Tour',
-    titleKm: 'ដំណើរសំឡេងទូទាំង ២៥ រាជធានី-ខេត្ត',
-    articleIds: PROVINCES.map((p) => `province:${p.id}`),
-  },
-];
-
 export function AudioEncyclopediaPage() {
   const language = useAtlasStore((s) => s.language);
-  const setLanguage = useAtlasStore((s) => s.setLanguage);
 
   const init = useAudioGuideStore((s) => s.init);
   const prerecordedAssets = useAudioGuideStore((s) => s.prerecordedAssets);
@@ -225,23 +194,27 @@ export function AudioEncyclopediaPage() {
   const resumePositions = useAudioGuideStore((s) => s.resumePositions);
   const savedAudioIds = useAudioGuideStore((s) => s.savedAudioIds);
   const activePronunciationId = useAudioGuideStore((s) => s.activePronunciationId);
+  const sleepTimerMinutes = useAudioGuideStore((s) => s.sleepTimerMinutes);
 
   const playTrack = useAudioGuideStore((s) => s.playTrack);
   const enqueueTrack = useAudioGuideStore((s) => s.enqueueTrack);
   const pause = useAudioGuideStore((s) => s.pause);
   const resume = useAudioGuideStore((s) => s.resume);
+  const jumpToChapter = useAudioGuideStore((s) => s.jumpToChapter);
   const toggleSavedAudio = useAudioGuideStore((s) => s.toggleSavedAudio);
   const hasPrerecordedFor = useAudioGuideStore((s) => s.hasPrerecordedFor);
   const playPronunciation = useAudioGuideStore((s) => s.playPronunciation);
+  const setSleepTimer = useAudioGuideStore((s) => s.setSleepTimer);
 
-  const [tab, setTab] = useState<AudioBrowseTab>('all');
+  const [tab, setTab] = useState<AudioBrowseTab>('audiobooks');
   const [listenLang, setListenLang] = useState<'km' | 'en'>('km');
-  const [onlyPrerecorded, setOnlyPrerecorded] = useState(false);
+  const [onlyPrerecorded, setOnlyPrerecorded] = useState(true);
+  const [expandedBookId, setExpandedBookId] = useState<string | null>('book-angkor-wat');
   const [cachedUrls, setCachedUrls] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     init();
-    document.title = 'Audio Encyclopedia & Khmer Pronunciation — Khmer Map Book';
+    document.title = 'Khmer Audiobooks & Audio Encyclopedia — Khmer Map Book';
     if (typeof caches !== 'undefined') {
       void caches
         .open(AUDIO_OFFLINE_CACHE)
@@ -252,14 +225,39 @@ export function AudioEncyclopediaPage() {
   }, [init]);
 
   const allItems = useMemo(() => buildAudioItems(), []);
-  const itemById = useMemo(() => new Map(allItems.map((i) => [i.articleId, i])), [allItems]);
+  const itemById = useMemo(() => {
+    const map = new Map<string, AudioTrackInput>(allItems.map((i) => [i.articleId, i]));
+    for (const b of DIGITAL_LIBRARY_CATALOG) {
+      map.set(`book:${b.id}`, {
+        articleId: `book:${b.id}`,
+        titleEn: b.title.en,
+        titleKm: b.title.km,
+        textEn: `${b.title.en}. ${b.summary.en}`,
+        textKm: `${b.title.km}។ ${b.summary.km}`,
+        routePath: `/library/${b.id}`,
+        category: 'books',
+      });
+    }
+    return map;
+  }, [allItems]);
 
-  const kmNarrationCount = useMemo(
-    () => prerecordedAssets.filter((a) => a.lang === 'km' && a.category !== 'pronunciation').length,
+  const kmNarrationAssets = useMemo(
+    () => prerecordedAssets.filter((a) => a.lang === 'km' && a.category !== 'pronunciation'),
+    [prerecordedAssets],
+  );
+  const enNarrationAssets = useMemo(
+    () => prerecordedAssets.filter((a) => a.lang === 'en' && a.category !== 'pronunciation'),
     [prerecordedAssets],
   );
   const kmPronCount = useMemo(
     () => prerecordedAssets.filter((a) => a.category === 'pronunciation').length,
+    [prerecordedAssets],
+  );
+  const totalNarrationSec = useMemo(
+    () =>
+      prerecordedAssets
+        .filter((a) => a.category !== 'pronunciation')
+        .reduce((sum, a) => sum + (a.durationSec ?? 0), 0),
     [prerecordedAssets],
   );
 
@@ -306,7 +304,7 @@ export function AudioEncyclopediaPage() {
     let list = allItems;
     if (tab === 'saved') {
       list = list.filter((i) => savedAudioIds.includes(i.articleId));
-    } else if (tab !== 'all' && tab !== 'pronunciation') {
+    } else if (tab !== 'all' && tab !== 'pronunciation' && tab !== 'audiobooks') {
       list = list.filter((i) => i.browseCategory === tab);
     }
     if (onlyPrerecorded) {
@@ -327,17 +325,8 @@ export function AudioEncyclopediaPage() {
         const item = itemById.get(aid);
         return item ? { item, lang, sec } : null;
       })
-      .filter(Boolean) as { item: AudioCatalogItem; lang: 'en' | 'km'; sec: number }[];
+      .filter(Boolean) as { item: AudioTrackInput; lang: 'en' | 'km'; sec: number }[];
   }, [resumePositions, itemById]);
-
-  const playPlaylist = (articleIds: string[]) => {
-    const resolved = articleIds.map((id) => itemById.get(id)).filter(Boolean) as AudioCatalogItem[];
-    if (resolved.length === 0) return;
-    playTrack(resolved[0], listenLang, 0);
-    for (const item of resolved.slice(1)) {
-      enqueueTrack(item);
-    }
-  };
 
   const cacheOffline = async (articleId: string) => {
     const asset = hasPrerecordedFor(articleId, listenLang);
@@ -354,87 +343,112 @@ export function AudioEncyclopediaPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] pb-28 text-[var(--text-primary)]">
-      {/* Editorial Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {language === 'km' ? 'ត្រឡប់ទៅផែនទី' : 'Atlas Map'}
-            </Link>
-            <BrandLogo compact />
-          </div>
+      <EditorialNavHeader />
 
-          <div className="flex items-center gap-2">
-            <div className="flex overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => {
-                  setLanguage('en');
-                  setListenLang('en');
-                }}
-                className={cn(
-                  'rounded px-2 py-1',
-                  language === 'en' ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]' : 'text-[var(--text-secondary)]',
-                )}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLanguage('km');
-                  setListenLang('km');
-                }}
-                className={cn(
-                  'rounded px-2 py-1 font-khmer',
-                  language === 'km' ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]' : 'text-[var(--text-secondary)]',
-                )}
-              >
-                ខ្មែរ
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-        {/* Editorial Hero */}
-        <section className="border-b border-[var(--border-subtle)] pb-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      <main className="mx-auto max-w-6xl space-y-8 px-4 py-7 sm:px-6">
+        {/* Hero */}
+        <section className="space-y-4 border-b border-[var(--border-subtle)] pb-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--accent-bronze)]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[var(--accent-bronze)]">
                 <Headphones className="h-3.5 w-3.5" />
-                {language === 'km' ? 'សព្វវចនាធិប្បាយសំឡេងកម្ពុជា' : 'Cambodia Audio Encyclopedia'}
+                {language === 'km' ? 'បណ្ណាល័យសៀវភៅសំឡេងខ្មែរ' : 'Khmer Audiobook Library & Pronunciation Guide'}
               </div>
               <h1 className="font-editorial text-2xl font-semibold tracking-tight sm:text-3xl">
                 {language === 'km'
-                  ? 'ស្តាប់ប្រវត្តិសាស្ត្រ ភូមិសាស្ត្រ និងការបញ្ចេញសំឡេងភាសាខ្មែរ'
-                  : 'Listen to Cambodia’s Geography, Temples & History'}
+                  ? 'ស្តាប់សៀវភៅប្រវត្តិសាស្ត្រ ប្រាសាទ និងភូមិសាស្ត្រកម្ពុជា'
+                  : 'Chapter-Based Cambodian Audiobooks & Neural Narration'}
               </h1>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 {language === 'km'
-                  ? 'ស្តាប់ការអធិប្បាយជាសំឡេងខ្មែរប្រព័ន្ធប្រសាទ (SreymomNeural / PisethNeural) និងភាសាអង់គ្លេស ខណៈពេលរុករកផែនទី ឬរក្សាទុកសម្រាប់ស្តាប់ក្រៅបណ្ដាញ។'
-                  : 'Explore narrated provincial guides, ancient temple histories, physical geography, and a Khmer place-name pronunciation guide powered by local neural MP3 narration.'}
+                  ? 'ស្តាប់សៀវភៅប្រវត្តិសាស្ត្រខ្មែរតាមជំពូក (km-KH-SreymomNeural / en-US-AriaNeural) អានអត្ថបទស្របគ្នា កំណត់ម៉ោងបិទស្វ័យប្រវត្តិ ឬទាញយកស្តាប់ក្រៅបណ្ដាញ។'
+                  : 'Long-form chaptered Khmer and English audiobooks synced with the Digital Library, plus provincial audio tours and a Khmer place-name pronunciation dictionary.'}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 text-xs">
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
-                <div className="text-[10px] font-semibold uppercase text-[var(--text-muted)]">
-                  {language === 'km' ? 'ឯកសារសំឡេងខ្មែរ' : 'Khmer Neural Tracks'}
+            <div className="grid grid-cols-3 gap-2.5 text-xs lg:shrink-0">
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+                <div className="font-editorial text-lg font-semibold tabular-nums">
+                  {kmNarrationAssets.length + enNarrationAssets.length}
                 </div>
-                <div className="mt-0.5 text-lg font-semibold tabular-nums">{kmNarrationCount}</div>
-              </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5">
-                <div className="text-[10px] font-semibold uppercase text-[var(--text-muted)]">
-                  {language === 'km' ? 'ការបញ្ចេញសំឡេង' : 'Pronunciation Clips'}
+                <div className="text-[10px] text-[var(--text-muted)]">
+                  {language === 'km' ? 'ឯកសារអធិប្បាយ' : 'Neural Tracks'}
                 </div>
-                <div className="mt-0.5 text-lg font-semibold tabular-nums">{kmPronCount}</div>
               </div>
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+                <div className="font-editorial text-lg font-semibold tabular-nums">
+                  {Math.round(totalNarrationSec / 60)}m
+                </div>
+                <div className="text-[10px] text-[var(--text-muted)]">
+                  {language === 'km' ? 'រយៈពេលសរុប' : 'Verified Audio'}
+                </div>
+              </div>
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+                <div className="font-editorial text-lg font-semibold tabular-nums">
+                  {kmPronCount}
+                </div>
+                <div className="text-[10px] text-[var(--text-muted)]">
+                  {language === 'km' ? 'ការបញ្ចេញសំឡេង' : 'Pronunciations'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Playback Language & Sleep Timer Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-[var(--text-secondary)]">
+                {language === 'km' ? 'ភាសាស្តាប់៖' : 'Narration language:'}
+              </span>
+              <div className="flex overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setListenLang('km')}
+                  className={cn(
+                    'rounded-md px-2.5 py-1 font-khmer',
+                    listenLang === 'km'
+                      ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                      : 'text-[var(--text-secondary)]',
+                  )}
+                >
+                  ខ្មែរ (Sreymom)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setListenLang('en')}
+                  className={cn(
+                    'rounded-md px-2.5 py-1',
+                    listenLang === 'en'
+                      ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                      : 'text-[var(--text-secondary)]',
+                  )}
+                >
+                  EN (Aria)
+                </button>
+              </div>
+            </div>
+
+            {/* Sleep Timer */}
+            <div className="flex items-center gap-1.5 text-xs">
+              <Moon className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+              <span className="text-[var(--text-secondary)]">
+                {language === 'km' ? 'ម៉ោងបិទ៖' : 'Sleep timer:'}
+              </span>
+              {([null, 15, 30, 45, 60] as const).map((mins) => (
+                <button
+                  key={String(mins)}
+                  type="button"
+                  onClick={() => setSleepTimer(mins)}
+                  className={cn(
+                    'rounded-md border px-2 py-1 text-[11px] font-medium transition',
+                    sleepTimerMinutes === mins
+                      ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+                  )}
+                >
+                  {mins === null ? (language === 'km' ? 'បិទ' : 'Off') : `${mins}m`}
+                </button>
+              ))}
             </div>
           </div>
         </section>
@@ -452,7 +466,7 @@ export function AudioEncyclopediaPage() {
                   key={`${item.articleId}:${lang}`}
                   type="button"
                   onClick={() => playTrack(item, lang, 0)}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left transition hover:border-[var(--accent-bronze)]"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left transition hover:border-[var(--accent-bronze)]"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold">
@@ -469,82 +483,21 @@ export function AudioEncyclopediaPage() {
           </section>
         )}
 
-        {/* Curated Audio Playlists */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              {language === 'km' ? 'បញ្ជីចាក់អប់រំ' : 'Curated Audio Playlists'}
-            </h2>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-[var(--text-secondary)]">
-                {language === 'km' ? 'ភាសាស្តាប់៖' : 'Playback language:'}
-              </span>
-              <div className="flex overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-[11px] font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setListenLang('km')}
-                  className={cn(
-                    'rounded px-2 py-0.5 font-khmer',
-                    listenLang === 'km' ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]' : 'text-[var(--text-secondary)]',
-                  )}
-                >
-                  ខ្មែរ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setListenLang('en')}
-                  className={cn(
-                    'rounded px-2 py-0.5',
-                    listenLang === 'en' ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]' : 'text-[var(--text-secondary)]',
-                  )}
-                >
-                  EN
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {CURATED_PLAYLISTS.map((pl) => (
-              <div
-                key={pl.id}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
-              >
-                <div>
-                  <div className="text-sm font-semibold leading-snug">
-                    {language === 'km' ? pl.titleKm : pl.titleEn}
-                  </div>
-                  <div className="mt-1 text-xs text-[var(--text-secondary)]">
-                    {pl.articleIds.length} {language === 'km' ? 'ភាគ' : 'tracks'}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => playPlaylist(pl.articleIds)}
-                  className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-forest)] px-3 py-2 text-xs font-medium text-[var(--accent-on-primary)] transition hover:bg-[var(--accent-forest-hover)]"
-                >
-                  <Play className="h-3.5 w-3.5" />
-                  {language === 'km' ? 'ចាក់បញ្ជីនេះ' : 'Play Sequential'}
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Category Filter Tabs */}
-        <section className="space-y-4">
+        {/* Section Tabs */}
+        <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  ['all', 'All', 'ទាំងអស់'],
+                  ['audiobooks', `Audiobooks (${DIGITAL_LIBRARY_CATALOG.length})`, `សៀវភៅសំឡេង (${DIGITAL_LIBRARY_CATALOG.length})`],
                   ['provinces', 'Provinces (25)', 'រាជធានី-ខេត្ត'],
-                  ['temples', 'Temples & Landmarks', 'ប្រាសាទ និងទីតាំង'],
-                  ['geography', 'Physical Geography', 'ភូមិសាស្ត្រធម្មជាតិ'],
-                  ['history', 'History & Culture', 'ប្រវត្តិសាស្ត្រ និងវប្បធម៌'],
+                  ['temples', 'Temples', 'ប្រាសាទ'],
+                  ['geography', 'Geography', 'ភូមិសាស្ត្រ'],
+                  ['history', 'History', 'ប្រវត្តិសាស្ត្រ'],
                   ['stories', 'Story Maps', 'រឿងរ៉ាវផែនទី'],
-                  ['pronunciation', 'Khmer Pronunciation', 'ការបញ្ចេញសំឡេងខ្មែរ'],
+                  ['pronunciation', 'Pronunciation', 'ការបញ្ចេញសំឡេង'],
                   ['saved', `Saved (${savedAudioIds.length})`, `បានរក្សាទុក (${savedAudioIds.length})`],
+                  ['all', 'All Tracks', 'ទាំងអស់'],
                 ] as [AudioBrowseTab, string, string][]
               ).map(([id, enLabel, kmLabel]) => (
                 <button
@@ -563,7 +516,7 @@ export function AudioEncyclopediaPage() {
               ))}
             </div>
 
-            {tab !== 'pronunciation' && (
+            {tab !== 'pronunciation' && tab !== 'audiobooks' && (
               <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--text-secondary)]">
                 <input
                   type="checkbox"
@@ -571,17 +524,186 @@ export function AudioEncyclopediaPage() {
                   onChange={(e) => setOnlyPrerecorded(e.target.checked)}
                   className="accent-[var(--accent-forest)]"
                 />
-                {language === 'km' ? 'បង្ហាញតែឯកសារ MP3 ថតទុក' : 'Prerecorded MP3 only'}
+                {language === 'km' ? 'បង្ហាញតែ MP3 ថតទុក' : 'Prerecorded MP3 only'}
               </label>
             )}
           </div>
 
-          {tab === 'pronunciation' ? (
+          {/* AUDIOBOOKS TAB */}
+          {tab === 'audiobooks' && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {DIGITAL_LIBRARY_CATALOG.map((book) => {
+                const articleId = `book:${book.id}`;
+                const asset = hasPrerecordedFor(articleId, listenLang);
+                const coverSrc = getBookCover(book.coverPhotoEntity);
+                const isCurrent = currentTrack?.articleId === articleId && audioLang === listenLang;
+                const isPlaying = isCurrent && status === 'playing';
+                const isSaved = savedAudioIds.includes(articleId);
+                const isCached = asset ? cachedUrls.has(resolveAudioUrl(asset)) : false;
+                const isExpanded = expandedBookId === book.id;
+
+                const bookTrack: AudioTrackInput = {
+                  articleId,
+                  titleEn: book.title.en,
+                  titleKm: book.title.km,
+                  textEn: `${book.title.en}. ${book.summary.en}`,
+                  textKm: `${book.title.km}។ ${book.summary.km}`,
+                  routePath: `/library/${book.id}`,
+                  category: 'books',
+                };
+
+                return (
+                  <article
+                    key={book.id}
+                    className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  >
+                    <div className="flex gap-3.5 p-4">
+                      {/* Authentic Book Cover Thumbnail */}
+                      <div
+                        className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg"
+                        style={{ backgroundColor: book.coverAccent }}
+                      >
+                        {coverSrc && (
+                          <img
+                            src={coverSrc}
+                            alt={tText(book.title, language)}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />
+                        <span className="absolute right-1 bottom-1 left-1 truncate text-[9px] font-semibold text-amber-200">
+                          {book.bookNumber}
+                        </span>
+                      </div>
+
+                      {/* Audiobook Metadata & Actions */}
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div>
+                          <h3 className="font-editorial line-clamp-2 text-base font-semibold leading-snug">
+                            {tText(book.title, language)}
+                          </h3>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                            {asset ? (
+                              <span className="rounded bg-emerald-600/10 px-1.5 py-0.5 font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
+                                MP3 · {formatDuration(asset.durationSec)} ·{' '}
+                                {asset.chapters?.length ?? book.chapterCount}{' '}
+                                {language === 'km' ? 'ជំពូក' : 'ch'}
+                              </span>
+                            ) : (
+                              <span className="rounded bg-[var(--bg-canvas)] px-1.5 py-0.5">
+                                {listenLang === 'en' ? 'Browser TTS / Pending MP3' : 'Pending MP3'}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isPlaying) pause();
+                              else if (isCurrent && status === 'paused') resume();
+                              else playTrack(bookTrack, listenLang, 0);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-forest)] px-3 py-1.5 text-xs font-medium text-[var(--accent-on-primary)] hover:opacity-90"
+                          >
+                            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                            <span>{isPlaying ? (language === 'km' ? 'ផ្អាក' : 'Pause') : (language === 'km' ? 'ចាក់ស្តាប់' : 'Listen')}</span>
+                          </button>
+
+                          <Link
+                            to={`/library/${book.id}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                          >
+                            <BookOpen className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+                            <span>{language === 'km' ? 'អានស្របគ្នា' : 'Read'}</span>
+                          </Link>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleSavedAudio(articleId)}
+                            aria-label="Save audiobook"
+                            className={cn(
+                              'flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)]',
+                              isSaved ? 'text-[var(--accent-bronze)]' : 'text-[var(--text-secondary)]',
+                            )}
+                          >
+                            <Bookmark className={cn('h-3.5 w-3.5', isSaved && 'fill-current')} />
+                          </button>
+
+                          {asset && (
+                            <button
+                              type="button"
+                              onClick={() => void cacheOffline(articleId)}
+                              aria-label="Download audiobook offline"
+                              title={isCached ? 'Saved offline' : 'Download for offline listening'}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                            >
+                              {isCached ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                              ) : (
+                                <Download className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          )}
+
+                          {asset?.chapters && asset.chapters.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedBookId(isExpanded ? null : book.id)}
+                              className="ml-auto inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--accent-forest)] hover:underline"
+                            >
+                              <span>{language === 'km' ? 'ជំពូក' : 'Chapters'}</span>
+                              {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Expandable Real Chapter List */}
+                    {isExpanded && asset?.chapters && asset.chapters.length > 0 && (
+                      <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70">
+                        {asset.chapters.map((ch, idx) => (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            onClick={() => {
+                              if (isCurrent) {
+                                jumpToChapter(idx);
+                              } else {
+                                playTrack(bookTrack, listenLang, idx);
+                              }
+                            }}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-xs hover:bg-[var(--bg-subtle)]"
+                          >
+                            <span className="truncate font-medium text-[var(--text-primary)]">
+                              <span className="mr-2 font-mono text-[10px] text-[var(--text-muted)]">
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                              {ch.title}
+                            </span>
+                            <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                              {formatDuration(ch.durationSec)}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* PRONUNCIATION TAB */}
+          {tab === 'pronunciation' && (
             <div className="space-y-4">
               <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
                 {language === 'km'
-                  ? 'សំឡេងបញ្ចេញឈ្មោះភូមិសាស្ត្រខ្មែរទាំងនេះផលិតដោយសំឡេងប្រព័ន្ធប្រសាទ (km-KH-SreymomNeural) និងរង់ចាំការត្រួតពិនិត្យបន្ថែមពីអ្នកជំនាញភាសាខ្មែរ។'
-                  : 'Khmer geographic and historical pronunciations are generated with neural speech (km-KH-SreymomNeural) and marked pending native Khmer phonological review.'}
+                  ? 'សំឡេងបញ្ចេញឈ្មោះភូមិសាស្ត្រ និងប្រវត្តិសាស្ត្រខ្មែរទាំងនេះផលិតដោយ km-KH-SreymomNeural និងរង់ចាំការត្រួតពិនិត្យបន្ថែមពីអ្នកជំនាញភាសាខ្មែរ។'
+                  : 'Khmer geographic and historical pronunciations are generated separately from full narration using km-KH-SreymomNeural (marked pending native Khmer review).'}
               </p>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {pronunciationItems.map((item) => {
@@ -615,7 +737,10 @@ export function AudioEncyclopediaPage() {
                 })}
               </div>
             </div>
-          ) : (
+          )}
+
+          {/* OTHER TRACK CATEGORIES (Mobile-safe non-squeezed layout) */}
+          {tab !== 'audiobooks' && tab !== 'pronunciation' && (
             <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               {filteredItems.map((item) => {
                 const prerecorded = hasPrerecordedFor(item.articleId, listenLang);
@@ -627,7 +752,7 @@ export function AudioEncyclopediaPage() {
                 return (
                   <div
                     key={item.articleId}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                    className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <button
@@ -638,19 +763,17 @@ export function AudioEncyclopediaPage() {
                           else playTrack(item, listenLang, 0);
                         }}
                         aria-label={isPlaying ? 'Pause' : `Play ${item.titleEn}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-forest)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-forest-hover)]"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-forest)] text-[var(--accent-on-primary)] hover:opacity-90"
                       >
                         {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                       </button>
 
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-semibold">
+                        <div className="text-sm font-semibold leading-snug">
                           {language === 'km' ? item.titleKm : item.titleEn}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-                          <span className="truncate">
-                            {language === 'km' ? item.titleEn : item.titleKm}
-                          </span>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+                          <span>{language === 'km' ? item.titleEn : item.titleKm}</span>
                           {prerecorded ? (
                             <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
                               MP3 · {formatDuration(prerecorded.durationSec)}
@@ -660,18 +783,17 @@ export function AudioEncyclopediaPage() {
                             </span>
                           ) : (
                             <span className="text-[10px] text-[var(--text-muted)]">
-                              {listenLang === 'en' ? 'Browser TTS' : 'Not yet generated'}
+                              {listenLang === 'en' ? 'Browser TTS' : 'Pending MP3'}
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 pl-12 sm:pl-0">
                       <button
                         type="button"
                         onClick={() => enqueueTrack(item)}
-                        title="Add to queue"
                         aria-label="Add to queue"
                         className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                       >
@@ -680,7 +802,6 @@ export function AudioEncyclopediaPage() {
                       <button
                         type="button"
                         onClick={() => toggleSavedAudio(item.articleId)}
-                        title="Save narration"
                         aria-label="Save narration"
                         className={cn(
                           'flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]',
@@ -693,7 +814,6 @@ export function AudioEncyclopediaPage() {
                         <button
                           type="button"
                           onClick={() => void cacheOffline(item.articleId)}
-                          title={isCached ? 'Cached offline' : 'Download for offline listening'}
                           aria-label="Download audio for offline"
                           className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                         >
@@ -719,7 +839,9 @@ export function AudioEncyclopediaPage() {
 
               {filteredItems.length === 0 && (
                 <div className="px-4 py-10 text-center text-sm text-[var(--text-muted)]">
-                  {language === 'km' ? 'មិនមានឯកសារសំឡេងក្នុងក្រុមនេះទេ។' : 'No audio tracks in this category yet.'}
+                  {language === 'km'
+                    ? 'មិនមានឯកសារ MP3 ក្នុងក្រុមនេះទេ។ សាកល្បងដោះធីក "បង្ហាញតែ MP3"។'
+                    : 'No prerecorded MP3 tracks in this filter. Uncheck “Prerecorded MP3 only” to view all items.'}
                 </div>
               )}
             </div>

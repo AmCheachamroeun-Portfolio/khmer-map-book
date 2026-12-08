@@ -2,28 +2,31 @@
 
 **Every Place. Every Story.**
 
-Khmer Map Book is a frontend-first interactive 3D digital atlas, geographic encyclopedia, Cambodian historical & cultural archive, digital heritage museum, bilingual neural audio guide, and interactive educational platform for the Kingdom of Cambodia.
+Khmer Map Book is a frontend-first, bilingual (English & Khmer) Cambodian digital atlas, historical encyclopedia, Khmer Digital Library, chaptered Audiobook Library, digital heritage museum, and interactive educational platform for the Kingdom of Cambodia.
 
 ---
 
-## Key Capabilities
+## Five Major Experiences
 
-- **Map-First Interactive Atlas, Custom Architectural Icons & Heritage Map (MapLibre GL JS):**
-  - **Custom Cartographic Icon System:** Original architectural silhouettes for 13 flagship Cambodian monuments (Angkor Wat 5-tower quincunx, Bayon face-towers, Koh Ker 7-tier pyramid, Royal Palace spires, Independence Monument lotus form, Preah Vihear cliff sanctuary, Ta Prohm, Banteay Srei, Sambor Prei Kuk, Banteay Chhmar, National Museum, Oudong, Wat Phnom), cohesive geographic category icons, zoom-dependent level-of-detail hierarchy, photo-rich hover previews, and Canvas2D numbered cluster badges.
-  - **Browser-Shaped Khmer Labels:** HarfBuzz/Canvas 2D sprite renderer (`Noto Sans Khmer` + `Inter` at `2×` pixelRatio) supporting live `EN` / `ខ្មែរ` / `EN+ខ្មែរ` switching without broken subscripts.
-  - **Dedicated Heritage Map & Split-Screen Map Comparison:** Warm sandstone-parchment Cultural Heritage style plus synchronized side-by-side draggable split comparison (e.g., Satellite vs Heritage Atlas, Terrain vs Administrative).
-- **Real Khmer & English Neural Audio Guide (`/listen`):**
-  - Development-time Microsoft Edge TTS pipeline (`scripts/generate-audio/generate_edge_tts.py`) generating local 48 kbps mono MP3s via `km-KH-SreymomNeural` (default Khmer female), `km-KH-PisethNeural` (Khmer male), and `en-US-AriaNeural` (English).
-  - Currently ships with **217 verified local MP3 files** (**62.1 minutes**, **21.38 MB**: 132 Khmer article narrations, 74 Khmer geographic/historical pronunciation clips, and 11 English flagship narrations) indexed in `public/audio/manifest.json` with chapter timestamps, SHA-256 checksums, centralized URL resolution (`src/services/mediaResolver.ts`), Media Session API controls, resume positions, offline audio caching, and inline `<PronunciationButton />` triggers.
-- **Administrative, Physical, Wildlife & Thematic Geography (`/geography`, `/layers`):**
-  - Complete ADM0–ADM4 naming registry: **25 provincial-level divisions**, **209 official ADM2 units** (197 geoBoundaries 2014 polygons + 12 documented post-2014 additions without fabricated polygons), **29 curated ADM3 communes/sangkats**, and **14 ADM4 village points**.
-  - **24 Physical Geography features** with an interactive Tonle Sap Wet/Dry seasonal reversal educational visualizer, real AWS Terrarium 3D terrain & elevation profiling, **10 IUCN-verified Cambodian Wildlife species** (conservation-safe broad regional distribution), **FAO/MoE Forest Cover benchmarks (1990–2020)**, **3 Monsoon/Dry Climate seasons**, **6 Agricultural GI/crop profiles**, and **7 Transportation corridors**.
-- **Cambodian History, Temple Complex Explorers, Archive, Culture & Museum (`/history`, `/museum`):**
-  - **7 Historical Periods**, **18 Historical Figures**, **10 Ancient Capitals**, **4 Interactive Temple Complex Plan Explorers** (Angkor Wat, Bayon, Preah Vihear, Koh Ker), **6 Khmer Architectural Evolution styles**, **6 Zoomable Historical Archive plates & epigraphic records (1866–1900 & Old Khmer steles)**, **5 Solar/Lunar Cultural Festivals**, **6 Cambodian Culinary Heritage profiles**, **10 Cultural Articles**, verified **UNESCO Heritage Explorer** (5 World Heritage + 7 Intangible + 6 Tentative), and the **Digital Heritage Museum** (9 artifacts + Three.js CC0 3D bronze Garuda scan + 360° Central Market panorama).
-- **Virtual Cambodia Journeys, Interactive Education & Personal Exploration (`/journeys`, `/quiz`, `/collections`):**
-  - **4 Narrated 3D Virtual Cambodia Journeys (17 chapters)**, **9 Story Maps (36 chapters)**, **8 Guided Tours (37 stops)**, and a deterministic **Daily Discovery** card.
-  - **Learn Hub (`/quiz`, `/learn`):** **48 Discovery Quiz questions**, **25-Province Verified GeoJSON Boundary Puzzle**, **Historical Timeline Chronology Challenge**, **Bilingual Flashcards**, local **Learning Progress**, and **Print-Friendly Fact Sheets** (`@media print`).
-  - **Personal Exploration (`/collections`):** Local-first Favorites, Custom Collections, **Visited Places** (`X / 25` distinct from digitally explored), **Personal Travel Journal**, **Personal Map Markers** rendered distinctly on the map, Exploration Route Planner, offline Cache API storage, and portable JSON backup export/import.
+1. **Interactive Atlas (`/`, `/geography`, `/layers`, `/compare`, `/journeys`):**
+   - **MapLibre GL JS 3D Atlas & Custom Cartographic Icons:** 13 original architectural silhouettes (Angkor Wat, Bayon, Ta Prohm, Banteay Srei, Preah Vihear, Koh Ker, Sambor Prei Kuk, Banteay Chhmar, Royal Palace, Independence Monument, National Museum, Oudong, Wat Phnom), cohesive geographic icons, collision-safe Canvas2D cluster badges (tier-1 signature monuments separated from clustered POIs so badges never double-count or cover province labels), Landmark Display Modes (`All`, `Essential`, `Heritage`, `Nature`, `Historical`), Cartographic Legend, Heritage Map styling, and synchronized Split-Screen Map Comparison.
+   - **Browser-Shaped Khmer Labels:** HarfBuzz/Canvas 2D sprite renderer (`Noto Sans Khmer` + `Inter` at `2×` pixelRatio) supporting live `EN` / `ខ្មែរ` / `EN+ខ្មែរ` switching without broken Khmer subscripts, including unobstructed display of all 25 provinces (`ត្បូងឃ្មុំ` visible at default zoom).
+   - **Complete Geographic & Environmental Coverage:** **25 provincial-level divisions**, **209 official ADM2 units**, **29 ADM3 communes**, **14 ADM4 villages**, **117 landmarks (59 temples)**, **24 physical geography features** (with Tonle Sap Wet/Dry seasonal reversal visualizer), **10 IUCN wildlife species**, FAO/MoE forest benchmarks, climate seasons, agriculture, and transport corridors.
+
+2. **Khmer Digital Library & Historical Research (`/library`, `/library/:bookId/:chapterId`, `/timeline`):**
+   - **16 Original Bilingual Digital Books (37 chapters; 14,136 EN words & 66,091 KM chars):** History Books I–VII (Prehistoric Cambodia, Funan, Chenla, Khmer Empire, Post-Angkor, French Protectorate, Modern Cambodia), Flagship Angkor Wat Monograph, Everyday Life in Angkor (Zhou Daguan), Ancient Khmer Engineering, Great Temples Beyond Angkor Wat, Mythology & Legends, Khmer Writing & Epigraphy, Cambodian Culture/Arts/Literature, Physical Geography & Communities, and 25 Provincial Histories.
+   - **Premium Book Reader:** Font size (`A-` to `A++`), reading width, **Auto / Light / Sepia / Dark** themes, full-screen reading, search-in-book, evidence classification badges (`Established Evidence`, `Archaeological Interpretation`, `Scholarly Debate`, `Traditional Legend`), inline citations to **36 verified authoritative sources**, expandable glossary terms, map focus deep-links, read-while-listening audio sync, and local bookmarks, highlights, personal notes, and reading progress.
+   - **Advanced Historical Exploration:** **Historical Time Machine** (`/timeline` with scrubber slider, Play/Pause, camera fly-to, and **39 Historical Events** from 71,000 BP to 2025), **Interactive Historical Relationship Graph** (29 nodes, 21 evidence-backed edges), **Ancient Khmer Inscriptions Explorer** (12 CIK/EFEO & IMA steles including `K.557/600`, `K.235`, `IMA 38`), **Research Source Explorer** (36 filterable sources), and **8 Interactive Temple Complex Explorers** (Angkor Wat, Bayon, Preah Vihear, Koh Ker, Ta Prohm, Banteay Srei, Sambor Prei Kuk, Preah Khan).
+
+3. **Khmer Audiobook Library & Neural Audio Guide (`/listen`):**
+   - **236 Verified Local Neural MP3s (173.8 minutes, 59.72 MB):** **162 narrations** (`171.11 min` — including **all 16 English chaptered audiobooks** `94.82 min` + **3 Khmer chaptered audiobooks** `16.86 min` including flagship Angkor Wat `7:34`, Prehistoric Cambodia `7:21`, and Khmer Writing `1:56` + 143 regional/temple/history/figure narrations) and **74 Khmer pronunciation clips** (`2.69 min`).
+   - Built-in **Sleep Timer** (`Off`, `15m`, `30m`, `45m`, `60m`), chapter navigation, speed control (`0.75×–1.5×`), Read-While-Listening sync, Media Session API controls, offline Cache API downloads, and centralized URL resolution (`src/services/mediaResolver.ts`).
+
+4. **Digital Heritage Museum & Glossary (`/museum`, `/glossary`):**
+   - Curated artifact gallery (9 artifacts) featuring an interactive Three.js CC0 3D Khmer bronze Garuda scan, 360° Central Market panorama, 6 zoomable archival plates, 6 architectural evolution styles, UNESCO World Heritage & Intangible Cultural Heritage explorers, and a **44-term bilingual Glossary**.
+
+5. **Interactive Learning Center & Personal Exploration (`/learn`, `/quiz`, `/collections`):**
+   - **8 Guided Learning Paths** with local step completion tracking, **60 Discovery Quiz questions**, **25-Province Verified GeoJSON Boundary Puzzle**, **Historical Timeline Challenge**, **Bilingual Flashcards**, **4 Narrated 3D Virtual Journeys**, **9 Story Maps**, **8 Guided Tours**, Visited Places (`X / 25`), Travel Journal, Personal Map Markers, and portable JSON backup/import.
 
 ---
 
@@ -36,10 +39,10 @@ pnpm install
 # 2. Start local development server
 pnpm dev
 
-# 3. Validate schemas, Khmer Unicode NFC, GeoJSON, audio manifest & update coverage reports
+# 3. Validate schemas, Khmer Unicode NFC, GeoJSON, digital books, graph & update coverage reports
 pnpm validate:data
 
-# 4. Run unit and component tests
+# 4. Run unit and component tests (25 tests across 4 suites)
 pnpm test
 
 # 5. Typecheck, lint, and build for production
@@ -48,13 +51,13 @@ pnpm lint
 pnpm build
 ```
 
-### Regenerating Local Khmer/English Neural Audio (Optional)
+### Regenerating or Expanding Local Khmer/English Neural Audio (Optional)
 
 ```bash
 python3 -m venv .venv-tts
 .venv-tts/bin/pip install -r scripts/generate-audio/requirements-tts.txt
 npx tsx --tsconfig tsconfig.app.json scripts/generate-audio/export-narration-catalog.ts
-.venv-tts/bin/python scripts/generate-audio/generate_edge_tts.py --lang km --category national,provinces,pronunciation --chapters
+.venv-tts/bin/python -u scripts/generate-audio/generate_edge_tts.py --lang km --category books --chapters --retries 5 --concurrency 1
 .venv-tts/bin/python scripts/generate-audio/generate_edge_tts.py --verify-manifest
 ```
 
@@ -64,6 +67,7 @@ No backend server, hosted database, authentication, or paid API keys are require
 
 ## Documentation
 
+- [Content Quality Audit & Research Inventory](docs/CONTENT_QUALITY_AUDIT.md)
 - [Neural Audio Pipeline & Media Resolution Guide](docs/AUDIO_PIPELINE.md)
 - [Persistent Implementation Progress](docs/IMPLEMENTATION_PROGRESS.md)
 - [Content Coverage & Geographic Validation Report](docs/CONTENT_COVERAGE_REPORT.md) ([JSON](docs/CONTENT_COVERAGE_REPORT.json))

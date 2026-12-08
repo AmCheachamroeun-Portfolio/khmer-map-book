@@ -18,6 +18,7 @@ import { GLOSSARY_TERMS } from '../../src/data/discover-glossary-quiz.ts';
 import { HISTORICAL_FIGURES } from '../../src/data/historical-figures.ts';
 import { HISTORICAL_PERIODS } from '../../src/data/historical-periods.ts';
 import { LANDMARKS } from '../../src/data/landmarks.ts';
+import { loadAllDigitalBooks } from '../../src/data/library/catalog.ts';
 import { MUSEUM_ARTIFACTS } from '../../src/data/museum-artifacts.ts';
 import { PHYSICAL_FEATURES } from '../../src/data/physical-geography.ts';
 import { PROVINCES } from '../../src/data/provinces.ts';
@@ -46,7 +47,8 @@ export interface NarrationCatalogEntry {
     | 'story-maps'
     | 'guided-tours'
     | 'glossary'
-    | 'pronunciation';
+    | 'pronunciation'
+    | 'books';
   slug: string;
   lang: 'km' | 'en';
   defaultVoiceId: string;
@@ -77,7 +79,7 @@ const DEFAULT_VOICES = {
   en: 'en-US-AriaNeural',
 } as const;
 
-export function buildNarrationCatalog(): NarrationCatalogEntry[] {
+export async function buildNarrationCatalog(): Promise<NarrationCatalogEntry[]> {
   const entries: NarrationCatalogEntry[] = [];
 
   const pushBilingual = (opts: {
@@ -498,10 +500,44 @@ export function buildNarrationCatalog(): NarrationCatalogEntry[] {
     });
   }
 
+  // 13. Digital Library Books (Chapter-based long-form audiobooks)
+  const digitalBooks = await loadAllDigitalBooks();
+  for (const book of digitalBooks) {
+    const chaptersEn: CatalogChapter[] = book.chapters.map((ch) => ({
+      id: ch.id,
+      title: ch.title.en,
+      text: `${ch.title.en}. ${ch.quickOverview.en} ${ch.sections
+        .map((s) => `${s.heading.en}. ${s.paragraphs.map((p) => p.en).join(' ')}`)
+        .join(' ')}`,
+    }));
+    const chaptersKm: CatalogChapter[] = book.chapters.map((ch) => ({
+      id: ch.id,
+      title: ch.title.km,
+      text: `${ch.title.km}។ ${ch.quickOverview.km} ${ch.sections
+        .map((s) => `${s.heading.km}។ ${s.paragraphs.map((p) => p.km).join(' ')}`)
+        .join(' ')}`,
+    }));
+
+    pushBilingual({
+      articleId: `book:${book.id}`,
+      category: 'books',
+      slug: `audiobook-${book.id}`,
+      titleEn: book.title.en,
+      titleKm: book.title.km,
+      textEn: `${book.title.en}. ${book.introduction.en}\n\n${chaptersEn.map((c) => c.text).join('\n\n')}`,
+      textKm: `${book.title.km}។ ${book.introduction.km}\n\n${chaptersKm.map((c) => c.text).join('\n\n')}`,
+      chaptersEn,
+      chaptersKm,
+      routePath: `/library/${book.id}`,
+      priority: 1,
+      translationReviewStatus: 'editorial-review-pending',
+    });
+  }
+
   return entries;
 }
 
-const catalog = buildNarrationCatalog();
+const catalog = await buildNarrationCatalog();
 const outPath = path.resolve('scripts/generate-audio/narration-catalog.json');
 fs.writeFileSync(
   outPath,

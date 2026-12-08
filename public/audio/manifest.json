@@ -1,8 +1,770 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T08:04:24Z",
+  "generatedAt": "2026-12-08T09:53:36Z",
   "providerNotes": "Prerecorded neural narration assets (e.g., km-KH-SreymomNeural, km-KH-PisethNeural, en-US-AriaNeural) are optional static files produced via scripts/generate-audio/generate-narration.ts when provider credentials are configured. Browser Web Speech Synthesis serves as the zero-key fallback where supported by the OS.",
   "assets": [
+    {
+      "articleId": "book:book-angkor-wat",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-angkor-wat-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-angkor-wat-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 607.42,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 3644732,
+      "contentChecksum": "fa127adc78d0ff25",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:32:31Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "aw-origins-and-suryavarman-ii",
+          "title": "Cambodia Before 1113 and King Suryavarman II",
+          "startSec": 0.0,
+          "endSec": 102.98,
+          "durationSec": 102.98
+        },
+        {
+          "id": "aw-quarries-canals-engineering",
+          "title": "Sandstone Quarrying, Canals, and Foundation Engineering",
+          "startSec": 102.98,
+          "endSec": 250.2,
+          "durationSec": 147.22
+        },
+        {
+          "id": "aw-cosmology-layout-quincunx",
+          "title": "Western Orientation, Mount Meru, and the Five Lotus Towers",
+          "startSec": 250.2,
+          "endSec": 348.14,
+          "durationSec": 97.94
+        },
+        {
+          "id": "aw-bas-reliefs-and-devatas",
+          "title": "The Galleries of Stone Cinema: Bas-Reliefs, Devatas, and Apsaras",
+          "startSec": 348.14,
+          "endSec": 479.52,
+          "durationSec": 131.38
+        },
+        {
+          "id": "aw-living-buddhist-temple-conservation-identity",
+          "title": "Living Theravada Sanctuary, Conservation, and National Identity",
+          "startSec": 479.52,
+          "endSec": 607.61,
+          "durationSec": 128.09
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-angkor-wat",
+      "category": "books",
+      "lang": "km",
+      "voiceId": "km-KH-SreymomNeural",
+      "src": "/audio/km/books/audiobook-book-angkor-wat-km.mp3",
+      "localPath": "/audio/km/books/audiobook-book-angkor-wat-km.mp3",
+      "remoteUrl": null,
+      "durationSec": 454.37,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 2726444,
+      "contentChecksum": "011ee92fc2108e9c",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:51:24Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "pending-native-review",
+      "translationReviewStatus": "editorial-review-pending",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "aw-origins-and-suryavarman-ii",
+          "title": "កម្ពុជាមុនឆ្នាំ ១១១៣ និងព្រះបាទសូរ្យវរ្ម័នទី២",
+          "startSec": 0.0,
+          "endSec": 76.1,
+          "durationSec": 76.1
+        },
+        {
+          "id": "aw-quarries-canals-engineering",
+          "title": "ការកាត់ថ្មភក់ ព្រែកជីកដឹកជញ្ជូន និងវិស្វកម្មគ្រឹះប្រាសាទ",
+          "startSec": 76.1,
+          "endSec": 195.0,
+          "durationSec": 118.9
+        },
+        {
+          "id": "aw-cosmology-layout-quincunx",
+          "title": "ការបែរមុខទៅទិសខាងលិច ភ្នំព្រះសុមេរុ និងប្រាង្គផ្កាឈូកទាំងប្រាំ",
+          "startSec": 195.0,
+          "endSec": 261.91,
+          "durationSec": 66.91
+        },
+        {
+          "id": "aw-bas-reliefs-and-devatas",
+          "title": "ថែវចម្លាក់ប្រវត្តិសាស្ត្រ៖ ចម្លាក់លៀន ទេពធីតា និងអប្សរា",
+          "startSec": 261.91,
+          "endSec": 355.01,
+          "durationSec": 93.1
+        },
+        {
+          "id": "aw-living-buddhist-temple-conservation-identity",
+          "title": "មជ្ឈមណ្ឌលព្រះពុទ្ធសាសនារស់រវើក ការអភិរក្ស និងអត្តសញ្ញាណជាតិ",
+          "startSec": 355.01,
+          "endSec": 454.56,
+          "durationSec": 99.55
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-cambodia-geography-nature",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-cambodia-geography-nature-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-cambodia-geography-nature-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 292.8,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1757036,
+      "contentChecksum": "52dd1d02f93555d3",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:37:29Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "mekong-tonle-sap-and-mountains",
+          "title": "The Beating Heart: Mekong–Tonle Sap Hydrology, Mountains & Protected Areas",
+          "startSec": 0.0,
+          "endSec": 154.66,
+          "durationSec": 154.66
+        },
+        {
+          "id": "indigenous-and-diverse-communities",
+          "title": "Cambodia’s Diverse Indigenous and Ethnic Communities",
+          "startSec": 154.66,
+          "endSec": 292.85,
+          "durationSec": 138.19
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-cambodian-culture-arts",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-cambodian-culture-arts-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-cambodian-culture-arts-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 296.81,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1781084,
+      "contentChecksum": "a3ff8cf534ce37e4",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:36:54Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "performing-arts-music-theatre",
+          "title": "Performing Arts: Royal Ballet, Sbek Thom, Lkhon Khol, and Pinpeat",
+          "startSec": 0.0,
+          "endSec": 118.34,
+          "durationSec": 118.34
+        },
+        {
+          "id": "traditional-architecture-textiles-cuisine-literature",
+          "title": "Traditional Khmer Houses, Textiles (Krama & Sampot), Cuisine & Literature",
+          "startSec": 118.34,
+          "endSec": 296.85,
+          "durationSec": 178.51
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-chenla-pre-angkor",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-chenla-pre-angkor-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-chenla-pre-angkor-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 305.93,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1835804,
+      "contentChecksum": "6c7b7c5d4319a2d8",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:34:08Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "isanapura-sambor-prei-kuk",
+          "title": "Isanapura (Sambor Prei Kuk) and the Reign of Isanavarman I",
+          "startSec": 0.0,
+          "endSec": 146.28,
+          "durationSec": 146.28
+        },
+        {
+          "id": "old-khmer-inscriptions-and-society",
+          "title": "Old Khmer Epigraphy, Local Chiefdoms, and the Road to Angkor",
+          "startSec": 146.28,
+          "endSec": 305.98,
+          "durationSec": 159.7
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-everyday-life-angkor",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-everyday-life-angkor-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-everyday-life-angkor-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 298.85,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1793324,
+      "contentChecksum": "2e577561e98a8118",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:36:18Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "zhou-daguan-eyewitness-perspective",
+          "title": "Zhou Daguan in Angkor Thom (1296–1297): Reading an Eyewitness Critically",
+          "startSec": 0.0,
+          "endSec": 100.49,
+          "durationSec": 100.49
+        },
+        {
+          "id": "homes-markets-agriculture-crafts",
+          "title": "Homes, Markets, Food, Dress, and Crafts in the Living City",
+          "startSec": 100.49,
+          "endSec": 298.9,
+          "durationSec": 198.41
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-french-protectorate",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-french-protectorate-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-french-protectorate-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 272.78,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1636940,
+      "contentChecksum": "4af9ea1591adf704",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:35:13Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "protectorate-administration-urbanism",
+          "title": "The 1863 Treaty, Colonial Administration, and Modern Phnom Penh",
+          "startSec": 0.0,
+          "endSec": 130.46,
+          "durationSec": 130.46
+        },
+        {
+          "id": "efeo-angkor-conservation-and-independence",
+          "title": "Archaeology at Angkor, Khmer Cultural Revival, and the Path to 1953",
+          "startSec": 130.46,
+          "endSec": 272.83,
+          "durationSec": 142.37
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-funan-early-kingdoms",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-funan-early-kingdoms-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-funan-early-kingdoms-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 365.9,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 2195660,
+      "contentChecksum": "4506658a8f1ecdbc",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:33:36Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "angkor-borei-urban-genesis",
+          "title": "Angkor Borei and Early Urbanization in the Lower Mekong",
+          "startSec": 0.0,
+          "endSec": 183.58,
+          "durationSec": 183.58
+        },
+        {
+          "id": "maritime-trade-chinese-accounts",
+          "title": "Maritime Crossroads, Chinese Chronicles, and Historical Debate",
+          "startSec": 183.58,
+          "endSec": 365.96,
+          "durationSec": 182.38
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-great-temples",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-great-temples-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-great-temples-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 423.6,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 2541836,
+      "contentChecksum": "f3ae625dd1f3b2ff",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:36:00Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "bayon-angkor-thom-ta-prohm-preah-khan",
+          "title": "Bayon, Angkor Thom, Ta Prohm, and Preah Khan: Jayavarman VII’s Sacred Landscape",
+          "startSec": 0.0,
+          "endSec": 137.95,
+          "durationSec": 137.95
+        },
+        {
+          "id": "banteay-srei-baphuon-roluos-mebon",
+          "title": "Banteay Srei, Baphuon, Phnom Bakheng, Roluos, Pre Rup & Ta Keo",
+          "startSec": 137.95,
+          "endSec": 292.61,
+          "durationSec": 154.66
+        },
+        {
+          "id": "provincial-monuments-preah-vihear-koh-ker-banteay-chhmar",
+          "title": "Provincial Masterpieces: Koh Ker, Preah Vihear, Banteay Chhmar, Beng Mealea & Phnom Chisor",
+          "startSec": 292.61,
+          "endSec": 423.7,
+          "durationSec": 131.09
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-khmer-empire",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-khmer-empire-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-khmer-empire-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 633.62,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 3801980,
+      "contentChecksum": "22d68672265f3064",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:34:59Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "jayavarman-ii-mahendraparvata-roluos",
+          "title": "802 CE: Jayavarman II, Mahendraparvata, and Hariharalaya",
+          "startSec": 0.0,
+          "endSec": 164.66,
+          "durationSec": 164.66
+        },
+        {
+          "id": "yasodharapura-koh-ker-expansion",
+          "title": "Yasodharapura, the Koh Ker Interlude, and Imperial Expansion",
+          "startSec": 164.66,
+          "endSec": 325.77,
+          "durationSec": 161.11
+        },
+        {
+          "id": "suryavarman-ii-and-jayavarman-vii",
+          "title": "Suryavarman II, Jayavarman VII, and the Zenith of Monumental Architecture",
+          "startSec": 325.77,
+          "endSec": 497.49,
+          "durationSec": 171.72
+        },
+        {
+          "id": "transformation-of-angkor",
+          "title": "Rethinking the \"Decline\": Angkor’s Multi-Causal Transformation",
+          "startSec": 497.49,
+          "endSec": 633.76,
+          "durationSec": 136.27
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-khmer-engineering",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-khmer-engineering-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-khmer-engineering-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 225.26,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1351820,
+      "contentChecksum": "eb0690ac6175363e",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:36:21Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "hydraulic-city-barays-lidar",
+          "title": "The Hydraulic City: Barays, Canals, and Airborne LiDAR",
+          "startSec": 0.0,
+          "endSec": 110.38,
+          "durationSec": 110.38
+        },
+        {
+          "id": "stone-masonry-corbel-roads",
+          "title": "Brick, Laterite, Sandstone, Corbelled Vaults, and Imperial Highways",
+          "startSec": 110.38,
+          "endSec": 225.32,
+          "durationSec": 114.94
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-khmer-writing-epigraphy",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-khmer-writing-epigraphy-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-khmer-writing-epigraphy-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 152.18,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 913340,
+      "contentChecksum": "1c1a76e223b994c2",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:37:42Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution"
+    },
+    {
+      "articleId": "book:book-khmer-writing-epigraphy",
+      "category": "books",
+      "lang": "km",
+      "voiceId": "km-KH-SreymomNeural",
+      "src": "/audio/km/books/audiobook-book-khmer-writing-epigraphy-km.mp3",
+      "localPath": "/audio/km/books/audiobook-book-khmer-writing-epigraphy-km.mp3",
+      "remoteUrl": null,
+      "durationSec": 115.75,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 694748,
+      "contentChecksum": "8d0ec305a578ad38",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:40:54Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "pending-native-review",
+      "translationReviewStatus": "editorial-review-pending",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution"
+    },
+    {
+      "articleId": "book:book-modern-cambodia",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-modern-cambodia-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-modern-cambodia-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 419.69,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 2518364,
+      "contentChecksum": "16687e505bc5a457",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:35:47Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "independence-and-sangkum",
+          "title": "Independence (1953) and the Sangkum Reastr Niyum Era (1955–1970)",
+          "startSec": 0.0,
+          "endSec": 127.8,
+          "durationSec": 127.8
+        },
+        {
+          "id": "conflict-khmer-rouge-memorialization",
+          "title": "Civil Conflict and the Democratic Kampuchea Era (1970–1979)",
+          "startSec": 127.8,
+          "endSec": 282.55,
+          "durationSec": 154.75
+        },
+        {
+          "id": "peace-reconstruction-contemporary",
+          "title": "Recovery, the 1991 Paris Peace Agreements, and Contemporary Cambodia",
+          "startSec": 282.55,
+          "endSec": 419.78,
+          "durationSec": 137.23
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-mythology-legends",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-mythology-legends-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-mythology-legends-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 209.69,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1258364,
+      "contentChecksum": "0e31ba2135c11418",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:37:25Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "naga-preah-thong-neang-neak",
+          "title": "Preah Thong, Neang Neak, and the Sacred Naga in Khmer Culture",
+          "startSec": 0.0,
+          "endSec": 94.92,
+          "durationSec": 94.92
+        },
+        {
+          "id": "folk-and-geographic-legends",
+          "title": "Geographic Folklore: Wat Phnom, Preah Ko–Preah Keo, and Yeak Laom",
+          "startSec": 94.92,
+          "endSec": 209.74,
+          "durationSec": 114.82
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-post-angkor-cambodia",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-post-angkor-cambodia-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-post-angkor-cambodia-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 260.57,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 1563644,
+      "contentChecksum": "ff3b6bd3653c2af4",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:34:39Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "chaktomuk-and-longvek",
+          "title": "Chaktomuk, Longvek, and Cambodia’s Maritime Renaissance",
+          "startSec": 0.0,
+          "endSec": 119.93,
+          "durationSec": 119.93
+        },
+        {
+          "id": "oudong-and-theravada-resilience",
+          "title": "Oudong, Regional Geopolitics, and Theravada Cultural Resilience",
+          "startSec": 119.93,
+          "endSec": 260.62,
+          "durationSec": 140.69
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-prehistoric-cambodia",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-prehistoric-cambodia-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-prehistoric-cambodia-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 508.06,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 3048572,
+      "contentChecksum": "6bef9444eec15a3c",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:33:50Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "laang-spean-pleistocene-hoabinhian",
+          "title": "Laang Spean and the Deepest Roots of Human Presence",
+          "startSec": 0.0,
+          "endSec": 186.77,
+          "durationSec": 186.77
+        },
+        {
+          "id": "neolithic-agriculture-earthworks",
+          "title": "Neolithic Villages, Early Agriculture, and Circular Earthworks",
+          "startSec": 186.77,
+          "endSec": 364.95,
+          "durationSec": 178.18
+        },
+        {
+          "id": "bronze-iron-age-societies",
+          "title": "Bronze, Iron, Trade Networks, and the Threshold of History",
+          "startSec": 364.95,
+          "endSec": 508.16,
+          "durationSec": 143.21
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-prehistoric-cambodia",
+      "category": "books",
+      "lang": "km",
+      "voiceId": "km-KH-SreymomNeural",
+      "src": "/audio/km/books/audiobook-book-prehistoric-cambodia-km.mp3",
+      "localPath": "/audio/km/books/audiobook-book-prehistoric-cambodia-km.mp3",
+      "remoteUrl": null,
+      "durationSec": 441.26,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 2647820,
+      "contentChecksum": "1f2a62cbe9e2aa1b",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:15:15Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "pending-native-review",
+      "translationReviewStatus": "editorial-review-pending",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "laang-spean-pleistocene-hoabinhian",
+          "title": "ល្អាងស្ពាន និងឫសគល់ដ៏ចំណាស់បំផុតនៃវត្តមានមនុស្ស",
+          "startSec": 0.0,
+          "endSec": 163.85,
+          "durationSec": 163.85
+        },
+        {
+          "id": "neolithic-agriculture-earthworks",
+          "title": "ភូមិយុគថ្មរំលីង កសិកម្មដំបូង និងភូមិមូលបុរាណ",
+          "startSec": 163.85,
+          "endSec": 316.27,
+          "durationSec": 152.42
+        },
+        {
+          "id": "bronze-iron-age-societies",
+          "title": "យុគសំរឹទ្ធិ យុគដែក បណ្តាញពាណិជ្ជកម្ម និងច្រកចូលសម័យប្រវត្តិសាស្ត្រ",
+          "startSec": 316.27,
+          "endSec": 441.21,
+          "durationSec": 124.94
+        }
+      ]
+    },
+    {
+      "articleId": "book:book-provincial-histories",
+      "category": "books",
+      "lang": "en",
+      "voiceId": "en-US-AriaNeural",
+      "src": "/audio/en/books/audiobook-book-provincial-histories-en.mp3",
+      "localPath": "/audio/en/books/audiobook-book-provincial-histories-en.mp3",
+      "remoteUrl": null,
+      "durationSec": 415.78,
+      "format": "audio/mpeg",
+      "bitrateKbps": 48,
+      "fileSizeBytes": 2494892,
+      "contentChecksum": "758b9a8b388b795e",
+      "contentVersion": "2.0",
+      "generatedAt": "2026-12-08T09:37:01Z",
+      "provider": "edge-tts",
+      "pronunciationReviewed": false,
+      "pronunciationReviewStatus": "reviewed",
+      "translationReviewStatus": "verified",
+      "distributionRightsStatus": "dev-evaluation-only-review-before-redistribution",
+      "chapters": [
+        {
+          "id": "region-central-plains",
+          "title": "The Central Mekong Plains: Phnom Penh, Kandal, Takeo, Prey Veng, Svay Rieng, Kampong Cham & Tboung Khmum",
+          "startSec": 0.0,
+          "endSec": 133.34,
+          "durationSec": 133.34
+        },
+        {
+          "id": "region-tonle-sap-basin",
+          "title": "The Tonle Sap Basin: Siem Reap, Battambang, Banteay Meanchey, Kampong Thom, Kampong Chhnang, Pursat, Pailin & Oddar Meanchey",
+          "startSec": 133.34,
+          "endSec": 258.12,
+          "durationSec": 124.78
+        },
+        {
+          "id": "region-coastal-and-highlands",
+          "title": "The Coastal Zone & Plateau-Mountain Highlands: 10 Provinces of Sea, Peaks & Forests",
+          "startSec": 258.12,
+          "endSec": 415.87,
+          "durationSec": 157.75
+        }
+      ]
+    },
     {
       "articleId": "capital:angkor-borei-capital",
       "category": "ancient-capitals",
@@ -746,13 +1508,13 @@
       "src": "/audio/km/historical-figures/fig-rajendravarman-ii-biography-km.mp3",
       "localPath": "/audio/km/historical-figures/fig-rajendravarman-ii-biography-km.mp3",
       "remoteUrl": null,
-      "durationSec": 20.23,
+      "durationSec": 24.41,
       "format": "audio/mpeg",
       "bitrateKbps": 48,
-      "fileSizeBytes": 121628,
-      "contentChecksum": "d309723e65de7495",
+      "fileSizeBytes": 146684,
+      "contentChecksum": "ba9b8dead6b44046",
       "contentVersion": "2.0",
-      "generatedAt": "2026-12-08T06:50:13Z",
+      "generatedAt": "2026-12-08T09:53:36Z",
       "provider": "edge-tts",
       "pronunciationReviewed": false,
       "pronunciationReviewStatus": "pending-native-review",

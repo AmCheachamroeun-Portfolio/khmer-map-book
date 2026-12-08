@@ -205,8 +205,8 @@ export function AtlasLayout() {
     { id: 'geography', label: t('nav.geography'), Icon: Mountain, path: '/geography' },
     { id: 'history', label: t('nav.history'), Icon: ScrollText, path: '/history' },
     { id: 'stories', label: t('nav.stories'), Icon: BookMarked, path: '/stories' },
-    { id: 'journeys', label: language === 'km' ? 'ដំណើរ 3D' : 'Journeys', Icon: PlayCircle, path: '/journeys' },
-    { id: 'tours', label: t('nav.tours'), Icon: Navigation, path: '/tours' },
+    { id: 'journeys', label: language === 'km' ? 'ហោះ 3D' : 'Journeys', Icon: PlayCircle, path: '/journeys' },
+    { id: 'tours', label: language === 'km' ? 'មគ្គុទ្ទេសក៍' : t('nav.tours'), Icon: Navigation, path: '/tours' },
     { id: 'discover', label: t('nav.discover'), Icon: Sparkles, path: '/discover' },
     { id: 'layers', label: t('nav.layers'), Icon: Layers, path: '/layers' },
     { id: 'timeline', label: t('nav.timeline'), Icon: History, path: '/timeline' },
@@ -214,14 +214,6 @@ export function AtlasLayout() {
     { id: 'tools', label: t('nav.tools'), Icon: Ruler, path: '/tools' },
     { id: 'quiz', label: t('nav.quiz'), Icon: GraduationCap, path: '/quiz' },
     { id: 'collections', label: t('nav.collections'), Icon: Bookmark, path: '/collections' },
-  ];
-
-  const mobileTabs = [
-    navTabs.find((t) => t.id === 'explore')!,
-    navTabs.find((t) => t.id === 'geography')!,
-    navTabs.find((t) => t.id === 'history')!,
-    navTabs.find((t) => t.id === 'journeys')!,
-    navTabs.find((t) => t.id === 'collections')!,
   ];
 
   const cycleTheme = () => {
@@ -322,7 +314,7 @@ export function AtlasLayout() {
             <BrandLogo className="hidden sm:flex" />
           </Link>
 
-          {/* Desktop Primary Editorial Links */}
+          {/* Desktop Primary Editorial Links — 5 Major Pillars */}
           <nav
             aria-label="Primary sections"
             className="hidden items-center gap-1 border-l border-[var(--border-subtle)] pl-4 text-xs font-medium lg:flex"
@@ -332,7 +324,7 @@ export function AtlasLayout() {
               onClick={() => setSidebarTab('explore')}
               className={cn(
                 'rounded-md px-2.5 py-1.5 transition',
-                !isStoriesRoute && !isGeographyRoute && !isHistoryRoute
+                !isStoriesRoute && !isGeographyRoute && !isHistoryRoute && location.pathname !== '/learn' && location.pathname !== '/quiz'
                   ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
@@ -340,37 +332,18 @@ export function AtlasLayout() {
               {t('nav.atlas')}
             </Link>
             <Link
-              to="/geography"
-              className={cn(
-                'rounded-md px-2.5 py-1.5 transition',
-                isGeographyRoute
-                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-              )}
+              to="/library"
+              className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
-              {t('nav.geography')}
+              <BookMarked className="h-3.5 w-3.5 text-[var(--accent-forest)]" />
+              {language === 'km' ? 'បណ្ណាល័យ' : 'Library'}
             </Link>
             <Link
-              to="/history"
-              className={cn(
-                'rounded-md px-2.5 py-1.5 transition',
-                isHistoryRoute
-                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-              )}
+              to="/listen"
+              className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
-              {t('nav.history')}
-            </Link>
-            <Link
-              to="/stories"
-              className={cn(
-                'rounded-md px-2.5 py-1.5 transition',
-                isStoriesRoute
-                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-              )}
-            >
-              {t('nav.stories')}
+              <Headphones className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+              {language === 'km' ? 'សៀវភៅសំឡេង' : 'Audiobooks'}
             </Link>
             <Link
               to="/museum"
@@ -379,17 +352,15 @@ export function AtlasLayout() {
               {t('nav.museum')}
             </Link>
             <Link
-              to="/listen"
-              className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              to="/learn"
+              className={cn(
+                'rounded-md px-2.5 py-1.5 transition',
+                location.pathname === '/learn' || location.pathname === '/quiz'
+                  ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
             >
-              <Headphones className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
-              {language === 'km' ? 'សំឡេង' : 'Audio'}
-            </Link>
-            <Link
-              to="/glossary"
-              className="rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-            >
-              {t('nav.glossary')}
+              {language === 'km' ? 'សិក្សា' : 'Learn'}
             </Link>
           </nav>
         </div>
@@ -535,7 +506,7 @@ export function AtlasLayout() {
           aria-label="Mobile place details sheet"
           className={cn(
             'fixed right-0 bottom-14 left-0 z-20 flex flex-col rounded-t-2xl border-t border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-panel)] transition-[height] duration-300 md:hidden',
-            mobileSnap === 'peek' ? 'h-24' : mobileSnap === 'half' ? 'h-[52dvh]' : 'h-[80dvh]',
+            mobileSnap === 'peek' ? 'h-12' : mobileSnap === 'half' ? 'h-[54dvh]' : 'h-[82dvh]',
           )}
         >
           <button
@@ -555,54 +526,93 @@ export function AtlasLayout() {
               }
             }}
             aria-label="Resize information sheet"
-            className="flex shrink-0 flex-col items-center gap-1 py-2"
+            className="flex h-12 shrink-0 flex-col items-center justify-center gap-1 px-4"
           >
             <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
-            <span className="text-[11px] font-medium text-[var(--text-muted)]">
-              {activeLandmark
-                ? language === 'km'
-                  ? activeLandmark.name.km
-                  : activeLandmark.name.en
-                : activeProvince
+            <span className="max-w-full truncate text-[11px] font-medium text-[var(--text-muted)]">
+              {mobileSnap === 'peek'
+                ? activeLandmark
                   ? language === 'km'
-                    ? activeProvince.name.km
-                    : activeProvince.name.en
-                  : t('overview.nationalTitle')}
+                    ? activeLandmark.name.km
+                    : activeLandmark.name.en
+                  : activeProvince
+                    ? language === 'km'
+                      ? activeProvince.name.km
+                      : activeProvince.name.en
+                    : t('overview.nationalTitle')
+                : language === 'km'
+                  ? 'អូស ឬចុចដើម្បីប្ដូរទំហំ'
+                  : 'Tap or drag to resize panel'}
             </span>
           </button>
-          <div ref={mobileScrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+          <div
+            ref={mobileScrollRef}
+            className={cn(
+              'min-h-0 flex-1 overflow-y-auto px-4 pb-6',
+              mobileSnap === 'peek' && 'hidden',
+            )}
+          >
             <ErrorBoundary>{renderPanelContent()}</ErrorBoundary>
           </div>
         </section>
       </div>
 
-      {/* Mobile Bottom Navigation Bar (Safe-area aware) */}
+      {/* Mobile Bottom Navigation Bar — All 5 Major Experiences Accessible */}
       <nav
         aria-label="Mobile navigation"
         className="pb-safe z-30 flex h-14 shrink-0 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 md:hidden"
       >
-        {mobileTabs.map(({ id: tabId, label, Icon, path }) => {
-          const active = activeSidebarTab === tabId;
-          return (
-            <button
-              key={tabId}
-              type="button"
-              onClick={() => {
-                setSidebarTab(tabId);
-                setMobileSnap('half');
-                if (tabId !== 'explore') navigate(path);
-                else if (!isProvinceRoute && !isLandmarkRoute) navigate('/');
-              }}
-              className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
-                active ? 'text-[var(--accent-forest)]' : 'text-[var(--text-muted)]',
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              <span className="truncate">{label}</span>
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarTab('explore');
+            setMobileSnap((s) => (s === 'peek' ? 'half' : 'peek'));
+            if (!isProvinceRoute && !isLandmarkRoute) navigate('/');
+          }}
+          className={cn(
+            'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+            activeSidebarTab === 'explore' ? 'text-[var(--accent-forest)]' : 'text-[var(--text-muted)]',
+          )}
+        >
+          <MapIcon className="h-4 w-4" />
+          <span className="truncate">{t('nav.atlas')}</span>
+        </button>
+        <Link
+          to="/library"
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-forest)]"
+        >
+          <BookMarked className="h-4 w-4" />
+          <span className="truncate">{language === 'km' ? 'បណ្ណាល័យ' : 'Library'}</span>
+        </Link>
+        <Link
+          to="/listen"
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-forest)]"
+        >
+          <Headphones className="h-4 w-4" />
+          <span className="truncate">{language === 'km' ? 'សំឡេង' : 'Audio'}</span>
+        </Link>
+        <Link
+          to="/museum"
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-forest)]"
+        >
+          <ScrollText className="h-4 w-4" />
+          <span className="truncate">{language === 'km' ? 'សារមន្ទីរ' : 'Museum'}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarTab('quiz');
+            setMobileSnap('half');
+            navigate('/learn');
+          }}
+          className={cn(
+            'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+            activeSidebarTab === 'quiz' ? 'text-[var(--accent-forest)]' : 'text-[var(--text-muted)]',
+          )}
+        >
+          <GraduationCap className="h-4 w-4" />
+          <span className="truncate">{language === 'km' ? 'សិក្សា' : 'Learn'}</span>
+        </button>
       </nav>
     </div>
   );

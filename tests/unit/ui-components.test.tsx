@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import '@/locales/i18n';
 import { PhotoGallery } from '@/components/PhotoGallery';
@@ -10,6 +10,12 @@ import { LandmarkDetailPanel } from '@/features/landmarks/LandmarkDetailPanel';
 import { CambodiaMap } from '@/features/map/CambodiaMap';
 import { NationalOverviewPanel } from '@/features/provinces/NationalOverviewPanel';
 import { ProvinceDetailPanel } from '@/features/provinces/ProvinceDetailPanel';
+import { GlobalSearch } from '@/features/search/GlobalSearch';
+
+function LocationDisplay() {
+  const loc = useLocation();
+  return <div data-testid="loc">{`${loc.pathname}${loc.search}`}</div>;
+}
 
 describe('Khmer Map Book — UI Components & Fallback Behavior', () => {
   it('renders NationalOverviewPanel with all 25 administrative divisions as an accessible list', () => {
@@ -86,5 +92,20 @@ describe('Khmer Map Book — UI Components & Fallback Behavior', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText(/Interactive WebGL Map Unavailable/i)).toBeInTheDocument();
+  });
+
+  it('navigates directly to /library?tab=inscriptions when selecting an inscription from GlobalSearch', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <GlobalSearch />
+        <LocationDisplay />
+      </MemoryRouter>,
+    );
+    const input = screen.getByRole('combobox');
+    await user.type(input, 'K.557');
+    const insOption = await screen.findByRole('option', { name: /K\.557 \/ K\.600/i });
+    await user.click(insOption);
+    expect(screen.getByTestId('loc').textContent).toBe('/library?tab=inscriptions');
   });
 });

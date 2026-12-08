@@ -20,8 +20,8 @@ Generated: **2026-12-08**
 | Category | Count |
 | --- | ---: |
 | Landmarks & Heritage Sites | **117** (25/25 provinces covered) |
-| Detailed Temple Profiles / Complex Plans | **59** profiles · **4** interactive complex plans |
-| Historical Periods / Figures / Capitals | **7** eras · **18** figures · **10** capitals |
+| Detailed Temple Profiles / Complex Plans | **59** profiles · **8** interactive complex plans |
+| Historical Periods / Figures / Capitals | **7** eras · **24** figures · **10** capitals |
 | Architectural Styles / Historical Archive | **6** styles · **6** archival plates & epigraphy |
 | Cultural Articles / Festivals / Cuisine | **10** cultural · **5** festivals · **6** culinary dishes |
 | UNESCO World Heritage Sites (Inscribed) | **5** (incl. July 2025 Cambodian Memorial Sites) |
@@ -36,11 +36,16 @@ Generated: **2026-12-08**
 | 360° Panoramas | **1** |
 | Licensed 3D Heritage Models | **1** |
 | Verified Wikimedia Photographs | **173** |
-| Bilingual Glossary Terms | **33** |
-| Verified Discovery Quiz Questions | **48** |
-| Audio-Guide Enabled Articles | **252** |
-| Prerecorded Neural MP3 Files (Total) | **217** (132 KM narration · 74 KM pronunciation · 11 EN narration) |
-| Authoritative Data Sources | **19** |
+| Bilingual Glossary Terms | **44** |
+| Digital Library Books / Chapters | **16** books · **40** chapters |
+| Verified Historical Events | **39** chronological events |
+| Ancient Khmer Inscriptions (CIK/EFEO) | **12** documented steles |
+| Historical Knowledge Graph | **29** nodes · **21** evidence-backed relationships |
+| Guided Learning Paths | **8** structured paths |
+| Verified Discovery Quiz Questions | **60** |
+| Audio-Guide Enabled Articles | **258** |
+| Prerecorded Neural MP3 Files (Total) | **236** (135 KM narration · 74 KM pronunciation · 27 EN narration) |
+| Authoritative Data Sources | **36** |
 | UI Translation Key Parity (EN / KM) | **199** / **199** |
 
 ## Validation Status

@@ -89,6 +89,7 @@ CATEGORY_FOLDER_MAP = {
     "guided-tours": "guided-tours",
     "glossary": "glossary",
     "pronunciation": "pronunciation",
+    "books": "books",
 }
 
 
@@ -175,6 +176,44 @@ def concat_mp3_with_ffmpeg(part_paths: list[Path], dst_path: Path, bitrate: str 
             pass
 
 
+def split_text_chunks(text: str, max_chars: int = 500) -> list[str]:
+    """Split long narration along Khmer/English sentence boundaries so Edge TTS never drops long payloads."""
+    cleaned = " ".join(text.split()).strip()
+    if len(cleaned) <= max_chars:
+        return [cleaned] if cleaned else []
+    import re
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?។])\s*", cleaned) if s.strip()]
+    chunks: list[str] = []
+    buf = ""
+    for sent in sentences:
+        if len(sent) > max_chars:
+            if buf:
+                chunks.append(buf)
+                buf = ""
+            # Split long clauses along spaces/zero-width spaces if possible
+            rest = sent
+            while len(rest) > max_chars:
+                cut = rest.rfind(" ", 0, max_chars)
+                if cut < max_chars // 2:
+                    cut = rest.rfind("\u200b", 0, max_chars)
+                if cut < max_chars // 2:
+                    cut = max_chars
+                chunks.append(rest[:cut].strip())
+                rest = rest[cut:].strip()
+            if rest:
+                chunks.append(rest)
+            continue
+        candidate = f"{buf} {sent}".strip() if buf else sent
+        if len(candidate) > max_chars and buf:
+            chunks.append(buf)
+            buf = sent
+        else:
+            buf = candidate
+    if buf:
+        chunks.append(buf)
+    return [c for c in chunks if c]
+
+
 async def synthesize_text_with_retries(
     text: str,
     voice: str,
@@ -182,20 +221,46 @@ async def synthesize_text_with_retries(
     retries: int = 3,
     rate: str = "+0%",
 ) -> None:
-    last_err: Exception | None = None
-    for attempt in range(1, retries + 1):
-        try:
-            communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-            await communicate.save(str(out_file))
-            if out_file.exists() and out_file.stat().st_size > 128:
-                return
-            raise RuntimeError("Generated audio file is unexpectedly empty")
-        except Exception as exc:
-            last_err = exc
-            if attempt < retries:
-                backoff = min(2.0 * attempt, 8.0)
-                await asyncio.sleep(backoff)
-    raise RuntimeError(f"Edge TTS failed after {retries} attempts: {last_err}")
+    chunk_limit = 260 if voice.startswith("km-") else 550
+    chunks = split_text_chunks(text, max_chars=chunk_limit)
+    if not chunks:
+        raise RuntimeError("Empty narration text")
+
+    async def synth_chunk(chunk_text: str, target_path: Path) -> None:
+        last_err: Exception | None = None
+        for attempt in range(1, retries + 1):
+            try:
+                communicate = edge_tts.Communicate(text=chunk_text, voice=voice, rate=rate)
+                await asyncio.wait_for(communicate.save(str(target_path)), timeout=25.0)
+                if target_path.exists() and target_path.stat().st_size > 128:
+                    return
+                raise RuntimeError("Generated audio file is unexpectedly empty")
+            except Exception as exc:
+                last_err = exc
+                print(
+                    f"    [retry {attempt}/{retries}] {voice} chunk ({len(chunk_text)} chars): {type(exc).__name__}: {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                if attempt < retries:
+                    backoff = min(1.5 * attempt, 5.0)
+                    await asyncio.sleep(backoff)
+        raise RuntimeError(f"Edge TTS failed after {retries} attempts: {last_err}")
+
+    if len(chunks) == 1:
+        await synth_chunk(chunks[0], out_file)
+        return
+
+    with tempfile.TemporaryDirectory(prefix="kmb-chunk-") as cdir:
+        cparts: list[Path] = []
+        for idx, ch_txt in enumerate(chunks):
+            part_p = Path(cdir) / f"c-{idx:03d}.mp3"
+            await synth_chunk(ch_txt, part_p)
+            cparts.append(part_p)
+            await asyncio.sleep(0.12)
+        ok = concat_mp3_with_ffmpeg(cparts, out_file, bitrate="48k")
+        if not ok:
+            raise RuntimeError("Failed to concatenate synthesized speech chunks")
 
 
 def load_manifest() -> dict[str, Any]:
@@ -479,12 +544,12 @@ async def main_async(args: argparse.Namespace) -> int:
                 completed += 1
                 print(
                     f"  [{completed}/{len(work_items)}] OK  {rec['articleId']} ({rec['lang']}, {rec['voiceId']}) "
-                    f"-> {rec['durationSec']}s, {rec['fileSizeBytes'] // 1024} KB"
+                    f"-> {rec['durationSec']}s, {rec['fileSizeBytes'] // 1024} KB",
+                    flush=True,
                 )
-                # Save progressively so interrupted runs resume cleanly
-                if completed % 5 == 0:
-                    manifest["assets"] = list(existing_map.values())
-                    save_manifest(manifest)
+                # Save progressively after every asset so interrupted runs resume cleanly
+                manifest["assets"] = list(existing_map.values())
+                save_manifest(manifest)
                 await asyncio.sleep(0.18)
             except Exception as exc:
                 failed += 1

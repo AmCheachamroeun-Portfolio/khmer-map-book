@@ -3,7 +3,12 @@ import { BarChart3, Globe2, Layers, Mountain } from 'lucide-react';
 import { ADMIN_DATASET_METADATA } from '@/data/geographic-names';
 import type { MapLabelMode } from '@/features/map/khmerLabelRenderer';
 import { MAP_STYLE_OPTIONS } from '@/features/map/mapStyles';
-import { useAtlasStore, type ChoroplethMetric, type LayerVisibility } from '@/stores/useAtlasStore';
+import {
+  useAtlasStore,
+  type ChoroplethMetric,
+  type LayerVisibility,
+  type MapDisplayMode,
+} from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 
 export function LayersPanel() {
@@ -11,6 +16,7 @@ export function LayersPanel() {
   const language = useAtlasStore((s) => s.language);
   const mapLabelMode = useAtlasStore((s) => s.mapLabelMode);
   const mapStyle = useAtlasStore((s) => s.mapStyle);
+  const mapDisplayMode = useAtlasStore((s) => s.mapDisplayMode);
   const layers = useAtlasStore((s) => s.layers);
   const choroplethMetric = useAtlasStore((s) => s.choroplethMetric);
   const choroplethOpacity = useAtlasStore((s) => s.choroplethOpacity);
@@ -19,6 +25,7 @@ export function LayersPanel() {
 
   const setMapLabelMode = useAtlasStore((s) => s.setMapLabelMode);
   const setMapStyle = useAtlasStore((s) => s.setMapStyle);
+  const setMapDisplayMode = useAtlasStore((s) => s.setMapDisplayMode);
   const toggleLayer = useAtlasStore((s) => s.toggleLayer);
   const setChoroplethMetric = useAtlasStore((s) => s.setChoroplethMetric);
   const setChoroplethOpacity = useAtlasStore((s) => s.setChoroplethOpacity);
@@ -40,6 +47,7 @@ export function LayersPanel() {
     { key: 'physicalLabels', en: 'Rivers, Lakes & Mountains Labels', km: 'ឈ្មោះទន្លេ បឹង និងភ្នំ' },
     { key: 'waterways', en: 'Major Waterways & Tonle Sap', km: 'ទន្លេមេគង្គ បឹងទន្លេសាប និងដៃទន្លេ', meta: 'MRC' },
     { key: 'landmarks', en: t('map.layers.landmarks'), km: t('map.layers.landmarks') },
+    { key: 'landmarkClusters', en: 'Numbered Landmark Clusters', km: 'ចង្កោមទីតាំងមានលេខរាប់' },
     { key: 'landmarkLabels', en: 'Landmark & Temple Labels (Zoom ≥ 9.2)', km: 'ឈ្មោះប្រាសាទ និងទីតាំង (Zoom ≥ 9.2)' },
     { key: 'ancientCapitals', en: 'Ancient Capitals & Political Centers', km: 'រាជធានីបុរាណកម្ពុជា (១០)' },
     { key: 'hillshade', en: t('map.layers.hillshade'), km: t('map.layers.hillshade'), meta: 'AWS DEM' },
@@ -129,6 +137,39 @@ export function LayersPanel() {
             ? 'ឈ្មោះភាសាខ្មែរលើផែនទីត្រូវបានរៀបចំតាមស្តង់ដារ Unicode និង Noto Sans Khmer ដោយប្រើប្រព័ន្ធ Canvas Sprite។'
             : 'Khmer map labels render via browser-shaped Canvas 2D sprites (Noto Sans Khmer) for accurate subscripts and vowels.'}
         </p>
+      </section>
+
+      {/* Map Display Mode (Decluttered Exploration) */}
+      <section className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          {language === 'km' ? 'របៀបបង្ហាញទីតាំងលើផែនទី' : 'Landmark Display Mode'}
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {(
+            [
+              ['all', 'All Landmarks', 'ទីតាំងទាំងអស់'],
+              ['essential', 'Essential Only', 'ទីតាំងសំខាន់ៗប៉ុណ្ណោះ'],
+              ['heritage', 'Heritage & Temples', 'ប្រាសាទ និងបេតិកភណ្ឌ'],
+              ['nature', 'Natural Geography', 'ភូមិសាស្ត្រធម្មជាតិ'],
+              ['historical', 'Historical Sites', 'ទីតាំងប្រវត្តិសាស្ត្រ'],
+            ] as [MapDisplayMode, string, string][]
+          ).map(([id, en, km]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMapDisplayMode(id)}
+              aria-pressed={mapDisplayMode === id}
+              className={cn(
+                'rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition',
+                mapDisplayMode === id
+                  ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+              )}
+            >
+              {language === 'km' ? km : en}
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* Map Styles Grid */}
@@ -273,6 +314,41 @@ export function LayersPanel() {
             </label>
           ))}
         </div>
+      </section>
+
+      {/* Cartographic Map Legend */}
+      <section className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-[11px]">
+        <h3 className="font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          {language === 'km' ? 'សម្គាល់ផែនទី (Map Legend)' : 'Cartographic Legend'}
+        </h3>
+        <ul className="space-y-1.5 text-[var(--text-secondary)]">
+          <li className="flex items-center gap-2">
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-[#d2ae75] bg-[#6e4727]" />
+            <span>
+              {language === 'km'
+                ? 'រូបតំណាងប្រាសាទពណ៌ត្នោត-មាស៖ ទីតាំងបេតិកភណ្ឌជាតិ និង UNESCO (មិនរាប់បញ្ចូលស្ទួនក្នុងចង្កោម)'
+                : 'Bronze/gold monument icons: Flagship national & UNESCO landmarks (never double-counted in clusters)'}
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#193c34] text-[9px] font-bold text-white">
+              8
+            </span>
+            <span>
+              {language === 'km'
+                ? 'រង្វង់ពណ៌បៃតងមានលេខ៖ ចំនួនទីតាំងជិតគ្នា — ចុចដើម្បីពង្រីកមើលទីតាំងខាងក្នុង'
+                : 'Numbered forest circles: Count of grouped nearby landmarks — click any cluster to zoom in'}
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-[#d2ae75] bg-[#d2ae75]/30" />
+            <span>
+              {language === 'km'
+                ? 'រង្វង់មាស៖ រាជធានីបុរាណកម្ពុជា (១០ ទីតាំងប្រវត្តិសាស្ត្រ)'
+                : 'Gold halo markers: Documented ancient Cambodian capitals (10 historical centers)'}
+            </span>
+          </li>
+        </ul>
       </section>
 
       {/* Dataset Version Provenance Footnote */}

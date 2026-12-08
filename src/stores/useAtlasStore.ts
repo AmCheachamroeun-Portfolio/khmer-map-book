@@ -30,6 +30,7 @@ export type MapStyleId =
 
 export type ChoroplethMetric = 'none' | 'population' | 'density' | 'area' | 'growth2019to2024';
 export type MeasureMode = 'off' | 'distance' | 'area' | 'elevation';
+export type MapDisplayMode = 'all' | 'essential' | 'heritage' | 'nature' | 'historical';
 
 export type SidebarTabId =
   | 'explore'
@@ -55,6 +56,7 @@ export interface LayerVisibility {
   physicalLabels: boolean;
   landmarkLabels: boolean;
   landmarks: boolean;
+  landmarkClusters: boolean;
   waterways: boolean;
   ancientCapitals: boolean;
   hillshade: boolean;
@@ -88,6 +90,7 @@ interface AtlasState {
 
   // Map state
   mapStyle: MapStyleId;
+  mapDisplayMode: MapDisplayMode;
   is3D: boolean;
   terrainExaggeration: number;
   choroplethMetric: ChoroplethMetric;
@@ -150,6 +153,7 @@ interface AtlasState {
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   setResolvedTheme: (resolved: 'light' | 'dark') => void;
   setMapStyle: (style: MapStyleId) => void;
+  setMapDisplayMode: (mode: MapDisplayMode) => void;
   setIs3D: (enabled: boolean) => void;
   setTerrainExaggeration: (value: number) => void;
   setChoroplethMetric: (metric: ChoroplethMetric) => void;
@@ -263,6 +267,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   resolvedTheme: initialPrefs.theme === 'dark' ? 'dark' : 'light',
 
   mapStyle: initialPrefs.mapStyle,
+  mapDisplayMode: 'all',
   is3D: initialPrefs.is3D,
   terrainExaggeration: initialPrefs.terrainExaggeration,
   choroplethMetric: initialPrefs.mapStyle === 'population' ? 'population' : 'none',
@@ -276,6 +281,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     physicalLabels: true,
     landmarkLabels: true,
     landmarks: true,
+    landmarkClusters: true,
     waterways: true,
     ancientCapitals: false,
     hillshade: true,
@@ -361,6 +367,15 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       is3D: mapStyle === 'terrain' ? true : s.is3D,
     }));
     persistFromState(get());
+  },
+  setMapDisplayMode: (mapDisplayMode) => {
+    set((s) => ({
+      mapDisplayMode,
+      layers: {
+        ...s.layers,
+        ancientCapitals: mapDisplayMode === 'historical' ? true : s.layers.ancientCapitals,
+      },
+    }));
   },
   setIs3D: (is3D) => {
     set({ is3D });

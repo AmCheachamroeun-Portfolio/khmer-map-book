@@ -1,0 +1,107 @@
+import type { LearningPath } from '@/schemas/library.schema';
+
+export const GUIDED_LEARNING_PATHS: LearningPath[] = [
+  {
+    id: 'path-cambodian-history-intro',
+    title: { en: 'Introduction to Cambodian History (71,000 BP – Present)', km: 'សេចក្តីផ្តើមប្រវត្តិសាស្ត្រកម្ពុជា (៧១.០០០ ឆ្នាំមុន – បច្ចុប្បន្ន)' },
+    subtitle: { en: 'Journey chronologically through Prehistory, Funan, Chenla, Angkor, Longvek–Oudong, and Modern Cambodia', km: 'សិក្សាតាមលំដាប់កាលបរិច្ឆេទពីបុរេប្រវត្តិ ហ្វូណន ចេនឡា អង្គរ លង្វែក-ឧត្តុង្គ ដល់កម្ពុជាទំនើប' },
+    level: 'beginner',
+    estimatedMinutes: 35,
+    accentColor: '#7b542f',
+    steps: [
+      { id: 's1', kind: 'read', titleEn: 'Book I: Prehistoric Cambodia & Laang Spean', titleKm: 'សៀវភៅទី១៖ បុរេប្រវត្តិ និងល្អាងស្ពាន', descriptionEn: 'Discover 71,000 years of stratigraphy in Battambang.', descriptionKm: 'ស្វែងយល់ពីស្រទាប់ដី ៧១.០០០ ឆ្នាំនៅបាត់ដំបង។', targetRoute: '/library/book-prehistoric-cambodia', audioArticleId: 'book:book-prehistoric-cambodia', estimatedMinutes: 10 },
+      { id: 's2', kind: 'read', titleEn: 'Book II & III: Funan & Chenla', titleKm: 'សៀវភៅទី២–៣៖ ហ្វូណន និងចេនឡា', descriptionEn: 'Angkor Borei, Phnom Da, and Sambor Prei Kuk.', descriptionKm: 'អង្គរបុរី ភ្នំដា និងសំបូរព្រៃគុក។', targetRoute: '/library/book-funan-early-kingdoms', estimatedMinutes: 10 },
+      { id: 's3', kind: 'explore-map', titleEn: 'Explore the Historical Time Machine', titleKm: 'រុករកម៉ាស៊ីនពេលវេលាប្រវត្តិសាស្ត្រ', descriptionEn: 'Scrub across seven historical eras on the map.', descriptionKm: 'រំកិលតាមសម័យកាលទាំងប្រាំពីរលើផែនទី។', targetRoute: '/timeline', estimatedMinutes: 8 },
+      { id: 's4', kind: 'quiz', titleEn: 'Timeline Chronology Challenge', titleKm: 'ល្បែងរៀបលំដាប់ប្រវត្តិសាស្ត្រ', descriptionEn: 'Order verified events and royal reigns.', descriptionKm: 'រៀបលំដាប់ព្រឹត្តិការណ៍ប្រវត្តិសាស្ត្រឱ្យត្រឹមត្រូវ។', targetRoute: '/learn', estimatedMinutes: 7 },
+    ],
+  },
+  {
+    id: 'path-discover-angkor-wat',
+    title: { en: 'Discover Angkor Wat: Cosmology, Engineering & Living Faith', km: 'ស្វែងយល់ពីប្រាសាទអង្គរវត្ត៖ លោកម្យូហ៍វិទ្យា វិស្វកម្ម និងជំនឿរស់' },
+    subtitle: { en: 'Deep monograph reading, temple complex plan exploration, and Khmer narration', km: 'ការអានសៀវភៅលម្អិត ការរុករកប្លង់ប្រាសាទ និងការស្តាប់សំឡេងខ្មែរ' },
+    level: 'deep-study',
+    estimatedMinutes: 30,
+    accentColor: '#824c2e',
+    steps: [
+      { id: 'aw1', kind: 'read', titleEn: 'Read the Angkor Wat Flagship Digital Book', titleKm: 'អានសៀវភៅប្រាសាទអង្គរវត្តលម្អិត', descriptionEn: 'All five deep chapters from Suryavarman II to APSARA conservation.', descriptionKm: 'ជំពូកទាំងប្រាំពីព្រះបាទសូរ្យវរ្ម័នទី២ ដល់ការអភិរក្សអប្សរា។', targetRoute: '/library/book-angkor-wat', audioArticleId: 'book:book-angkor-wat', estimatedMinutes: 15 },
+      { id: 'aw2', kind: 'explore-map', titleEn: 'Explore the Interactive Angkor Wat Complex Plan', titleKm: 'រុករកប្លង់ប្រាសាទអង្គរវត្តអន្តរកម្ម', descriptionEn: 'Inspect causeways, moats, galleries, and the five towers.', descriptionKm: 'ពិនិត្យស្ពានហាល គូទឹក ថែវ និងប្រាង្គទាំងប្រាំ។', targetRoute: '/landmark/angkor-wat', estimatedMinutes: 8 },
+      { id: 'aw3', kind: 'listen', titleEn: 'Listen in the Khmer Audiobook Library', titleKm: 'ស្តាប់ក្នុងបណ្ណាល័យសៀវភៅសំឡេងខ្មែរ', descriptionEn: 'Experience chapter-based Khmer neural narration.', descriptionKm: 'ស្តាប់ការអានសំឡេងខ្មែរតាមជំពូក។', targetRoute: '/listen', audioArticleId: 'landmark:angkor-wat', estimatedMinutes: 7 },
+    ],
+  },
+  {
+    id: 'path-25-provinces',
+    title: { en: 'Master Cambodia’s 25 Provinces & Capital', km: 'ស្គាល់គ្រប់ ២៥ រាជធានី-ខេត្តរបស់កម្ពុជា' },
+    subtitle: { en: 'Regional histories, Khmer pronunciation, and the 25-province GeoJSON map puzzle', km: 'ប្រវត្តិតាមភូមិភាគ ការបញ្ចេញសំឡេងខ្មែរ និងល្បែងផ្គុំផែនទី ២៥ រាជធានី-ខេត្ត' },
+    level: 'beginner',
+    estimatedMinutes: 25,
+    accentColor: '#234c43',
+    steps: [
+      { id: 'p1', kind: 'read', titleEn: 'Read the 25-Province Regional Atlas Book', titleKm: 'អានសៀវភៅប្រវត្តិ ២៥ រាជធានី-ខេត្ត', descriptionEn: 'Central Plains, Tonle Sap Basin, Coast, and Highlands.', descriptionKm: 'វាលទំនាបកណ្តាល ទន្លេសាប ឆ្នេរ និងខ្ពង់រាប។', targetRoute: '/library/book-provincial-histories', estimatedMinutes: 10 },
+      { id: 'p2', kind: 'listen', titleEn: 'Practice Official Khmer Province Pronunciations', titleKm: 'ហ្វឹកហាត់ការបញ្ចេញសំឡេងឈ្មោះខេត្តខ្មែរ', descriptionEn: 'Hear all 25 official Khmer names including Tboung Khmum (ត្បូងឃ្មុំ).', descriptionKm: 'ស្តាប់ឈ្មោះផ្លូវការទាំង ២៥ រួមទាំងខេត្តត្បូងឃ្មុំ។', targetRoute: '/listen', estimatedMinutes: 5 },
+      { id: 'p3', kind: 'quiz', titleEn: 'Complete the 25-Province GeoJSON Map Puzzle', titleKm: 'បំពេញល្បែងផ្គុំផែនទី ២៥ រាជធានី-ខេត្ត', descriptionEn: 'Identify every province on the real boundary map.', descriptionKm: 'ស្វែងរកទីតាំងគ្រប់ខេត្តលើផែនទីព្រំដែនពិត។', targetRoute: '/learn', estimatedMinutes: 10 },
+    ],
+  },
+  {
+    id: 'path-khmer-empire-deep',
+    title: { en: 'Understand the Khmer Empire & Historical Connections', km: 'យល់ដឹងស៊ីជម្រៅពីអាណាចក្រខ្មែរ និងទំនាក់ទំនងប្រវត្តិសាស្ត្រ' },
+    subtitle: { en: 'Combine Book IV, Everyday Life in Angkor, Inscriptions, and the Knowledge Graph', km: 'ផ្សំសៀវភៅទី៤ ជីវភាពប្រចាំថ្ងៃ សិលាចារឹក និងក្រាហ្វិកទំនាក់ទំនងប្រវត្តិសាស្ត្រ' },
+    level: 'deep-study',
+    estimatedMinutes: 35,
+    accentColor: '#2c4a3e',
+    steps: [
+      { id: 'ke1', kind: 'read', titleEn: 'Book IV: The Khmer Empire (802–1431 CE)', titleKm: 'សៀវភៅទី៤៖ អាណាចក្រខ្មែរ', descriptionEn: 'From Jayavarman II to Jayavarman VII and paleoclimate shifts.', descriptionKm: 'ពីជ័យវរ្ម័នទី២ ដល់ជ័យវរ្ម័នទី៧ និងការផ្លាស់ប្តូរអាកាសធាតុ។', targetRoute: '/library/book-khmer-empire', estimatedMinutes: 14 },
+      { id: 'ke2', kind: 'read', titleEn: 'Everyday Life & Zhou Daguan (1296–1297)', titleKm: 'ជីវភាពប្រចាំថ្ងៃ និង ជីវ តាក្វាន់', descriptionEn: 'Read how markets, homes, and festivals worked in Angkor Thom.', descriptionKm: 'សិក្សាពីទីផ្សារ ផ្ទះសម្បែង និងពិធីបុណ្យក្នុងអង្គរធំ។', targetRoute: '/library/book-everyday-life-angkor', estimatedMinutes: 9 },
+      { id: 'ke3', kind: 'explore-map', titleEn: 'Navigate the Historical Relationship Graph', titleKm: 'រុករកក្រាហ្វិកទំនាក់ទំនងប្រវត្តិសាស្ត្រ', descriptionEn: 'Trace evidence-backed links between kings, temples, and steles.', descriptionKm: 'តាមដានទំនាក់ទំនងរវាងស្តេច ប្រាសាទ និងសិលាចារឹក។', targetRoute: '/library?tab=graph', estimatedMinutes: 12 },
+    ],
+  },
+  {
+    id: 'path-ancient-engineering',
+    title: { en: 'Ancient Khmer Engineering & Hydraulic Cities', km: 'វិស្វកម្មខ្មែរបុរាណ និងទីក្រុងធារាសាស្ត្រ' },
+    subtitle: { en: 'Barays, Kulen sandstone quarries, corbelled arches, and Greater Angkor LiDAR', km: 'បារាយណ៍ កន្លែងកាត់ថ្មភ្នំគូលែន ដំបូលកោងតម្រួត និង LiDAR' },
+    level: 'intermediate',
+    estimatedMinutes: 22,
+    accentColor: '#255360',
+    steps: [
+      { id: 'ae1', kind: 'read', titleEn: 'Ancient Khmer Engineering Monograph', titleKm: 'សៀវភៅវិស្វកម្មខ្មែរបុរាណ', descriptionEn: 'Master the physics of gravity-fed barays and corbelled masonry.', descriptionKm: 'សិក្សាពីគោលការណ៍បារាយណ៍ និងសំណង់ថ្មតម្រួត។', targetRoute: '/library/book-khmer-engineering', estimatedMinutes: 10 },
+      { id: 'ae2', kind: 'explore-map', titleEn: 'Inspect the West Baray & Kampong Kdei Bridge', titleKm: 'ពិនិត្យបារាយណ៍ខាងលិច និងស្ពានកំពង់ក្តី', descriptionEn: 'Examine real geography on satellite and terrain layers.', descriptionKm: 'ពិនិត្យភូមិសាស្ត្រពិតលើផែនទីផ្កាយរណប និងសណ្ឋានដី។', targetRoute: '/landmark/west-baray', estimatedMinutes: 6 },
+      { id: 'ae3', kind: 'read', titleEn: 'Explore the Architectural Terminology Encyclopedia', titleKm: 'សិក្សាសព្វវចនាធិប្បាយពាក្យស្ថាបត្យកម្ម', descriptionEn: 'Learn Prasat, Gopura, Baray, Lintel, Laterite, and Corbelling.', descriptionKm: 'រៀនពាក្យ ប្រាសាទ គោបុរៈ បារាយណ៍ ផ្ដែ និងថ្មបាយក្រៀម។', targetRoute: '/glossary', estimatedMinutes: 6 },
+    ],
+  },
+  {
+    id: 'path-natural-geography',
+    title: { en: 'Explore Cambodia’s Natural Geography & Wildlife', km: 'រុករកភូមិសាស្ត្រធម្មជាតិ និងសត្វព្រៃកម្ពុជា' },
+    subtitle: { en: 'Mekong–Tonle Sap flow reversal, Phnom Aural, Cardamom rainforests, and conservation', km: 'ការហូរបញ្ច្រាសទន្លេសាប ភ្នំឱរ៉ាល់ ជួរភ្នំក្រវាញ និងការអភិរក្ស' },
+    level: 'beginner',
+    estimatedMinutes: 20,
+    accentColor: '#1c5b4c',
+    steps: [
+      { id: 'ng1', kind: 'read', titleEn: 'Physical Geography & Diverse Communities Book', titleKm: 'សៀវភៅភូមិសាស្ត្រធម្មជាតិ និងសហគមន៍', descriptionEn: 'Hydrology, mountains, marine islands, and indigenous heritage.', descriptionKm: 'ជលសាស្ត្រ ភ្នំ កោះសមុទ្រ និងជនជាតិដើមភាគតិច។', targetRoute: '/library/book-cambodia-geography-nature', estimatedMinutes: 10 },
+      { id: 'ng2', kind: 'explore-map', titleEn: 'Interactive Tonle Sap Wet/Dry Reversal & Wildlife Atlas', titleKm: 'ពិនិត្យការផ្លាស់ប្តូរទន្លេសាប និងផែនទីសត្វព្រៃ', descriptionEn: 'Compare seasonal waters and IUCN biodiversity.', descriptionKm: 'ប្រៀបធៀបទឹករដូវវស្សា-ប្រាំង និងសត្វព្រៃ IUCN។', targetRoute: '/geography', estimatedMinutes: 10 },
+    ],
+  },
+  {
+    id: 'path-khmer-culture-arts',
+    title: { en: 'Discover Cambodian Living Arts, Writing & Folklore', km: 'ស្វែងយល់ពីសិល្បៈរស់ អក្សរសាស្ត្រ និងរឿងព្រេងខ្មែរ' },
+    subtitle: { en: 'UNESCO Intangible Heritage, Khmer script evolution, and Naga traditions', km: 'បេតិកភណ្ឌអរូបី UNESCO ការវិវត្តអក្សរខ្មែរ និងប្រពៃណីនាគ' },
+    level: 'beginner',
+    estimatedMinutes: 24,
+    accentColor: '#7e3b3b',
+    steps: [
+      { id: 'ca1', kind: 'read', titleEn: 'Traditional Arts, Houses, Krama & Literature', titleKm: 'សិល្បៈ ផ្ទះប្រពៃណី ក្រមា និងអក្សរសាស្ត្រ', descriptionEn: 'From Royal Ballet and Sbek Thom to Krom Ngoy.', descriptionKm: 'ពីរបាំព្រះរាជទ្រព្យ និងស្បែកធំ ដល់កវីក្រមង៉ុយ។', targetRoute: '/library/book-cambodian-culture-arts', estimatedMinutes: 9 },
+      { id: 'ca2', kind: 'read', titleEn: 'Khmer Language & Writing History', titleKm: 'ប្រវត្តិភាសា និងអក្សរខ្មែរ', descriptionEn: 'Follow Khmer script from 611 CE steles to modern Unicode.', descriptionKm: 'តាមដានអក្សរខ្មែរពីសិលាចារឹកឆ្នាំ ៦១១ ដល់សម័យទំនើប។', targetRoute: '/library/book-khmer-writing-epigraphy', estimatedMinutes: 7 },
+      { id: 'ca3', kind: 'read', titleEn: 'Mythology & Geographic Legends', titleKm: 'ទេវកថា និងរឿងព្រេងភូមិសាស្ត្រ', descriptionEn: 'Preah Thong & Neang Neak clearly distinguished from history.', descriptionKm: 'ព្រះថោងនាងនាគ បែងចែកច្បាស់ពីប្រវត្តិសាស្ត្រ។', targetRoute: '/library/book-mythology-legends', estimatedMinutes: 8 },
+    ],
+  },
+  {
+    id: 'path-museum-epigraphy',
+    title: { en: 'Curator’s Tour: Museum Artifacts, Inscriptions & 3D Heritage', km: 'ដំណើរទស្សនាសារមន្ទីរ សិលាចារឹក និងបេតិកភណ្ឌ 3D' },
+    subtitle: { en: 'Inspect stone sculptures, CIK epigraphy, historical archives, and the CC0 3D Garuda scan', km: 'ពិនិត្យបដិមាថ្ម សិលាចារឹក CIK បណ្ណសារប្រវត្តិសាស្ត្រ និងគំរូ 3D គ្រុឌ' },
+    level: 'intermediate',
+    estimatedMinutes: 20,
+    accentColor: '#3d4f63',
+    steps: [
+      { id: 'mu1', kind: 'explore-map', titleEn: 'Tour the Digital Heritage Museum & 3D Garuda', titleKm: 'ទស្សនាសារមន្ទីរឌីជីថល និងគំរូ 3D គ្រុឌ', descriptionEn: 'Examine sandstone and bronze masterworks with provenance.', descriptionKm: 'ពិនិត្យបដិមាថ្មភក់ និងសំរឹទ្ធិប្រវត្តិសាស្ត្រ។', targetRoute: '/museum', estimatedMinutes: 10 },
+      { id: 'mu2', kind: 'read', titleEn: 'Browse the Research Source & Epigraphy Explorer', titleKm: 'រុករកប្រភពស្រាវជ្រាវ និងសិលាចារឹក', descriptionEn: 'Trace every claim back to APSARA, UNESCO, EFEO, and CIK.', descriptionKm: 'ផ្ទៀងផ្ទាត់ប្រភពពីអប្សរា UNESCO EFEO និង CIK។', targetRoute: '/library?tab=sources', estimatedMinutes: 10 },
+    ],
+  },
+];

@@ -89,11 +89,13 @@ export function GlobalSearch() {
     } else if (item.type === 'artifact') {
       navigate(`/museum/${item.id}`);
     } else if (item.type === 'geography') {
-      navigate('/geography');
+      navigate(item.routePath ?? '/geography');
       if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 9.8 });
     } else if (item.type === 'history') {
-      navigate('/history');
-      if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 10.6 });
+      navigate(item.routePath ?? '/history');
+      if (item.coordinates && !item.routePath?.startsWith('/library')) {
+        requestCamera({ center: item.coordinates, zoom: 10.6 });
+      }
     }
   };
 
@@ -122,7 +124,7 @@ export function GlobalSearch() {
         <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--text-muted)]" />
         <input
           ref={inputRef}
-          type="search"
+          type="text"
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(e) => {

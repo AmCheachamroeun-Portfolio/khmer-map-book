@@ -181,4 +181,112 @@ export const EXPANSION_GLOSSARY_TERMS: GlossaryTerm[] = [
       km: 'ក្រណាត់តម្បាញក្រឡាប្រពៃណីខ្មែរ ដែលត្រូវបានចុះបញ្ជីបេតិកភណ្ឌវប្បធម៌អរូបីនៃមនុស្សជាតិ UNESCO ក្នុងខែធ្នូ ឆ្នាំ ២០២៤។',
     },
   },
+  {
+    id: 'corbelled-construction',
+    term: { en: 'Corbelled Construction (ដំបូលថ្មតម្រួត)', km: 'ដំបូលថ្មតម្រួត (Corbelled Vault)' },
+    category: 'architecture',
+    definition: {
+      en: 'Signature Khmer dry-stone vaulting method in which successive horizontal sandstone or laterite courses project slightly inward until meeting at the apex, used across temple galleries and bridges like Spean Praptos.',
+      km: 'បច្ចេកទេសសាងសង់ដំបូល និងក្លោងទ្វារខ្មែរបុរាណដោយតម្រៀបជួរថ្មផ្តេកលយចូលបន្តិចម្តងៗរហូតដល់ជួបគ្នា ប្រើលើថែវប្រាសាទ និងស្ពានកំពង់ក្តី។',
+    },
+  },
+  {
+    id: 'devata',
+    term: { en: 'Devata (ទេពធីតា / Standing Celestial Deity)', km: 'ទេពធីតា (Devata)' },
+    category: 'architecture',
+    definition: {
+      en: 'Serene, standing female guardian deities carved in niches across Angkorian temples (nearly 1,800 unique figures at Angkor Wat alone), distinct from dynamic dancing apsaras.',
+      km: 'ចម្លាក់ស្ត្រីទេវតាឈរស្ងៀមស្ងាត់តាមជញ្ជាំងប្រាសាទ (មានជិត ១.៨០០ អង្គនៅអង្គរវត្ត) ខុសពីអប្សរាដែលកំពុងរាំ។',
+    },
+  },
+  {
+    id: 'gallery',
+    term: { en: 'Gallery (ថែវប្រាសាទ / Cloistered Corridor)', km: 'ថែវប្រាសាទ (Gallery)' },
+    category: 'architecture',
+    definition: {
+      en: 'Continuous covered stone passageway enclosing Angkorian courtyards, famously displaying narrative bas-reliefs at Angkor Wat (600+ m) and the Bayon (1,200 m).',
+      km: 'ផ្លូវដើរថ្មមានដំបូលព័ទ្ធជុំវិញបរិវេណប្រាសាទ ល្បីល្បាញដោយចម្លាក់រឿងប្រវែង ៦០០ ម៉ែត្រនៅអង្គរវត្ត និង ១.២០០ ម៉ែត្រនៅបាយ័ន។',
+    },
+  },
+  {
+    id: 'makara',
+    term: { en: 'Makara (មករ / Mythical Aquatic Guardian)', km: 'មករ (Makara)' },
+    category: 'architecture',
+    definition: {
+      en: 'Composite mythical aquatic creature (combining crocodile, elephant trunk, and lion traits) carved at the ends of Pre-Angkorian and Angkorian lintel arches, symbolizing cosmic water and renewal.',
+      km: 'សត្វទេវកថាទឹកបុរាណដែលឆ្លាក់នៅចុងផ្ដែប្រាសាទសម័យមុនអង្គរ និងអង្គរ ជានិមិត្តរូបនៃទឹក និងការកើតឡើងវិញ។',
+    },
+  },
+  {
+    id: 'quincunx',
+    term: { en: 'Quincunx (ប្រាង្គបញ្ចកោណ ៥ ប្រាង្គ)', km: 'ប្លង់ប្រាង្គប្រាំ (Quincunx)' },
+    category: 'architecture',
+    definition: {
+      en: 'Sacred five-tower architectural arrangement—four corner towers around a taller central sanctuary—representing the five peaks of cosmic Mount Meru, perfected at Angkor Wat and Pre Rup.',
+      km: 'ការរៀបចំប្រាង្គប្រាសាទប្រាំ (បួននៅជ្រុង និងមួយខ្ពស់បំផុតនៅកណ្តាល) តំណាងឱ្យកំពូលភ្នំព្រះសុមេរុទាំងប្រាំ ដូចនៅអង្គរវត្ត។',
+    },
+  },
+  {
+    id: 'anastylosis',
+    term: { en: 'Anastylosis (បច្ចេកទេសជួសជុលអាណាស្ទីឡូស)', km: 'បច្ចេកទេសអាណាស្ទីឡូស (Anastylosis)' },
+    category: 'architecture',
+    definition: {
+      en: 'Scientific archaeological restoration method—pioneered in Cambodia by Henri Marchal at Banteay Srei (1931–1936)—where collapsed stonework is cataloged, dismantled, structurally reinforced, and reassembled using original blocks.',
+      km: 'វិធីសាស្ត្រជួសជុលប្រាសាទតាមវិទ្យាសាស្ត្រដោយចុះលេខ រុះរើ ពង្រឹងគ្រឹះ និងផ្គុំថ្មដើមឡើងវិញ អនុវត្តដំបូងនៅបន្ទាយស្រី។',
+    },
+  },
+  {
+    id: 'prang-lotus-tower',
+    term: { en: 'Prang / Lotus Tower (ប្រាង្គផ្កាឈូក)', km: 'ប្រាង្គផ្កាឈូក (Lotus-Bud Tower)' },
+    category: 'architecture',
+    definition: {
+      en: 'Curved, multi-tiered Khmer sanctuary spire tapering inward like an unopened lotus blossom—perfected at Angkor Wat and echoed in Phnom Penh’s 1958 Independence Monument.',
+      km: 'កំពូលប្រាង្គប្រាសាទខ្មែររាងកោងរួមតូចឡើងលើដូចផ្កាឈូកក្រពុំ លេចធ្លោនៅអង្គរវត្ត និងវិមានឯករាជ្យ។',
+    },
+  },
+  {
+    id: 'sastra-sleuk-rith',
+    term: { en: 'Sastra Sleuk Rith (សាស្ត្រាស្លឹករឹត / Palm-Leaf Manuscript)', km: 'សាស្ត្រាស្លឹករឹត (គម្ពីរស្លឹកទ្រាំង)' },
+    category: 'history',
+    definition: {
+      en: 'Traditional Cambodian books inscribed with a metal stylus onto cured Corypha palm leaves and preserved in Buddhist monastery libraries, transmitting literature, medicine, and Buddhist scripture.',
+      km: 'គម្ពីរសៀវភៅបុរាណខ្មែរចារលើស្លឹកទ្រាំង រក្សាទុកតាមវត្តអារាម ដើម្បីផ្ទេរអក្សរសាស្ត្រ ក្បួនថ្នាំ និងធម៌វិន័យ។',
+    },
+  },
+  {
+    id: 'pteah-khmer',
+    term: { en: 'Pteah Khmer (ផ្ទះប្រពៃណីខ្មែរ / Elevated Timber House)', km: 'ផ្ទះប្រពៃណីខ្មែរ (Pteah Khmer)' },
+    category: 'architecture',
+    definition: {
+      en: 'Traditional climate-adapted Cambodian wooden stilt architecture (including Pteah Roong, Pteah Peth, and Pteah Kantaing) elevated above seasonal floods with passive cross-ventilation.',
+      km: 'ស្ថាបត្យកម្មផ្ទះឈើខ្ពស់ផុតពីដីប្រពៃណីខ្មែរ (ផ្ទះរោង ផ្ទះប៉ិត ផ្ទះកន្តាំង) ដែលសម្របខ្លួនតាមរដូវទឹកជំនន់ និងអាកាសធាតុក្តៅ។',
+    },
+  },
+  {
+    id: 'kroeung',
+    term: { en: 'Kroeung (គ្រឿងបុក / Khmer Aromatic Herb Paste)', km: 'គ្រឿងបុក (Kroeung)' },
+    category: 'history',
+    definition: {
+      en: 'Foundational mortar-pounded aromatic base of Khmer cuisine blending lemongrass, galangal, kaffir lime peel, turmeric, shallots, and garlic in balanced proportions.',
+      km: 'គ្រឿងផ្សំមូលដ្ឋាននៃម្ហូបខ្មែរ បុកពីគល់ស្លឹកគ្រៃ រំដេង សំបកក្រូចសើច រមៀត ខ្ទឹមក្រហម និងខ្ទឹមស។',
+    },
+  },
+  {
+    id: 'chbab',
+    term: { en: 'Chbab (ច្បាប់អប់រំ / Khmer Didactic Verse Codes)', km: 'ច្បាប់អប់រំ (Chbab)' },
+    category: 'history',
+    definition: {
+      en: 'Classical Cambodian poetic genre offering ethical guidance, proverbs, and social wisdom—exemplified by Krom Ngoy’s Chbab Lboek Thmei and Chbab Ker Kal (1922).',
+      km: 'ប្រភេទកំណាព្យអប់រំសីលធម៌បុរាណខ្មែរ ដូចជាច្បាប់ល្បើកថ្មី និងច្បាប់កេរកាលថ្មីរបស់កវីក្រមង៉ុយ។',
+    },
+  },
+  {
+    id: 'moat',
+    term: { en: 'Moat / Kasen (កសិណទឹកប្រាសាទ)', km: 'កសិណទឹក / គូទឹកប្រាសាទ' },
+    category: 'architecture',
+    definition: {
+      en: 'Wide water basin encircling Khmer sanctuaries (such as Angkor Wat’s 190 m moat) symbolizing the Cosmic Ocean while stabilizing groundwater beneath heavy sandstone foundations.',
+      km: 'គូទឹកធំព័ទ្ធជុំវិញប្រាសាទខ្មែរ (ដូចជាគូទឹកទទឹង ១៩០ ម៉ែត្រនៅអង្គរវត្ត) តំណាងមហាសមុទ្រចក្រវាឡ និងជួយទប់លំនឹងគ្រឹះប្រាសាទ។',
+    },
+  },
 ];

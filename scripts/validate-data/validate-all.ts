@@ -31,9 +31,14 @@ import {
   KHMER_ARCHITECTURAL_STYLES,
 } from '../../src/data/heritage-expansion.ts';
 import { HISTORICAL_COMPARISONS, HISTORICAL_MEDIA } from '../../src/data/historical-comparisons.ts';
+import { HISTORICAL_EVENTS } from '../../src/data/historical-events.ts';
 import { HISTORICAL_FIGURES } from '../../src/data/historical-figures.ts';
+import { HISTORICAL_GRAPH_EDGES, HISTORICAL_GRAPH_NODES } from '../../src/data/historical-graph.ts';
 import { HISTORICAL_PERIODS } from '../../src/data/historical-periods.ts';
+import { KHMER_INSCRIPTIONS } from '../../src/data/khmer-inscriptions.ts';
 import { LANDMARKS, LANDMARKS_BY_ID } from '../../src/data/landmarks.ts';
+import { GUIDED_LEARNING_PATHS } from '../../src/data/learning-paths.ts';
+import { loadAllDigitalBooks } from '../../src/data/library/catalog.ts';
 import { MODEL_MANIFEST, PANORAMA_MANIFEST, PHOTO_MANIFEST } from '../../src/data/media.ts';
 import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '../../src/data/museum-artifacts.ts';
 import { PHYSICAL_FEATURES } from '../../src/data/physical-geography.ts';
@@ -64,6 +69,11 @@ import {
   StoryMapSchema,
   TempleArchitectureGuideSchema,
 } from '../../src/schemas/experiences.schema.ts';
+import {
+  DigitalBookSchema,
+  HistoricalEventSchema,
+  KhmerInscriptionSchema,
+} from '../../src/schemas/library.schema.ts';
 
 let errors = 0;
 let warnings = 0;
@@ -434,6 +444,48 @@ const audioEnabledArticles =
   GUIDED_TOURS.length +
   VIRTUAL_JOURNEYS.length;
 
+// Validate Digital Library Books, Historical Events, Inscriptions, Knowledge Graph & Learning Paths
+const loadedDigitalBooks = await loadAllDigitalBooks();
+let totalDigitalBookChapters = 0;
+for (const book of loadedDigitalBooks) {
+  const res = DigitalBookSchema.safeParse(book);
+  if (!res.success) fail(`DigitalBook ${book.id}: ${res.error.message}`);
+  totalDigitalBookChapters += book.chapters.length;
+  for (const sid of book.sourceIds) {
+    if (!DATA_SOURCES[sid]) fail(`DigitalBook ${book.id} references unknown source: ${sid}`);
+  }
+  for (const ch of book.chapters) {
+    for (const sid of ch.sourceIds) {
+      if (!DATA_SOURCES[sid]) fail(`Book ${book.id} ch ${ch.id} references unknown source: ${sid}`);
+    }
+  }
+}
+
+for (const ev of HISTORICAL_EVENTS) {
+  const res = HistoricalEventSchema.safeParse(ev);
+  if (!res.success) fail(`HistoricalEvent ${ev.id}: ${res.error.message}`);
+  for (const sid of ev.sourceIds) {
+    if (!DATA_SOURCES[sid]) fail(`HistoricalEvent ${ev.id} references unknown source: ${sid}`);
+  }
+}
+
+for (const ins of KHMER_INSCRIPTIONS) {
+  const res = KhmerInscriptionSchema.safeParse(ins);
+  if (!res.success) fail(`KhmerInscription ${ins.id}: ${res.error.message}`);
+  for (const sid of ins.sourceIds) {
+    if (!DATA_SOURCES[sid]) fail(`KhmerInscription ${ins.id} references unknown source: ${sid}`);
+  }
+}
+
+const graphNodeIds = new Set(HISTORICAL_GRAPH_NODES.map((n) => n.id));
+for (const edge of HISTORICAL_GRAPH_EDGES) {
+  if (!graphNodeIds.has(edge.from)) fail(`HistoricalGraph edge ${edge.id} references missing from node: ${edge.from}`);
+  if (!graphNodeIds.has(edge.to)) fail(`HistoricalGraph edge ${edge.id} references missing to node: ${edge.to}`);
+  for (const sid of edge.sourceIds) {
+    if (!DATA_SOURCES[sid]) fail(`HistoricalGraph edge ${edge.id} references unknown source: ${sid}`);
+  }
+}
+
 const report = {
   generatedAt: new Date().toISOString().slice(0, 10),
   datasetVersions: ADMIN_DATASET_METADATA,
@@ -488,6 +540,13 @@ const report = {
       khmerPronunciationMp3: prerecordedKmPronunciation,
       englishNarrationMp3: prerecordedEnNarration,
     },
+    digitalBooks: loadedDigitalBooks.length,
+    digitalBookChapters: totalDigitalBookChapters,
+    historicalEvents: HISTORICAL_EVENTS.length,
+    khmerInscriptions: KHMER_INSCRIPTIONS.length,
+    historicalGraphNodes: HISTORICAL_GRAPH_NODES.length,
+    historicalGraphEdges: HISTORICAL_GRAPH_EDGES.length,
+    guidedLearningPaths: GUIDED_LEARNING_PATHS.length,
     verifiedDataSources: Object.keys(DATA_SOURCES).length,
     translationKeysEn: enKeys.size,
     translationKeysKm: kmKeys.size,
@@ -544,6 +603,11 @@ Generated: **${report.generatedAt}**
 | Licensed 3D Heritage Models | **${report.inventory.licensed3dModels}** |
 | Verified Wikimedia Photographs | **${report.inventory.verifiedPhotos}** |
 | Bilingual Glossary Terms | **${report.inventory.glossaryTerms}** |
+| Digital Library Books / Chapters | **${report.inventory.digitalBooks}** books · **${report.inventory.digitalBookChapters}** chapters |
+| Verified Historical Events | **${report.inventory.historicalEvents}** chronological events |
+| Ancient Khmer Inscriptions (CIK/EFEO) | **${report.inventory.khmerInscriptions}** documented steles |
+| Historical Knowledge Graph | **${report.inventory.historicalGraphNodes}** nodes · **${report.inventory.historicalGraphEdges}** evidence-backed relationships |
+| Guided Learning Paths | **${report.inventory.guidedLearningPaths}** structured paths |
 | Verified Discovery Quiz Questions | **${report.inventory.quizQuestions}** |
 | Audio-Guide Enabled Articles | **${report.inventory.audioEnabledArticles}** |
 | Prerecorded Neural MP3 Files (Total) | **${report.inventory.prerecordedAudioAssets.totalMp3Files}** (${report.inventory.prerecordedAudioAssets.khmerNarrationMp3} KM narration · ${report.inventory.prerecordedAudioAssets.khmerPronunciationMp3} KM pronunciation · ${report.inventory.prerecordedAudioAssets.englishNarrationMp3} EN narration) |

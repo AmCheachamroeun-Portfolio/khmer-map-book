@@ -15,8 +15,11 @@ import {
   HISTORICAL_DOCUMENTS,
   KHMER_ARCHITECTURAL_STYLES,
 } from '@/data/heritage-expansion';
+import { HISTORICAL_EVENTS } from '@/data/historical-events';
 import { HISTORICAL_FIGURES } from '@/data/historical-figures';
+import { KHMER_INSCRIPTIONS } from '@/data/khmer-inscriptions';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
+import { DIGITAL_LIBRARY_CATALOG } from '@/data/library/catalog';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '@/data/museum-artifacts';
 import { PHYSICAL_CATEGORY_META, PHYSICAL_FEATURES } from '@/data/physical-geography';
@@ -288,6 +291,43 @@ const SEARCH_CORPUS: SearchItem[] = [
     keywords: `${j.title.en} ${j.title.km} ${j.theme.en} journey`,
     routePath: '/journeys',
   })),
+  ...DIGITAL_LIBRARY_CATALOG.map((b) => ({
+    id: `book:${b.id}`,
+    type: 'history' as const,
+    titleEn: b.title.en,
+    titleKm: b.title.km,
+    subtitleEn: `Digital Book · ${b.chapterCount} ch · ~${b.estimatedReadMinutes} min`,
+    subtitleKm: `សៀវភៅឌីជីថល · ${b.chapterCount} ជំពូក`,
+    thumbSrc:
+      b.coverPhotoEntity?.scope === 'landmarks'
+        ? getLandmarkPhotos(b.coverPhotoEntity.entityId)[0]?.thumbSrc
+        : b.coverPhotoEntity?.scope === 'provinces'
+          ? getProvincePhotos(b.coverPhotoEntity.entityId)[0]?.thumbSrc
+          : undefined,
+    keywords: `${b.title.en} ${b.title.km} ${b.subtitle.en} ${b.summary.en} book library audiobook`,
+    routePath: `/library/${b.id}`,
+  })),
+  ...HISTORICAL_EVENTS.map((ev) => ({
+    id: `event:${ev.id}`,
+    type: 'history' as const,
+    titleEn: ev.title.en,
+    titleKm: ev.title.km,
+    subtitleEn: `Historical Event · ${ev.dateLabel.en}`,
+    subtitleKm: `ព្រឹត្តិការណ៍ប្រវត្តិសាស្ត្រ · ${ev.dateLabel.km}`,
+    keywords: `${ev.title.en} ${ev.title.km} ${ev.dateLabel.en} ${ev.locationLabel.en} ${ev.summary.en}`,
+    coordinates: ev.coordinates,
+    routePath: '/timeline',
+  })),
+  ...KHMER_INSCRIPTIONS.map((ins) => ({
+    id: `inscription:${ins.id}`,
+    type: 'history' as const,
+    titleEn: `${ins.kNumber} — ${ins.title.en}`,
+    titleKm: `${ins.kNumber} — ${ins.title.km}`,
+    subtitleEn: `Inscription · ${ins.dateLabel.en} · ${ins.languages.join('/')}`,
+    subtitleKm: `សិលាចារឹក · ${ins.dateLabel.km}`,
+    keywords: `${ins.kNumber} ${ins.title.en} ${ins.title.km} ${ins.siteName.en} inscription stele epigraphy`,
+    routePath: '/library?tab=inscriptions',
+  })),
 ];
 
 const fuse = new Fuse(SEARCH_CORPUS, {
@@ -334,10 +374,22 @@ export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResu
     scored
       .filter((r) => r.item.type === type)
       .sort((a, b) => {
-        // Keep clearly stronger text matches first; break close ties favoring iconic UNESCO / flagship landmarks
-        if (Math.abs(a.score - b.score) > 0.08) return a.score - b.score;
-        const aBoost = a.item.id === 'bayon' || a.item.id === 'angkor-wat' || a.item.id === 'ta-prohm' ? -0.05 : 0;
-        const bBoost = b.item.id === 'bayon' || b.item.id === 'angkor-wat' || b.item.id === 'ta-prohm' ? -0.05 : 0;
+        const aBoost =
+          a.item.id === 'bayon' || a.item.id === 'angkor-wat' || a.item.id === 'ta-prohm'
+            ? -0.06
+            : a.item.id.startsWith('book:')
+              ? -0.09
+              : a.item.id.startsWith('inscription:')
+                ? -0.04
+                : 0;
+        const bBoost =
+          b.item.id === 'bayon' || b.item.id === 'angkor-wat' || b.item.id === 'ta-prohm'
+            ? -0.06
+            : b.item.id.startsWith('book:')
+              ? -0.09
+              : b.item.id.startsWith('inscription:')
+                ? -0.04
+                : 0;
         return a.score + aBoost - (b.score + bBoost);
       })
       .slice(0, limit)
@@ -349,7 +401,7 @@ export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResu
   const artifacts = byType('artifact', 3);
   const districts = byType('district', limitPerGroup);
   const geography = byType('geography', 4);
-  const history = byType('history', 4);
+  const history = byType('history', 6);
   return {
     provinces,
     landmarks,

@@ -262,6 +262,7 @@ export function CambodiaMap() {
   const mapLabelMode = useAtlasStore((s) => s.mapLabelMode);
   const resolvedTheme = useAtlasStore((s) => s.resolvedTheme);
   const mapStyle = useAtlasStore((s) => s.mapStyle);
+  const mapDisplayMode = useAtlasStore((s) => s.mapDisplayMode);
   const is3D = useAtlasStore((s) => s.is3D);
   const terrainExaggeration = useAtlasStore((s) => s.terrainExaggeration);
   const choroplethMetric = useAtlasStore((s) => s.choroplethMetric);
@@ -301,8 +302,27 @@ export function CambodiaMap() {
     };
   }, []);
 
-  // Compute filtered landmarks GeoJSON
+  // Compute filtered landmarks GeoJSON respecting both sidebar filters and Map Display Mode
   const filteredLandmarksGeoJson = useMemo(() => {
+    const heritageCats = new Set([
+      'ancient-temple',
+      'archaeological-site',
+      'historical-monument',
+      'religious-site',
+      'cultural-landmark',
+      'museum',
+    ]);
+    const natureCats = new Set([
+      'mountain',
+      'waterfall',
+      'national-park',
+      'wildlife',
+      'lake',
+      'river',
+      'island',
+      'beach',
+      'natural-landscape',
+    ]);
     const items = LANDMARKS.filter((l) => {
       if (filters.provinceId !== 'all' && l.provinceId !== filters.provinceId) return false;
       if (filters.category !== 'all' && l.category !== filters.category) return false;
@@ -310,10 +330,39 @@ export function CambodiaMap() {
       if (filters.unescoStatus !== 'all' && l.unescoStatus !== filters.unescoStatus) return false;
       if (filters.onlyWithPhotos && !hasLandmarkPhotos(l.id)) return false;
       if (filters.onlyWith3DModel && !l.modelId) return false;
+      if (mapDisplayMode === 'heritage' && !heritageCats.has(l.category)) return false;
+      if (mapDisplayMode === 'nature' && !natureCats.has(l.category)) return false;
+      if (mapDisplayMode === 'historical' && !l.periodId && l.category !== 'ancient-temple') return false;
       return true;
     });
-    return buildLandmarksGeoJson(items);
-  }, [filters]);
+    const full = buildLandmarksGeoJson(items);
+    if (mapDisplayMode === 'essential') {
+      return {
+        type: 'FeatureCollection' as const,
+        features: full.features.filter(
+          (f) => f.properties.iconTier === 1 || f.properties.unescoStatus === 'world-heritage',
+        ),
+      };
+    }
+    return full;
+  }, [filters, mapDisplayMode]);
+
+  // Split flagship signature landmarks (iconTier === 1) OUT of clustered source to prevent double-counting
+  const clusteredLandmarksGeoJson = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: filteredLandmarksGeoJson.features.filter((f) => f.properties.iconTier !== 1),
+    }),
+    [filteredLandmarksGeoJson],
+  );
+
+  const signatureLandmarksGeoJson = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: filteredLandmarksGeoJson.features.filter((f) => f.properties.iconTier === 1),
+    }),
+    [filteredLandmarksGeoJson],
+  );
 
   // Keep refs to latest values for native MapLibre event handlers without recreating map
   const stateRef = useRef({
@@ -1020,22 +1069,26 @@ export function CambodiaMap() {
       if (!map.getSource('landmarks-source')) {
         map.addSource('landmarks-source', {
           type: 'geojson',
-          data: filteredLandmarksGeoJson,
+          data: clusteredLandmarksGeoJson,
           cluster: true,
-          clusterMaxZoom: 9.8,
-          clusterRadius: 40,
+          clusterMaxZoom: 10.2,
+          clusterRadius: 56,
         });
 
-        // Numbered Canvas2D cluster badge sprites (guaranteed visible count, zero remote glyph dependency!)
+        // Numbered Canvas2D cluster badge sprites — collision-aware so they NEVER stamp over province names
         map.addLayer({
           id: 'landmarks-clusters',
           type: 'symbol',
           source: 'landmarks-source',
           filter: ['has', 'point_count'],
           layout: {
+            visibility:
+              storeState.layers.landmarks && storeState.layers.landmarkClusters ? 'visible' : 'none',
             'icon-image': ['concat', clusterPrefix, ['get', 'point_count_abbreviated']],
-            'icon-allow-overlap': true,
+            'icon-allow-overlap': false,
             'icon-ignore-placement': false,
+            'icon-padding': 6,
+            'symbol-sort-key': 8,
           },
         });
 
@@ -1087,15 +1140,11 @@ export function CambodiaMap() {
       }
 
       // 5b. Unclustered Signature National Architectural Landmarks (Angkor Wat, Royal Palace, Koh Ker, etc.)
-      // Always visible at country & regional zoom with zoom-dependent collision priority
+      // Excluded from landmarks-source (zero double counting) & collision-aware against province labels
       if (!map.getSource('landmarks-signature-source')) {
-        const sigData: GeoJSON.FeatureCollection = {
-          type: 'FeatureCollection',
-          features: filteredLandmarksGeoJson.features.filter((f) => f.properties.iconTier === 1),
-        };
         map.addSource('landmarks-signature-source', {
           type: 'geojson',
-          data: sigData,
+          data: signatureLandmarksGeoJson,
         });
         map.addLayer({
           id: 'landmarks-signature-points',
@@ -1106,10 +1155,10 @@ export function CambodiaMap() {
           layout: {
             visibility: storeState.layers.landmarks ? 'visible' : 'none',
             'icon-image': ['concat', icoPrefix, ['get', 'iconKey']],
-            'icon-size': ['interpolate', ['linear'], ['zoom'], 5.8, 0.84, 9.5, 1.05, 13, 1.18],
-            'symbol-sort-key': 1,
-            'icon-allow-overlap': true,
-            'icon-padding': 4,
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 5.8, 0.82, 9.5, 1.04, 13, 1.18],
+            'symbol-sort-key': 2,
+            'icon-allow-overlap': false,
+            'icon-padding': 6,
           },
         });
       }
@@ -1153,7 +1202,13 @@ export function CambodiaMap() {
             geometry: { type: 'Point', coordinates: p.coordinates },
             properties: {
               provinceId: p.id,
-              priority: p.isCapitalMunicipality ? 1 : p.id === 'siem-reap' || p.id === 'battambang' ? 2 : 5,
+              priority: p.isCapitalMunicipality
+                ? 1
+                : p.id === 'siem-reap' || p.id === 'battambang' || p.id === 'tboung-khmum'
+                  ? 2
+                  : p.id === 'preah-sihanouk' || p.id === 'pailin' || p.id === 'kampong-thom'
+                    ? 3
+                    : 5,
             },
           })),
         };
@@ -1170,7 +1225,7 @@ export function CambodiaMap() {
             'symbol-sort-key': ['get', 'priority'],
             'icon-anchor': 'center',
             'icon-allow-overlap': false,
-            'icon-padding': 5,
+            'icon-padding': 2,
           },
         });
       }
@@ -1540,7 +1595,10 @@ export function CambodiaMap() {
     setVis('kmb-district-labels', layers.districtLabels);
     setVis('kmb-physical-labels', layers.physicalLabels);
     setVis('kmb-landmark-labels', layers.landmarks && layers.landmarkLabels);
-    setVis('landmarks-clusters', layers.landmarks);
+    setVis(
+      'landmarks-clusters',
+      layers.landmarks && layers.landmarkClusters && mapDisplayMode !== 'essential',
+    );
     setVis('landmarks-points', layers.landmarks);
     setVis('landmarks-signature-points', layers.landmarks);
     setVis('landmarks-unesco-halo', layers.landmarks);
@@ -1679,23 +1737,19 @@ export function CambodiaMap() {
     selectedLandmarkId,
     comparedProvinceIds,
     activeSidebarTab,
+    mapDisplayMode,
     styleLoadedTick,
   ]);
 
-  // Update filtered landmarks data smoothly
+  // Update filtered landmarks data smoothly (without double-counting signature tier-1 icons)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || styleLoadedTick === 0) return;
     const src = map.getSource('landmarks-source') as GeoJSONSource | undefined;
-    if (src) src.setData(filteredLandmarksGeoJson);
+    if (src) src.setData(clusteredLandmarksGeoJson);
     const sigSrc = map.getSource('landmarks-signature-source') as GeoJSONSource | undefined;
-    if (sigSrc) {
-      sigSrc.setData({
-        type: 'FeatureCollection',
-        features: filteredLandmarksGeoJson.features.filter((f) => f.properties.iconTier === 1),
-      });
-    }
-  }, [filteredLandmarksGeoJson, styleLoadedTick]);
+    if (sigSrc) sigSrc.setData(signatureLandmarksGeoJson);
+  }, [clusteredLandmarksGeoJson, signatureLandmarksGeoJson, styleLoadedTick]);
 
   // Update measurement overlay geometry
   useEffect(() => {
