@@ -1,0 +1,352 @@
+{
+  "stung-treng": {
+    "provinceId": "stung-treng",
+    "centroid": [
+      106.17543,
+      13.80585
+    ],
+    "bbox": [
+      105.51947,
+      13.11411,
+      106.78912,
+      14.59197
+    ],
+    "districtCount": 5
+  },
+  "preah-vihear": {
+    "provinceId": "preah-vihear",
+    "centroid": [
+      105.00628,
+      13.80005
+    ],
+    "bbox": [
+      104.358,
+      13.05535,
+      105.89925,
+      14.4373
+    ],
+    "districtCount": 8
+  },
+  "kampong-thom": {
+    "provinceId": "kampong-thom",
+    "centroid": [
+      105.04791,
+      12.82443
+    ],
+    "bbox": [
+      104.17348,
+      12.18869,
+      105.73456,
+      13.44956
+    ],
+    "districtCount": 8
+  },
+  "phnom-penh": {
+    "provinceId": "phnom-penh",
+    "centroid": [
+      104.86489,
+      11.56165
+    ],
+    "bbox": [
+      104.71266,
+      11.42266,
+      105.04085,
+      11.72606
+    ],
+    "districtCount": 12
+  },
+  "koh-kong": {
+    "provinceId": "koh-kong",
+    "centroid": [
+      103.41636,
+      11.51558
+    ],
+    "bbox": [
+      102.77603,
+      10.81649,
+      104.06456,
+      12.1161
+    ],
+    "districtCount": 7
+  },
+  "kep": {
+    "provinceId": "kep",
+    "centroid": [
+      104.34402,
+      10.52332
+    ],
+    "bbox": [
+      104.26497,
+      10.42937,
+      104.42594,
+      10.59089
+    ],
+    "districtCount": 2
+  },
+  "kampot": {
+    "provinceId": "kampot",
+    "centroid": [
+      104.30947,
+      10.79541
+    ],
+    "bbox": [
+      103.91584,
+      10.40474,
+      104.72708,
+      11.17223
+    ],
+    "districtCount": 8
+  },
+  "takeo": {
+    "provinceId": "takeo",
+    "centroid": [
+      104.81613,
+      10.94057
+    ],
+    "bbox": [
+      104.41027,
+      10.5176,
+      105.0983,
+      11.35304
+    ],
+    "districtCount": 10
+  },
+  "kandal": {
+    "provinceId": "kandal",
+    "centroid": [
+      104.99173,
+      11.44752
+    ],
+    "bbox": [
+      104.65666,
+      10.89616,
+      105.29716,
+      11.89431
+    ],
+    "districtCount": 11
+  },
+  "pursat": {
+    "provinceId": "pursat",
+    "centroid": [
+      103.63721,
+      12.3719
+    ],
+    "bbox": [
+      102.70351,
+      11.84326,
+      104.3926,
+      13.08995
+    ],
+    "districtCount": 6
+  },
+  "ratanakiri": {
+    "provinceId": "ratanakiri",
+    "centroid": [
+      107.08683,
+      13.79775
+    ],
+    "bbox": [
+      106.53019,
+      13.17216,
+      107.62768,
+      14.69024
+    ],
+    "districtCount": 9
+  },
+  "kampong-chhnang": {
+    "provinceId": "kampong-chhnang",
+    "centroid": [
+      104.55836,
+      12.16866
+    ],
+    "bbox": [
+      104.17122,
+      11.7344,
+      104.90199,
+      12.60744
+    ],
+    "districtCount": 8
+  },
+  "pailin": {
+    "provinceId": "pailin",
+    "centroid": [
+      102.6319,
+      12.87982
+    ],
+    "bbox": [
+      102.48554,
+      12.66385,
+      102.7532,
+      13.11667
+    ],
+    "districtCount": 2
+  },
+  "banteay-meanchey": {
+    "provinceId": "banteay-meanchey",
+    "centroid": [
+      103.01339,
+      13.70723
+    ],
+    "bbox": [
+      102.33383,
+      13.35794,
+      103.44273,
+      14.25023
+    ],
+    "districtCount": 9
+  },
+  "siem-reap": {
+    "provinceId": "siem-reap",
+    "centroid": [
+      104.01851,
+      13.47507
+    ],
+    "bbox": [
+      103.38923,
+      12.77205,
+      104.6832,
+      13.97186
+    ],
+    "districtCount": 12
+  },
+  "oddar-meanchey": {
+    "provinceId": "oddar-meanchey",
+    "centroid": [
+      103.78769,
+      14.16649
+    ],
+    "bbox": [
+      103.03187,
+      13.87708,
+      104.50856,
+      14.44037
+    ],
+    "districtCount": 5
+  },
+  "kampong-cham": {
+    "provinceId": "kampong-cham",
+    "centroid": [
+      105.27239,
+      12.1263
+    ],
+    "bbox": [
+      104.81981,
+      11.73445,
+      105.77594,
+      12.50131
+    ],
+    "districtCount": 10
+  },
+  "mondulkiri": {
+    "provinceId": "mondulkiri",
+    "centroid": [
+      106.99097,
+      12.76717
+    ],
+    "bbox": [
+      106.33859,
+      12.06196,
+      107.60331,
+      13.41751
+    ],
+    "districtCount": 5
+  },
+  "kratie": {
+    "provinceId": "kratie",
+    "centroid": [
+      106.16895,
+      12.62928
+    ],
+    "bbox": [
+      105.58721,
+      11.94943,
+      106.80199,
+      13.40732
+    ],
+    "districtCount": 6
+  },
+  "prey-veng": {
+    "provinceId": "prey-veng",
+    "centroid": [
+      105.42417,
+      11.39641
+    ],
+    "bbox": [
+      105.10399,
+      10.85989,
+      105.80911,
+      11.87127
+    ],
+    "districtCount": 13
+  },
+  "kampong-speu": {
+    "provinceId": "kampong-speu",
+    "centroid": [
+      104.29264,
+      11.53606
+    ],
+    "bbox": [
+      103.77323,
+      11.07801,
+      104.79258,
+      12.07685
+    ],
+    "districtCount": 8
+  },
+  "svay-rieng": {
+    "provinceId": "svay-rieng",
+    "centroid": [
+      105.86223,
+      11.15688
+    ],
+    "bbox": [
+      105.57965,
+      10.78891,
+      106.2061,
+      11.59953
+    ],
+    "districtCount": 8
+  },
+  "preah-sihanouk": {
+    "provinceId": "preah-sihanouk",
+    "centroid": [
+      103.83094,
+      10.88188
+    ],
+    "bbox": [
+      102.88027,
+      9.91357,
+      104.07713,
+      11.43604
+    ],
+    "districtCount": 4
+  },
+  "tboung-khmum": {
+    "provinceId": "tboung-khmum",
+    "centroid": [
+      105.88796,
+      11.93564
+    ],
+    "bbox": [
+      105.40845,
+      11.59953,
+      106.46668,
+      12.30054
+    ],
+    "districtCount": 7
+  },
+  "battambang": {
+    "provinceId": "battambang",
+    "centroid": [
+      103.09937,
+      12.98242
+    ],
+    "bbox": [
+      102.34508,
+      12.3713,
+      103.87467,
+      13.47936
+    ],
+    "districtCount": 14
+  }
+}

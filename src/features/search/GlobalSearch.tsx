@@ -1,0 +1,257 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { Clock, Landmark, Map as MapIcon, MapPin, Search, X } from 'lucide-react';
+import { searchAtlas, type SearchItem } from '@/services/search';
+import { useAtlasStore } from '@/stores/useAtlasStore';
+import { cn } from '@/utils/cn';
+
+export function GlobalSearch() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const language = useAtlasStore((s) => s.language);
+  const recentSearches = useAtlasStore((s) => s.recentSearches);
+  const addRecentSearch = useAtlasStore((s) => s.addRecentSearch);
+  const clearRecentSearches = useAtlasStore((s) => s.clearRecentSearches);
+  const requestCamera = useAtlasStore((s) => s.requestCamera);
+  const selectDistrict = useAtlasStore((s) => s.selectDistrict);
+
+  const grouped = useMemo(() => searchAtlas(query, 5), [query]);
+  const flatItems = useMemo<SearchItem[]>(
+    () => [...grouped.provinces, ...grouped.landmarks, ...grouped.districts],
+    [grouped],
+  );
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, []);
+
+  // Keyboard shortcut `/` or Cmd+K to focus search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const handleSelect = (item: SearchItem) => {
+    addRecentSearch(language === 'km' ? item.titleKm : item.titleEn);
+    setOpen(false);
+    setQuery('');
+    setActiveIndex(-1);
+
+    if (item.type === 'province') {
+      navigate(`/province/${item.id}`);
+    } else if (item.type === 'landmark') {
+      navigate(`/landmark/${item.id}`);
+      requestCamera({ center: item.coordinates, zoom: 12.2 });
+    } else {
+      selectDistrict(item.id, item.provinceId);
+      navigate(`/province/${item.provinceId}?district=${encodeURIComponent(item.id)}`);
+      requestCamera({ center: item.coordinates, zoom: 10.6 });
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) return;
+    if (e.key === 'Escape') {
+      setOpen(false);
+      inputRef.current?.blur();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((i) => Math.min(i + 1, flatItems.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((i) => Math.max(i - 1, 0));
+    } else if (e.key === 'Enter' && activeIndex >= 0 && flatItems[activeIndex]) {
+      e.preventDefault();
+      handleSelect(flatItems[activeIndex]);
+    }
+  };
+
+  let runningIndex = -1;
+
+  return (
+    <div ref={containerRef} className="relative w-full max-w-md">
+      <div className="relative flex items-center">
+        <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--text-muted)]" />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActiveIndex(-1);
+            setOpen(true);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={t('search.placeholder')}
+          aria-label={t('search.placeholder')}
+          aria-expanded={open}
+          role="combobox"
+          aria-autocomplete="list"
+          className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] pr-8 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[var(--accent-bronze)] focus:bg-[var(--bg-surface)] focus:outline-none sm:text-[13px]"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setActiveIndex(-1);
+              inputRef.current?.focus();
+            }}
+            aria-label="Clear search"
+            className="absolute right-2 rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute top-11 right-0 left-0 z-40 max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-panel)]"
+        >
+          {!query.trim() ? (
+            <div className="p-2">
+              {recentSearches.length > 0 ? (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between px-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      {t('search.recent')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearRecentSearches}
+                      className="text-[11px] text-[var(--accent-bronze)] hover:underline"
+                    >
+                      {t('search.clearHistory')}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {recentSearches.map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => setQuery(term)}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <Clock className="h-3 w-3 text-[var(--text-muted)]" />
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="px-1 py-2 text-xs text-[var(--text-muted)]">{t('search.tryHint')}</p>
+              )}
+            </div>
+          ) : grouped.total === 0 ? (
+            <div className="px-3 py-5 text-center">
+              <p className="text-xs font-medium text-[var(--text-primary)]">
+                {t('search.noResults')}
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">{t('search.tryHint')}</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {(
+                [
+                  {
+                    key: 'provinces',
+                    label: t('search.groups.provinces'),
+                    items: grouped.provinces,
+                    Icon: MapIcon,
+                  },
+                  {
+                    key: 'landmarks',
+                    label: t('search.groups.landmarks'),
+                    items: grouped.landmarks,
+                    Icon: Landmark,
+                  },
+                  {
+                    key: 'districts',
+                    label: t('search.groups.districts'),
+                    items: grouped.districts,
+                    Icon: MapPin,
+                  },
+                ] as const
+              ).map(({ key, label, items, Icon }) => {
+                if (items.length === 0) return null;
+                return (
+                  <div key={key}>
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {label}
+                    </div>
+                    <ul className="space-y-0.5">
+                      {items.map((item) => {
+                        runningIndex++;
+                        const isActive = runningIndex === activeIndex;
+                        return (
+                          <li key={`${item.type}-${item.id}`}>
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              onClick={() => handleSelect(item)}
+                              className={cn(
+                                'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition',
+                                isActive
+                                  ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                                  : 'hover:bg-[var(--bg-subtle)]',
+                              )}
+                            >
+                              <Icon
+                                className={cn(
+                                  'h-3.5 w-3.5 shrink-0',
+                                  isActive ? 'text-[var(--accent-on-primary)]' : 'text-[var(--accent-bronze)]',
+                                )}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="truncate text-xs font-medium">
+                                  {language === 'km' ? item.titleKm : item.titleEn}
+                                  {item.titleKm !== item.titleEn && (
+                                    <span className="ml-1.5 opacity-70">
+                                      {language === 'km' ? item.titleEn : item.titleKm}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="truncate text-[11px] opacity-75">
+                                  {language === 'km' ? item.subtitleKm : item.subtitleEn}
+                                </div>
+                              </div>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Khmer Map Book monochrome symbol">
+  <title>Khmer Map Book</title>
+  
+    <!-- Open book base (left & right pages with architectural spine) -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Outer book cover ledge -->
+      <path d="M 7 50.5 C 16 47.5, 25 47.5, 32 51.5 C 39 47.5, 48 47.5, 57 50.5" stroke="currentColor" stroke-width="2.4" opacity="0.88" />
+      <!-- Left page -->
+      <path d="M 9 16 C 17 13.5, 25.5 14.5, 32 19 L 32 48.5 C 25.5 44.5, 17 44, 9 46.5 Z" fill="none" stroke="currentColor" stroke-width="2.1" />
+      <!-- Right page -->
+      <path d="M 55 16 C 47 13.5, 38.5 14.5, 32 19 L 32 48.5 C 38.5 44.5, 47 44, 55 46.5 Z" fill="none" stroke="currentColor" stroke-width="2.1" />
+      <!-- Subtle geographic contour arcs across the open atlas spread -->
+      <path d="M 13 24 C 19 22, 24 23, 29 25.5" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+      <path d="M 35 25.5 C 40 23, 45 22, 51 24" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+      <path d="M 13 40.5 C 18.5 39, 24 39.5, 29 41.5" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+      <path d="M 35 41.5 C 40 39.5, 45.5 39, 51 40.5" stroke="currentColor" stroke-width="0.9" opacity="0.45" />
+      <!-- Center book spine crease -->
+      <line x1="32" y1="19" x2="32" y2="48.5" stroke="currentColor" stroke-width="1.4" opacity="0.55" />
+    </g>
+    <!-- Authentic GeoJSON-derived Cambodia silhouette rising across the open atlas spread -->
+    <path d="M 46.58 17.5 L 46.06 18.41 L 45.22 18.07 L 43.37 19.64 L 42.66 19.76 L 41.02 18.05 L 40.26 18.85 L 39.39 18.64 L 39.01 19.43 L 37.98 19.31 L 39.02 21.07 L 38.56 21.95 L 35.51 20.52 L 34.41 20.84 L 33.49 19.44 L 32.67 20.2 L 32.36 19.26 L 31.3 18.93 L 26.48 19.55 L 24.34 18.96 L 20.95 20.25 L 19.72 22.74 L 18.71 23.35 L 19.12 23.67 L 17.5 24.08 L 18.6 27.14 L 18.41 28.85 L 20 30.39 L 19.6 32 L 22.04 36.76 L 21.48 37.32 L 21.9 39.33 L 23.59 39.21 L 24.31 37.63 L 25.2 39.31 L 23.96 40.75 L 24.62 41.44 L 25.68 41.35 L 26.13 40.54 L 29.59 42 L 32.94 40.19 L 32.85 38.84 L 34.28 39.39 L 36.73 38.41 L 37.13 39.38 L 39.04 39.8 L 39.02 38.3 L 37.22 36.97 L 36.91 35.05 L 38.21 34.14 L 40.49 34.76 L 40.27 33.02 L 42 33.05 L 44.42 31.28 L 45.48 30.96 L 45.89 31.5 L 46.65 30.7 L 46.26 27.45 L 47 24.15 L 45.43 20.78 Z" fill="currentColor" stroke="none" stroke-width="1.35" stroke-linejoin="round" />
+    <!-- Subtle Tonle Sap / Heartland reference point -->
+    <circle cx="30.6" cy="30.8" r="1.45" fill="none" />
+  
+</svg>

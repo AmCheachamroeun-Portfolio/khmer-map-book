@@ -1,0 +1,46 @@
+import photoManifestRaw from '@/data/generated/photo-manifest.json';
+import modelsManifestRaw from '../../public/models/manifest.json';
+import type { ModelEntry, PhotoEntry } from '@/schemas/atlas.schema';
+
+interface PhotoManifest {
+  generatedAt: string;
+  totalPhotos: number;
+  photos: PhotoEntry[];
+}
+
+interface ModelManifest {
+  generatedAt: string;
+  models: ModelEntry[];
+}
+
+export const PHOTO_MANIFEST = photoManifestRaw as PhotoManifest;
+export const MODEL_MANIFEST = modelsManifestRaw as ModelManifest;
+
+const photosByEntity = new Map<string, PhotoEntry[]>();
+for (const photo of PHOTO_MANIFEST.photos) {
+  const key = `${photo.scope}:${photo.entityId}`;
+  const list = photosByEntity.get(key) ?? [];
+  list.push(photo);
+  photosByEntity.set(key, list);
+}
+
+export function getProvincePhotos(provinceId: string): PhotoEntry[] {
+  return photosByEntity.get(`provinces:${provinceId}`) ?? [];
+}
+
+export function getLandmarkPhotos(landmarkId: string): PhotoEntry[] {
+  return photosByEntity.get(`landmarks:${landmarkId}`) ?? [];
+}
+
+export function hasLandmarkPhotos(landmarkId: string): boolean {
+  return getLandmarkPhotos(landmarkId).length > 0;
+}
+
+export const MODELS_BY_ID: Record<string, ModelEntry> = Object.fromEntries(
+  MODEL_MANIFEST.models.map((m) => [m.id, m]),
+);
+
+export function getModelById(modelId?: string): ModelEntry | undefined {
+  if (!modelId) return undefined;
+  return MODELS_BY_ID[modelId];
+}

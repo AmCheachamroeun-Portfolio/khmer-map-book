@@ -1,0 +1,13 @@
+# Implementation Plan & Execution Record — Khmer Map Book
+
+| Phase | Scope | Status | Key Outputs |
+| --- | --- | --- | --- |
+| Phase 1 — Research & Foundation | Project initialization, TypeScript strict config, Vite, Tailwind 4, pnpm, geoBoundaries research, Wikimedia Commons media & 3D scan research, GeoJSON-derived logo | Completed | `package.json`, `src/schemas/atlas.schema.ts`, `public/brand/*` |
+| Phase 2 — Core Map Experience | Persistent MapLibre GL JS engine, ADM0/ADM1/ADM2 loading, hover/click selection, camera transitions, 8 map styles, layer controls, offline/WebGL fallbacks | Completed | `src/features/map/CambodiaMap.tsx`, `MapControls.tsx`, `LayersPanel.tsx` |
+| Phase 3 — Province & District Exploration | All 25 administrative division profiles (NIS 2024 CIPS + 2019 Census), 197 spatially matched ADM2 districts, 25/25 province cover photography | Completed | `src/data/provinces*.ts`, `src/data/districts.ts`, `ProvinceDetailPanel.tsx` |
+| Phase 4 — Landmarks & Temples | 65 independent landmarks across 25/25 provinces (including all 20 named temples + 26 temple/archaeological profiles), clustering, Fuse.js EN/KM search, filters, lightbox gallery, Turf.js nearby discovery | Completed | `src/data/landmarks*.ts`, `LandmarkDetailPanel.tsx`, `GlobalSearch.tsx`, `PhotoGallery.tsx` |
+| Phase 5 — Advanced 3D Experience | Real 3D terrain via AWS Mapzen Terrarium DEM, 2D/3D switching & exaggeration control, lazy-loaded Three.js/R3F `.glb` viewer with CC0 Cambodian Bronze Garuda 12th–13th c. museum scan | Completed | `HeritageModelViewer.tsx`, `public/models/khmer-garuda-finial-12c.glb` |
+| Phase 6 — Discovery & Map Book | Province comparison (Recharts), choropleth & 3D population extrusion, 7-era historical timeline, Map Book editorial reader, Turf.js distance/area measurement, local-first favorites & collections | Completed | `MapBookReader.tsx`, `ProvinceComparisonPanel.tsx`, `HistoricalTimelinePanel.tsx`, `GeographicToolsPanel.tsx`, `CollectionsPanel.tsx` |
+| Phase 7 — UI Refinement & Localization | Warm Ivory / Forest-Charcoal light & dark themes, WCAG AA contrast refinement, English & Khmer i18next translations, desktop collapsible rail + mobile draggable bottom sheet | Completed | `src/styles/index.css`, `src/locales/*`, `AtlasLayout.tsx` |
+| Phase 8 — Testing & Stabilization | Data validator, 16 Vitest unit/component tests, 3 Playwright E2E + axe-core WCAG tests, ESLint, TypeScript `tsc -b`, production Vite build | Completed | `tests/unit/*`, `tests/e2e/atlas.spec.ts` |
+| Phase 9 — Documentation & Handover | Full `README.md`, 11 `docs/*.md` guides, sitemap, robots.txt, and machine-readable manifests | Completed | `README.md`, `docs/*`, `public/*manifest.json` |

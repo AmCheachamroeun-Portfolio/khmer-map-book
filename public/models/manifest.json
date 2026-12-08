@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-12-08",
+  "models": [
+    {
+      "id": "khmer-garuda-finial-12c",
+      "titleEn": "Cambodian Bronze Garuda Finial (12th–13th Century CE)",
+      "titleKm": "ចុងស្នែងគ្រុឌសំរឹទ្ធខ្មែរ (សតវត្សទី១២–១៣)",
+      "descriptionEn": "Authentic 3D surface scan of an Angkor/Bayon-period Cambodian cast bronze finial depicting Garuda (mount of Vishnu and protective emblem on Bayon-era architecture and royal processional shafts). Original artifact held by the Minneapolis Institute of Art (Accession 1780).",
+      "descriptionKm": "គំរូស្កេន 3D ពិតប្រាកដនៃចុងស្នែងគ្រុឌសំរឹទ្ធខ្មែរ សម័យអង្គរ-បាយ័ន (សតវត្សទី១២–១៣)។ វត្ថុបុរាណដើមត្រូវបានរក្សាទុកនៅវិទ្យាស្ថានសិល្បៈ Minneapolis (លេខកំណត់ត្រា 1780)។",
+      "path": "/models/khmer-garuda-finial-12c.glb",
+      "format": "glb",
+      "fileSizeBytes": 1536420,
+      "triangleCount": 63996,
+      "vertexCount": 31972,
+      "associatedLandmarkIds": [
+        "national-museum-of-cambodia",
+        "bayon"
+      ],
+      "periodEn": "Angkor / Bayon Period (12th–13th century CE)",
+      "periodKm": "សម័យអង្គរ / បាយ័ន (សតវត្សទី១២–១៣)",
+      "sourceOrganization": "Minneapolis Institute of Art (via Wikimedia Commons)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terminal_in_the_Form_of_Garuda,_12th-13th_C_CE_-_3D_model_by_Minneapolis_Institute_of_Art_-_Sketchfab.stl",
+      "museumRecordUrl": "https://collections.artsmia.org/art/1780/terminal-in-the-form-of-garuda-cambodia",
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modifications": "Converted from binary STL to glTF 2.0 binary (.glb), welded duplicate vertices, computed smooth vertex normals, centered and normalized scale, applied aged bronze PBR material.",
+      "retrievedAt": "2026-12-08",
+      "viewpoints": [
+        {
+          "id": "front",
+          "labelEn": "Front Elevation",
+          "labelKm": "ទិដ្ឋភាពខាងមុខ",
+          "position": [
+            0,
+            0.2,
+            3.2
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "profile",
+          "labelEn": "Wing Profile",
+          "labelKm": "ទិដ្ឋភាពចំហៀងស្លាប",
+          "position": [
+            3.0,
+            0.3,
+            0.8
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "crown",
+          "labelEn": "Crown & Beak Detail",
+          "labelKm": "លម្អិតមកុដ និងចំពុះ",
+          "position": [
+            0.7,
+            0.95,
+            1.5
+          ],
+          "target": [
+            0,
+            0.55,
+            0
+          ]
+        },
+        {
+          "id": "socket",
+          "labelEn": "Mounting Socket Base",
+          "labelKm": "ជើងទម្រស្នែង",
+          "position": [
+            -1.2,
+            -0.5,
+            2.2
+          ],
+          "target": [
+            0,
+            -0.55,
+            0
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "crown",
+          "position": [
+            0.0,
+            0.72,
+            0.25
+          ],
+          "titleEn": "Conical Diadem (Mukuta)",
+          "titleKm": "មកុដរាងកោណ",
+          "bodyEn": "Tiered conical crown characteristic of late 12th-century Bayon-style royal and divine Khmer iconography."
+        },
+        {
+          "id": "wings",
+          "position": [
+            0.55,
+            0.15,
+            0.0
+          ],
+          "titleEn": "Outstretched Stylized Wings",
+          "titleKm": "ស្លាបលាតសន្ធឹង",
+          "bodyEn": "Curving flame-like feathers cast in bronze, echoing the carved sandstone Garudas encircling Preah Khan and the Terrace of the Elephants."
+        },
+        {
+          "id": "socket",
+          "position": [
+            0.0,
+            -0.68,
+            0.22
+          ],
+          "titleEn": "Hollow Shaft Socket",
+          "titleKm": "រន្ធស៊កដងស្នែង",
+          "bodyEn": "Originally fitted atop a ceremonial wooden pole or royal palanquin shaft used in Angkorian court processions."
+        }
+      ]
+    }
+  ]
+}

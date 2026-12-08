@@ -1,0 +1,380 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  GitCompareArrows,
+  History,
+  Layers,
+  Monitor,
+  Moon,
+  Ruler,
+  Sun,
+} from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { getLandmarkById } from '@/data/landmarks';
+import { getProvinceById } from '@/data/provinces';
+import { CollectionsPanel } from '@/features/collections/CollectionsPanel';
+import { HistoricalTimelinePanel } from '@/features/history/HistoricalTimelinePanel';
+import { LandmarkDetailPanel } from '@/features/landmarks/LandmarkDetailPanel';
+import { CambodiaMap } from '@/features/map/CambodiaMap';
+import { LayersPanel } from '@/features/map/LayersPanel';
+import { NationalOverviewPanel } from '@/features/provinces/NationalOverviewPanel';
+import { ProvinceDetailPanel } from '@/features/provinces/ProvinceDetailPanel';
+import { GlobalSearch } from '@/features/search/GlobalSearch';
+import { GeographicToolsPanel } from '@/features/tools/GeographicToolsPanel';
+import { useAtlasStore } from '@/stores/useAtlasStore';
+import { cn } from '@/utils/cn';
+
+const ProvinceComparisonPanel = lazy(() =>
+  import('@/features/comparison/ProvinceComparisonPanel').then((m) => ({
+    default: m.ProvinceComparisonPanel,
+  })),
+);
+
+type SheetSnap = 'peek' | 'half' | 'full';
+
+export function AtlasLayout() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+
+  const language = useAtlasStore((s) => s.language);
+  const theme = useAtlasStore((s) => s.theme);
+  const activeSidebarTab = useAtlasStore((s) => s.activeSidebarTab);
+  const sidebarOpen = useAtlasStore((s) => s.sidebarOpen);
+  const setLanguage = useAtlasStore((s) => s.setLanguage);
+  const setTheme = useAtlasStore((s) => s.setTheme);
+  const setSidebarTab = useAtlasStore((s) => s.setSidebarTab);
+  const setSidebarOpen = useAtlasStore((s) => s.setSidebarOpen);
+  const selectProvince = useAtlasStore((s) => s.selectProvince);
+  const selectDistrict = useAtlasStore((s) => s.selectDistrict);
+  const selectLandmark = useAtlasStore((s) => s.selectLandmark);
+  const selectNational = useAtlasStore((s) => s.selectNational);
+  const requestCamera = useAtlasStore((s) => s.requestCamera);
+
+  const [mobileSnap, setMobileSnap] = useState<SheetSnap>('peek');
+  const dragStartY = useRef<number | null>(null);
+
+  const isProvinceRoute = location.pathname.startsWith('/province/');
+  const isLandmarkRoute = location.pathname.startsWith('/landmark/');
+  const activeProvince = isProvinceRoute && id ? getProvinceById(id) : undefined;
+  const activeLandmark = isLandmarkRoute && id ? getLandmarkById(id) : undefined;
+
+  // Synchronize URL routes & deep links with Zustand selection & document title
+  useEffect(() => {
+    if (isLandmarkRoute && activeLandmark) {
+      selectLandmark(activeLandmark.id, activeLandmark.provinceId);
+      setSidebarTab('explore');
+      setMobileSnap('half');
+      requestCamera({ center: activeLandmark.coordinates, zoom: 12.2 });
+      document.title = `${activeLandmark.name.en} (${activeLandmark.name.km}) — Khmer Map Book`;
+    } else if (isProvinceRoute && activeProvince) {
+      const distParam = searchParams.get('district');
+      if (distParam) {
+        selectDistrict(distParam, activeProvince.id);
+      } else {
+        selectProvince(activeProvince.id);
+      }
+      setSidebarTab('explore');
+      setMobileSnap('half');
+      document.title = `${activeProvince.name.en} (${activeProvince.name.km}) — Khmer Map Book`;
+    } else if (location.pathname === '/compare') {
+      setSidebarTab('compare');
+      setMobileSnap('half');
+      document.title = 'Compare Provinces — Khmer Map Book';
+    } else if (location.pathname === '/timeline') {
+      setSidebarTab('timeline');
+      setMobileSnap('half');
+      document.title = 'Historical Timeline — Khmer Map Book';
+    } else if (location.pathname === '/collections') {
+      setSidebarTab('collections');
+      setMobileSnap('half');
+      document.title = 'Saved Places & Collections — Khmer Map Book';
+    } else if (location.pathname === '/layers') {
+      setSidebarTab('layers');
+      setMobileSnap('half');
+    } else if (location.pathname === '/tools') {
+      setSidebarTab('tools');
+      setMobileSnap('half');
+    } else {
+      selectProvince(null);
+      document.title = 'Khmer Map Book — សៀវភៅផែនទីខ្មែរ | Every Place. Every Story.';
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, id, searchParams.toString()]);
+
+  const navTabs = [
+    { id: 'explore', label: t('nav.explore'), Icon: Compass, path: '/' },
+    { id: 'layers', label: t('nav.layers'), Icon: Layers, path: '/layers' },
+    { id: 'timeline', label: t('nav.timeline'), Icon: History, path: '/timeline' },
+    { id: 'compare', label: t('nav.compare'), Icon: GitCompareArrows, path: '/compare' },
+    { id: 'tools', label: t('nav.tools'), Icon: Ruler, path: '/tools' },
+    { id: 'collections', label: t('nav.collections'), Icon: Bookmark, path: '/collections' },
+  ] as const;
+
+  const cycleTheme = () => {
+    const order: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system'];
+    const next = order[(order.indexOf(theme) + 1) % order.length];
+    setTheme(next);
+  };
+
+  const renderPanelContent = () => {
+    if (activeSidebarTab === 'layers') return <LayersPanel />;
+    if (activeSidebarTab === 'timeline') return <HistoricalTimelinePanel />;
+    if (activeSidebarTab === 'compare') {
+      return (
+        <Suspense
+          fallback={
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+              Loading comparison charts…
+            </div>
+          }
+        >
+          <ProvinceComparisonPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'tools') return <GeographicToolsPanel />;
+    if (activeSidebarTab === 'collections') return <CollectionsPanel />;
+
+    if (activeLandmark) return <LandmarkDetailPanel landmark={activeLandmark} />;
+    if (activeProvince) return <ProvinceDetailPanel province={activeProvince} />;
+    return <NationalOverviewPanel />;
+  };
+
+  const cycleMobileSnap = () => {
+    setMobileSnap((cur) => (cur === 'peek' ? 'half' : cur === 'half' ? 'full' : 'peek'));
+  };
+
+  return (
+    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Compact Application Header */}
+      <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 sm:px-4">
+        <Link
+          to="/"
+          onClick={() => {
+            selectNational();
+            setSidebarTab('explore');
+          }}
+          className="shrink-0 focus-visible:rounded-md"
+        >
+          <BrandLogo compact className="sm:hidden" />
+          <BrandLogo className="hidden sm:flex" />
+        </Link>
+
+        <div className="flex flex-1 justify-center px-1 sm:px-4">
+          <GlobalSearch />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          {/* Language Selector EN / ខ្មែរ */}
+          <div
+            role="group"
+            aria-label="Language"
+            className="flex items-center overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px] font-semibold"
+          >
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              aria-pressed={language === 'en'}
+              className={cn(
+                'rounded-md px-2 py-1 transition',
+                language === 'en'
+                  ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('km')}
+              aria-pressed={language === 'km'}
+              className={cn(
+                'rounded-md px-2 py-1 font-khmer transition',
+                language === 'km'
+                  ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+              )}
+            >
+              ខ្មែរ
+            </button>
+          </div>
+
+          {/* Theme Selector */}
+          <button
+            type="button"
+            onClick={cycleTheme}
+            title={`Theme: ${t(`theme.${theme}`)}`}
+            aria-label={`Theme: ${t(`theme.${theme}`)}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
+          >
+            {theme === 'light' ? (
+              <Sun className="h-4 w-4 text-[var(--accent-bronze)]" />
+            ) : theme === 'dark' ? (
+              <Moon className="h-4 w-4 text-[var(--accent-sandstone)]" />
+            ) : (
+              <Monitor className="h-4 w-4 text-[var(--accent-mekong)]" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Map-First Workspace */}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* Desktop Left Navigation Rail */}
+        <nav
+          aria-label="Primary atlas tools"
+          className="z-20 hidden w-16 shrink-0 flex-col items-center gap-1 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3 md:flex"
+        >
+          {navTabs.map(({ id: tabId, label, Icon, path }) => {
+            const active = activeSidebarTab === tabId && sidebarOpen;
+            return (
+              <button
+                key={tabId}
+                type="button"
+                onClick={() => {
+                  if (activeSidebarTab === tabId && sidebarOpen) {
+                    setSidebarOpen(false);
+                  } else {
+                    setSidebarTab(tabId);
+                    if (tabId !== 'explore' && location.pathname !== path) {
+                      navigate(path);
+                    } else if (tabId === 'explore' && !isProvinceRoute && !isLandmarkRoute) {
+                      navigate('/');
+                    }
+                  }
+                }}
+                aria-pressed={active}
+                title={label}
+                className={cn(
+                  'flex w-12 flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[10px] font-medium transition',
+                  active
+                    ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+                )}
+              >
+                <Icon className="h-4 w-4" />
+                <span className="max-w-[44px] truncate">{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Desktop Collapsible Exploration Sidebar */}
+        <aside
+          aria-label="Atlas exploration panel"
+          className={cn(
+            'relative z-20 hidden h-full shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[width] duration-300 md:flex md:flex-col',
+            sidebarOpen ? 'w-[390px] lg:w-[420px]' : 'w-0 overflow-hidden border-r-0',
+          )}
+        >
+          <div className="h-full overflow-y-auto px-4 pt-4">
+            <ErrorBoundary>{renderPanelContent()}</ErrorBoundary>
+          </div>
+        </aside>
+
+        {/* Desktop Sidebar Collapse Toggle Handle */}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          aria-label={sidebarOpen ? 'Collapse exploration panel' : 'Expand exploration panel'}
+          className={cn(
+            'absolute top-1/2 z-20 hidden h-12 w-5 -translate-y-1/2 items-center justify-center rounded-r-md border border-l-0 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-sm transition hover:bg-[var(--bg-subtle)] md:flex',
+            sidebarOpen ? 'left-[454px] lg:left-[484px]' : 'left-16',
+          )}
+        >
+          {sidebarOpen ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+        </button>
+
+        {/* Full-Screen Interactive Map Canvas */}
+        <main className="relative min-w-0 flex-1">
+          <ErrorBoundary fallbackTitle="Map canvas encountered an error">
+            <CambodiaMap />
+          </ErrorBoundary>
+        </main>
+
+        {/* Mobile Draggable Bottom Information Sheet */}
+        <section
+          aria-label="Mobile place details sheet"
+          className={cn(
+            'fixed right-0 bottom-14 left-0 z-20 flex flex-col rounded-t-2xl border-t border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[var(--shadow-panel)] transition-[height] duration-300 md:hidden',
+            mobileSnap === 'peek' ? 'h-24' : mobileSnap === 'half' ? 'h-[52dvh]' : 'h-[80dvh]',
+          )}
+        >
+          <button
+            type="button"
+            onClick={cycleMobileSnap}
+            onTouchStart={(e) => {
+              dragStartY.current = e.touches[0]?.clientY ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (dragStartY.current === null) return;
+              const dy = (e.changedTouches[0]?.clientY ?? 0) - dragStartY.current;
+              dragStartY.current = null;
+              if (dy < -30) {
+                setMobileSnap((s) => (s === 'peek' ? 'half' : 'full'));
+              } else if (dy > 30) {
+                setMobileSnap((s) => (s === 'full' ? 'half' : 'peek'));
+              }
+            }}
+            aria-label="Resize information sheet"
+            className="flex shrink-0 flex-col items-center gap-1 py-2"
+          >
+            <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              {activeLandmark
+                ? language === 'km'
+                  ? activeLandmark.name.km
+                  : activeLandmark.name.en
+                : activeProvince
+                  ? language === 'km'
+                    ? activeProvince.name.km
+                    : activeProvince.name.en
+                  : t('overview.nationalTitle')}
+            </span>
+          </button>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+            <ErrorBoundary>{renderPanelContent()}</ErrorBoundary>
+          </div>
+        </section>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar (Safe-area aware) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="pb-safe z-30 flex h-14 shrink-0 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 md:hidden"
+      >
+        {navTabs.slice(0, 5).map(({ id: tabId, label, Icon, path }) => {
+          const active = activeSidebarTab === tabId;
+          return (
+            <button
+              key={tabId}
+              type="button"
+              onClick={() => {
+                setSidebarTab(tabId);
+                setMobileSnap('half');
+                if (tabId !== 'explore') navigate(path);
+                else if (!isProvinceRoute && !isLandmarkRoute) navigate('/');
+              }}
+              className={cn(
+                'flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium',
+                active ? 'text-[var(--accent-forest)]' : 'text-[var(--text-muted)]',
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

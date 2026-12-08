@@ -1,0 +1,59 @@
+{
+  "retrievedAt": "2026-12-08",
+  "datasets": [
+    {
+      "id": "cambodia-adm0",
+      "level": "ADM0",
+      "path": "/geo/country/cambodia-adm0.geojson",
+      "featureCount": 1,
+      "fileSizeBytes": 154773,
+      "sourceOrganization": "geoBoundaries (William & Mary geoLab)",
+      "boundaryID": "KHM-ADM0-94605694",
+      "boundaryCanonical": "Kampuchea",
+      "boundaryYear": "2017",
+      "sourceDataUpdateDate": "Thu Jan 19 07:31:04 2023",
+      "apiUrl": "https://www.geoboundaries.org/api/current/gbOpen/KHM/ADM0/",
+      "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KHM/ADM0/geoBoundaries-KHM-ADM0_simplified.geojson",
+      "license": "Open Data Commons Open Database License 1.0",
+      "licenseSource": "https://www.openstreetmap.org/copyright",
+      "originalSource": "OpenStreetMap, Wambacher",
+      "retrievedAt": "2026-12-08"
+    },
+    {
+      "id": "cambodia-adm1",
+      "level": "ADM1",
+      "path": "/geo/provinces/cambodia-adm1.geojson",
+      "featureCount": 25,
+      "fileSizeBytes": 410327,
+      "sourceOrganization": "geoBoundaries (William & Mary geoLab)",
+      "boundaryID": "KHM-ADM1-37992800",
+      "boundaryCanonical": "",
+      "boundaryYear": "2017",
+      "sourceDataUpdateDate": "Thu Jan 19 07:31:04 2023",
+      "apiUrl": "https://www.geoboundaries.org/api/current/gbOpen/KHM/ADM1/",
+      "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KHM/ADM1/geoBoundaries-KHM-ADM1_simplified.geojson",
+      "license": "Open Data Commons Open Database License 1.0",
+      "licenseSource": "https://www.openstreetmap.org/copyright",
+      "originalSource": "OpenStreetMap, Wambacher",
+      "retrievedAt": "2026-12-08"
+    },
+    {
+      "id": "cambodia-adm2",
+      "level": "ADM2",
+      "path": "/geo/districts/cambodia-adm2.geojson",
+      "featureCount": 197,
+      "fileSizeBytes": 1412743,
+      "sourceOrganization": "geoBoundaries (William & Mary geoLab)",
+      "boundaryID": "KHM-ADM2-14789045",
+      "boundaryCanonical": "",
+      "boundaryYear": "2014",
+      "sourceDataUpdateDate": "Thu Jan 19 07:31:04 2023",
+      "apiUrl": "https://www.geoboundaries.org/api/current/gbOpen/KHM/ADM2/",
+      "downloadUrl": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/KHM/ADM2/geoBoundaries-KHM-ADM2_simplified.geojson",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "licenseSource": "https://opendevelopmentcambodia.net/dataset/?id=administrative-boundaries-of-cambodia-2014",
+      "originalSource": "Open Development Mekong, Open Development Cambodia",
+      "retrievedAt": "2026-12-08"
+    }
+  ]
+}

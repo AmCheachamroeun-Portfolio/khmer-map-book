@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-08",
+  "totalSources": 13,
+  "sources": [
+    {
+      "id": "nis-cips-2024",
+      "title": "Cambodia Inter-Censal Population Survey 2024 Final Report",
+      "organization": "National Institute of Statistics (NIS), Ministry of Planning, Kingdom of Cambodia",
+      "url": "https://cambodia.unfpa.org/en/publications/cambodia-inter-censal-population-survey-2024-final-report",
+      "referenceYear": "2024",
+      "license": "Public Official Statistics",
+      "notes": "Published March 2025. Used for 2024 provincial population totals and population density."
+    },
+    {
+      "id": "nis-census-2019",
+      "title": "General Population Census of the Kingdom of Cambodia 2019 — National Report on Final Census Results",
+      "organization": "National Institute of Statistics (NIS), Ministry of Planning, Kingdom of Cambodia",
+      "url": "https://www.nis.gov.kh/index.php/en/",
+      "referenceYear": "2019",
+      "license": "Public Official Statistics",
+      "notes": "Published October 2020. Baseline national de facto population: 15,552,211 across 25 administrative divisions."
+    },
+    {
+      "id": "geoboundaries-khm",
+      "title": "geoBoundaries Global Political Administrative Boundaries — Cambodia (ADM0, ADM1, ADM2)",
+      "organization": "William & Mary geoLab (geoBoundaries)",
+      "url": "https://www.geoboundaries.org/",
+      "referenceYear": "2024",
+      "license": "ODbL 1.0 (ADM0/ADM1) & CC BY 4.0 (ADM2)",
+      "notes": "Authoritative polygon boundaries for Cambodia national outline, all 25 provincial divisions, and 197 districts."
+    },
+    {
+      "id": "unesco-angkor",
+      "title": "Angkor — UNESCO World Heritage List (Ref. 668)",
+      "organization": "UNESCO World Heritage Centre",
+      "url": "https://whc.unesco.org/en/list/668/",
+      "referenceYear": "1992–2024",
+      "license": "UNESCO Open Access"
+    },
+    {
+      "id": "unesco-preah-vihear",
+      "title": "Temple of Preah Vihear — UNESCO World Heritage List (Ref. 1224)",
+      "organization": "UNESCO World Heritage Centre",
+      "url": "https://whc.unesco.org/en/list/1224/",
+      "referenceYear": "2008–2024",
+      "license": "UNESCO Open Access"
+    },
+    {
+      "id": "unesco-sambor",
+      "title": "Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura (Ref. 1532)",
+      "organization": "UNESCO World Heritage Centre",
+      "url": "https://whc.unesco.org/en/list/1532/",
+      "referenceYear": "2017–2024",
+      "license": "UNESCO Open Access"
+    },
+    {
+      "id": "unesco-koh-ker",
+      "title": "Koh Ker: Archaeological Site of Ancient Lingapura or Chok Gargyar (Ref. 1667)",
+      "organization": "UNESCO World Heritage Centre",
+      "url": "https://whc.unesco.org/en/list/1667/",
+      "referenceYear": "2023–2024",
+      "license": "UNESCO Open Access"
+    },
+    {
+      "id": "unesco-tentative-kh",
+      "title": "UNESCO World Heritage Tentative Lists — Cambodia",
+      "organization": "UNESCO World Heritage Centre",
+      "url": "https://whc.unesco.org/en/tentativelists/state=kh",
+      "referenceYear": "2020–2024",
+      "license": "UNESCO Open Access",
+      "notes": "Covers Banteay Chhmar, Phnom Kulen, Beng Mealea, Angkor Borei & Phnom Da, Oudong, and Phnom Chisor."
+    },
+    {
+      "id": "apsara-authority",
+      "title": "APSARA National Authority Heritage Documentation",
+      "organization": "APSARA National Authority, Kingdom of Cambodia",
+      "url": "https://apsaraauthority.gov.kh/",
+      "referenceYear": "2024",
+      "license": "Public Cultural Heritage Reference"
+    },
+    {
+      "id": "odc-cambodia",
+      "title": "Open Development Cambodia — Geography, Protected Areas & Administrative Profiles",
+      "organization": "Open Development Cambodia (ODC)",
+      "url": "https://opendevelopmentcambodia.net/",
+      "referenceYear": "2024",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "id": "moe-cambodia",
+      "title": "Ministry of Environment — Protected Areas & National Parks of Cambodia",
+      "organization": "Ministry of Environment, Kingdom of Cambodia",
+      "url": "https://www.moe.gov.kh/",
+      "referenceYear": "2024",
+      "license": "Public Reference"
+    },
+    {
+      "id": "wikimedia-commons",
+      "title": "Wikimedia Commons Open-Licensed Photography & Heritage Media",
+      "organization": "Wikimedia Foundation",
+      "url": "https://commons.wikimedia.org/",
+      "referenceYear": "2024–2026",
+      "license": "CC0 / Public Domain / CC BY / CC BY-SA (per asset)"
+    },
+    {
+      "id": "mia-garuda",
+      "title": "Terminal in the Form of Garuda (12th–13th Century CE, Cambodia) — 3D Scan",
+      "organization": "Minneapolis Institute of Art",
+      "url": "https://collections.artsmia.org/art/1780/terminal-in-the-form-of-garuda-cambodia",
+      "referenceYear": "12th–13th c. CE",
+      "license": "CC0 1.0 Universal (Public Domain)"
+    }
+  ]
+}
