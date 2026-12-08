@@ -24,3 +24,10 @@ test-results
 .idea
 *.log
 tmp/
+
+# Python TTS virtual environment
+.venv-tts/
+
+# Large generated audio assets (regenerate via scripts/generate-audio/generate_edge_tts.py)
+public/audio/**/*.mp3
+!public/audio/manifest.json

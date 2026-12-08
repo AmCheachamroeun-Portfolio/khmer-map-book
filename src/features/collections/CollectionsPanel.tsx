@@ -5,10 +5,13 @@ import {
   AlertCircle,
   Bookmark,
   BookOpen,
+  CheckCircle2,
   Clock,
   Download,
   FolderPlus,
   HardDrive,
+  MapPin,
+  NotebookPen,
   Plus,
   Trash2,
   Upload,
@@ -18,6 +21,11 @@ import {
 import { getLandmarkById } from '@/data/landmarks';
 import { getProvinceById } from '@/data/provinces';
 import {
+  PersonalMarkersView,
+  TravelJournalView,
+  VisitedExplorationView,
+} from '@/features/collections/PersonalExplorationTabs';
+import {
   estimateStorageUsageMB,
   listOfflineReadingItems,
   removeOfflineChapter,
@@ -25,6 +33,7 @@ import {
 } from '@/services/offline';
 import { parseAtlasBackup, type AtlasBackup } from '@/services/storage';
 import { useAtlasStore } from '@/stores/useAtlasStore';
+import { cn } from '@/utils/cn';
 import { tText } from '@/utils/format';
 
 export function CollectionsPanel() {
@@ -38,8 +47,13 @@ export function CollectionsPanel() {
   const recentlyViewed = useAtlasStore((s) => s.recentlyViewed);
   const collections = useAtlasStore((s) => s.collections);
   const savedPlans = useAtlasStore((s) => s.savedPlans);
+  const visitedPlaces = useAtlasStore((s) => s.visitedPlaces);
+  const journalEntries = useAtlasStore((s) => s.journalEntries);
+  const personalMarkers = useAtlasStore((s) => s.personalMarkers);
   const selectedProvinceId = useAtlasStore((s) => s.selectedProvinceId);
   const selectedLandmarkId = useAtlasStore((s) => s.selectedLandmarkId);
+
+  const [subTab, setSubTab] = useState<'saved' | 'visited' | 'journal' | 'markers'>('saved');
 
   const createCollection = useAtlasStore((s) => s.createCollection);
   const deleteCollection = useAtlasStore((s) => s.deleteCollection);
@@ -89,6 +103,9 @@ export function CollectionsPanel() {
       favoriteLandmarks,
       collections,
       savedPlans,
+      visitedPlaces,
+      journalEntries,
+      personalMarkers,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -163,6 +180,44 @@ export function CollectionsPanel() {
         <p className="text-xs text-[var(--text-muted)]">{t('collections.subtitle')}</p>
       </header>
 
+      {/* Personal Exploration Sub-Tabs */}
+      <div
+        role="tablist"
+        className="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 text-[10px] font-medium"
+      >
+        {(
+          [
+            ['saved', language === 'km' ? 'បានរក្សា' : 'Saved', Bookmark],
+            ['visited', language === 'km' ? 'បានទៅ' : 'Visited', CheckCircle2],
+            ['journal', language === 'km' ? 'កំណត់ហេតុ' : 'Journal', NotebookPen],
+            ['markers', language === 'km' ? 'ចំណុចខ្ញុំ' : 'Markers', MapPin],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={subTab === id}
+            onClick={() => setSubTab(id)}
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 rounded-md py-1.5 transition',
+              subTab === id
+                ? 'bg-[var(--accent-forest)] font-semibold text-[var(--accent-on-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span className="truncate">{label}</span>
+          </button>
+        ))}
+      </div>
+
+      {subTab === 'visited' && <VisitedExplorationView />}
+      {subTab === 'journal' && <TravelJournalView />}
+      {subTab === 'markers' && <PersonalMarkersView />}
+
+      {subTab === 'saved' && (
+        <div className="space-y-6">
       {/* Saved Provinces */}
       <section className="space-y-2">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -519,6 +574,8 @@ export function CollectionsPanel() {
           {t('collections.clearAll')}
         </button>
       </div>
+        </div>
+      )}
     </div>
   );
 }

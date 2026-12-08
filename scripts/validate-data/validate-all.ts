@@ -14,9 +14,22 @@ import {
 } from '../../src/data/discover-glossary-quiz.ts';
 import { ALL_OFFICIAL_DISTRICTS, DISTRICTS, POST_2014_DISTRICT_RECORDS } from '../../src/data/districts.ts';
 import {
+  CAMBODIA_AGRICULTURE,
+  CAMBODIA_CLIMATE_SEASONS,
+  CAMBODIA_FOREST_BENCHMARKS,
+  CAMBODIA_TRANSPORT_CORRIDORS,
+  CAMBODIA_WILDLIFE,
+} from '../../src/data/environment-wildlife-atlas.ts';
+import {
   ADMIN_DATASET_METADATA,
   AUTHORITATIVE_PROVINCES,
 } from '../../src/data/geographic-names.ts';
+import {
+  CAMBODIAN_CUISINE,
+  CAMBODIAN_FESTIVALS,
+  HISTORICAL_DOCUMENTS,
+  KHMER_ARCHITECTURAL_STYLES,
+} from '../../src/data/heritage-expansion.ts';
 import { HISTORICAL_COMPARISONS, HISTORICAL_MEDIA } from '../../src/data/historical-comparisons.ts';
 import { HISTORICAL_FIGURES } from '../../src/data/historical-figures.ts';
 import { HISTORICAL_PERIODS } from '../../src/data/historical-periods.ts';
@@ -27,7 +40,9 @@ import { PHYSICAL_FEATURES } from '../../src/data/physical-geography.ts';
 import { PROVINCES, PROVINCES_BY_ID } from '../../src/data/provinces.ts';
 import { DATA_SOURCES } from '../../src/data/sources.ts';
 import { STORY_MAPS } from '../../src/data/stories.ts';
+import { TEMPLE_COMPLEX_PLANS } from '../../src/data/temple-complexes.ts';
 import { GUIDED_TOURS } from '../../src/data/tours.ts';
+import { VIRTUAL_JOURNEYS } from '../../src/data/virtual-journeys.ts';
 import { enCommon } from '../../src/locales/en/common.ts';
 import { kmCommon } from '../../src/locales/km/common.ts';
 import {
@@ -344,19 +359,80 @@ for (const rel of [
   }
 }
 
+// 9. Validate Expanded Geography, Heritage, Temple Complexes, Virtual Journeys & Audio Manifest
+for (const sp of CAMBODIA_WILDLIFE) {
+  for (const pid of sp.relatedProvinceIds) {
+    if (!PROVINCES_BY_ID[pid]) fail(`Wildlife ${sp.id} unknown province: ${pid}`);
+  }
+}
+for (const crop of CAMBODIA_AGRICULTURE) {
+  for (const pid of crop.keyProvinceIds) {
+    if (!PROVINCES_BY_ID[pid]) fail(`Agriculture ${crop.id} unknown province: ${pid}`);
+  }
+}
+for (const plan of Object.values(TEMPLE_COMPLEX_PLANS)) {
+  if (!LANDMARKS_BY_ID[plan.landmarkId]) fail(`Temple complex plan unknown landmark: ${plan.landmarkId}`);
+}
+for (const doc of HISTORICAL_DOCUMENTS) {
+  if (doc.imageSrc && !fs.existsSync(path.join('public', doc.imageSrc))) {
+    fail(`Missing historical document image: ${doc.imageSrc}`);
+  }
+}
+for (const j of VIRTUAL_JOURNEYS) {
+  for (const ch of j.chapters) {
+    if (ch.landmarkId && !LANDMARKS_BY_ID[ch.landmarkId]) fail(`Journey ${j.id} unknown landmark: ${ch.landmarkId}`);
+    if (ch.provinceId && !PROVINCES_BY_ID[ch.provinceId]) fail(`Journey ${j.id} unknown province: ${ch.provinceId}`);
+  }
+}
+
+interface AudioManifestAsset {
+  articleId: string;
+  category?: string;
+  lang: 'en' | 'km';
+  voiceId: string;
+  src?: string;
+  localPath?: string;
+  durationSec?: number;
+  fileSizeBytes?: number;
+}
+const audioManifestPath = path.resolve('public/audio/manifest.json');
+let audioAssets: AudioManifestAsset[] = [];
+if (fs.existsSync(audioManifestPath)) {
+  const parsed = JSON.parse(fs.readFileSync(audioManifestPath, 'utf-8'));
+  audioAssets = Array.isArray(parsed.assets) ? parsed.assets : [];
+  const audioKeySet = new Set<string>();
+  for (const a of audioAssets) {
+    const k = `${a.articleId}::${a.lang}::${a.voiceId}`;
+    if (audioKeySet.has(k)) fail(`Duplicate audio manifest entry: ${k}`);
+    audioKeySet.add(k);
+    const rel = a.localPath ?? a.src ?? '';
+    if (!rel || !fs.existsSync(path.join('public', rel))) {
+      fail(`Missing audio asset on disk: ${rel}`);
+    }
+  }
+}
+const prerecordedKmNarration = audioAssets.filter((a) => a.lang === 'km' && a.category !== 'pronunciation').length;
+const prerecordedKmPronunciation = audioAssets.filter((a) => a.lang === 'km' && a.category === 'pronunciation').length;
+const prerecordedEnNarration = audioAssets.filter((a) => a.lang === 'en').length;
+
 const templeCount = LANDMARKS.filter((l) => l.templeMeta).length;
 const totalStoryChapters = STORY_MAPS.reduce((s, m) => s + m.chapters.length, 0);
 const totalTourStops = GUIDED_TOURS.reduce((s, t) => s + t.stops.length, 0);
+const totalJourneyChapters = VIRTUAL_JOURNEYS.reduce((s, j) => s + j.chapters.length, 0);
 const audioEnabledArticles =
   1 + // Cambodia overview
   PROVINCES.length +
   LANDMARKS.length +
   PHYSICAL_FEATURES.length +
+  CAMBODIA_WILDLIFE.length +
   HISTORICAL_PERIODS.length +
   HISTORICAL_FIGURES.length +
   ANCIENT_CAPITALS.length +
   CULTURAL_ARTICLES.length +
-  STORY_MAPS.length;
+  MUSEUM_ARTIFACTS.length +
+  STORY_MAPS.length +
+  GUIDED_TOURS.length +
+  VIRTUAL_JOURNEYS.length;
 
 const report = {
   generatedAt: new Date().toISOString().slice(0, 10),
@@ -370,10 +446,20 @@ const report = {
     verifiedVillages: VERIFIED_VILLAGES.length,
     landmarks: LANDMARKS.length,
     detailedTempleProfiles: templeCount,
+    templeComplexPlans: Object.keys(TEMPLE_COMPLEX_PLANS).length,
     physicalGeographyFeatures: PHYSICAL_FEATURES.length,
+    wildlifeSpecies: CAMBODIA_WILDLIFE.length,
+    forestBenchmarks: CAMBODIA_FOREST_BENCHMARKS.length,
+    climateSeasons: CAMBODIA_CLIMATE_SEASONS.length,
+    agriculturalProfiles: CAMBODIA_AGRICULTURE.length,
+    transportCorridors: CAMBODIA_TRANSPORT_CORRIDORS.length,
     historicalPeriods: HISTORICAL_PERIODS.length,
     historicalFigures: HISTORICAL_FIGURES.length,
     ancientCapitals: ANCIENT_CAPITALS.length,
+    architecturalStyles: KHMER_ARCHITECTURAL_STYLES.length,
+    historicalDocuments: HISTORICAL_DOCUMENTS.length,
+    culturalFestivals: CAMBODIAN_FESTIVALS.length,
+    cuisineProfiles: CAMBODIAN_CUISINE.length,
     culturalArticles: CULTURAL_ARTICLES.length,
     unescoEntries: {
       worldHeritageSites: UNESCO_HERITAGE_ENTRIES.filter((u) => u.recognitionType === 'world-heritage').length,
@@ -387,6 +473,8 @@ const report = {
     storyChapters: totalStoryChapters,
     guidedTours: GUIDED_TOURS.length,
     tourStops: totalTourStops,
+    virtualJourneys: VIRTUAL_JOURNEYS.length,
+    virtualJourneyChapters: totalJourneyChapters,
     architectureGuides: Object.keys(TEMPLE_ARCHITECTURE_GUIDES).length,
     historicalComparisons: HISTORICAL_COMPARISONS.length,
     panoramas360: PANORAMA_MANIFEST.panoramas.length,
@@ -394,6 +482,12 @@ const report = {
     glossaryTerms: GLOSSARY_TERMS.length,
     quizQuestions: QUIZ_QUESTIONS.length,
     audioEnabledArticles,
+    prerecordedAudioAssets: {
+      totalMp3Files: audioAssets.length,
+      khmerNarrationMp3: prerecordedKmNarration,
+      khmerPronunciationMp3: prerecordedKmPronunciation,
+      englishNarrationMp3: prerecordedEnNarration,
+    },
     verifiedDataSources: Object.keys(DATA_SOURCES).length,
     translationKeysEn: enKeys.size,
     translationKeysKm: kmKeys.size,
@@ -425,20 +519,22 @@ Generated: **${report.generatedAt}**
 | Verified Communes / Sangkats (ADM3) | **${report.inventory.verifiedCommunes}** | Curated flagship ADM3 records (national Gazetteer total: 1,652; bulk ADM3 GIS pending) |
 | Verified Villages (ADM4) | **${report.inventory.verifiedVillages}** | Curated flagship point locations (national Gazetteer total: 14,595; no fabricated polygons) |
 | Physical Geography Features | **${report.inventory.physicalGeographyFeatures}** | Rivers, lakes, mountains, islands, Ramsar wetlands, national parks & sanctuaries |
+| Native Wildlife Encyclopedia | **${report.inventory.wildlifeSpecies}** | IUCN-verified Cambodian species with conservation-safe broad distribution |
+| Environment, Agriculture & Transport | **${report.inventory.forestBenchmarks}** forest · **${report.inventory.agriculturalProfiles}** crops · **${report.inventory.transportCorridors}** corridors | FAO/MoE forest cover (1990–2020), monsoon seasons, GI crops, operational corridors |
 
-## Encyclopedia, Heritage & Educational Inventory
+## Encyclopedia, Heritage, Audio & Educational Inventory
 
 | Category | Count |
 | --- | ---: |
 | Landmarks & Heritage Sites | **${report.inventory.landmarks}** (25/25 provinces covered) |
-| Detailed Temple & Archaeological Profiles | **${report.inventory.detailedTempleProfiles}** |
-| Historical Periods | **${report.inventory.historicalPeriods}** |
-| Historical Figures (Kings, Queens, Scholars, Architects) | **${report.inventory.historicalFigures}** |
-| Ancient Capitals & Political Centers | **${report.inventory.ancientCapitals}** |
-| Cultural Encyclopedia Articles | **${report.inventory.culturalArticles}** |
+| Detailed Temple Profiles / Complex Plans | **${report.inventory.detailedTempleProfiles}** profiles · **${report.inventory.templeComplexPlans}** interactive complex plans |
+| Historical Periods / Figures / Capitals | **${report.inventory.historicalPeriods}** eras · **${report.inventory.historicalFigures}** figures · **${report.inventory.ancientCapitals}** capitals |
+| Architectural Styles / Historical Archive | **${report.inventory.architecturalStyles}** styles · **${report.inventory.historicalDocuments}** archival plates & epigraphy |
+| Cultural Articles / Festivals / Cuisine | **${report.inventory.culturalArticles}** cultural · **${report.inventory.culturalFestivals}** festivals · **${report.inventory.cuisineProfiles}** culinary dishes |
 | UNESCO World Heritage Sites (Inscribed) | **${report.inventory.unescoEntries.worldHeritageSites}** (incl. July 2025 Cambodian Memorial Sites) |
 | UNESCO Intangible Cultural Heritage (Inscribed) | **${report.inventory.unescoEntries.intangibleHeritage}** (incl. Dec 2024 Krama) |
 | UNESCO Tentative List Entries | **${report.inventory.unescoEntries.tentativeList}** |
+| Virtual Cambodia Journeys / Chapters | **${report.inventory.virtualJourneys}** / **${report.inventory.virtualJourneyChapters}** |
 | Story Maps / Chapters | **${report.inventory.storyMaps}** / **${report.inventory.storyChapters}** |
 | Guided Geographic Tours / Stops | **${report.inventory.guidedTours}** / **${report.inventory.tourStops}** |
 | Digital Heritage Museum Artifacts | **${report.inventory.museumArtifacts}** |
@@ -450,6 +546,7 @@ Generated: **${report.generatedAt}**
 | Bilingual Glossary Terms | **${report.inventory.glossaryTerms}** |
 | Verified Discovery Quiz Questions | **${report.inventory.quizQuestions}** |
 | Audio-Guide Enabled Articles | **${report.inventory.audioEnabledArticles}** |
+| Prerecorded Neural MP3 Files (Total) | **${report.inventory.prerecordedAudioAssets.totalMp3Files}** (${report.inventory.prerecordedAudioAssets.khmerNarrationMp3} KM narration · ${report.inventory.prerecordedAudioAssets.khmerPronunciationMp3} KM pronunciation · ${report.inventory.prerecordedAudioAssets.englishNarrationMp3} EN narration) |
 | Authoritative Data Sources | **${report.inventory.verifiedDataSources}** |
 | UI Translation Key Parity (EN / KM) | **${report.inventory.translationKeysEn}** / **${report.inventory.translationKeysKm}** |
 

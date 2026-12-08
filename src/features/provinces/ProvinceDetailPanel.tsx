@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { PhotoGallery } from '@/components/PhotoGallery';
+import { PronunciationButton } from '@/components/PronunciationButton';
 import { getCommunesByProvince, getVillagesByCommune } from '@/data/admin-hierarchy';
 import { getDistrictsByProvince } from '@/data/districts';
 import { getLandmarksByProvince, LANDMARK_CATEGORY_META } from '@/data/landmarks';
@@ -44,9 +45,12 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
   const language = useAtlasStore((s) => s.language);
   const selectedDistrictId = useAtlasStore((s) => s.selectedDistrictId);
   const selectDistrict = useAtlasStore((s) => s.selectDistrict);
+  const selectNational = useAtlasStore((s) => s.selectNational);
   const requestCamera = useAtlasStore((s) => s.requestCamera);
   const favoriteProvinces = useAtlasStore((s) => s.favoriteProvinces);
   const toggleFavoriteProvince = useAtlasStore((s) => s.toggleFavoriteProvince);
+  const visitedPlaces = useAtlasStore((s) => s.visitedPlaces);
+  const toggleVisitedPlace = useAtlasStore((s) => s.toggleVisitedPlace);
   const comparedProvinceIds = useAtlasStore((s) => s.comparedProvinceIds);
   const toggleCompareProvince = useAtlasStore((s) => s.toggleCompareProvince);
 
@@ -69,6 +73,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
   const communes = getCommunesByProvince(province.id);
   const landmarks = getLandmarksByProvince(province.id);
   const isFav = favoriteProvinces.includes(province.id);
+  const isVisited = visitedPlaces.some((v) => v.type === 'province' && v.id === province.id);
   const isCompared = comparedProvinceIds.includes(province.id);
   const activeDistrict = districts.find((d) => d.id === selectedDistrictId) ?? null;
 
@@ -109,7 +114,10 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => {
+            selectNational();
+            navigate('/');
+          }}
           className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--accent-forest)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -133,9 +141,17 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
               {authName?.ncddCode ? ` · NCDD ${authName.ncddCode}` : ''} ·{' '}
               {tText(REGION_LABELS[province.region], language)}
             </div>
-            <h1 className="font-editorial text-2xl leading-tight font-semibold">
-              {tText(province.name, language)}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="font-editorial text-2xl leading-tight font-semibold">
+                {tText(province.name, language)}
+              </h1>
+              <PronunciationButton
+                pronunciationId={`pronunciation:province:${province.id}`}
+                khmerText={province.name.km}
+                englishLabel={province.name.en}
+                className="border-white/30 bg-black/40 text-[#f3dfb8] hover:bg-black/60"
+              />
+            </div>
             <div className="text-xs text-white/90">
               {language === 'km'
                 ? `${authName?.fullAdminNameKm ?? province.name.km} · ${authName?.nameEn ?? province.name.en}`
@@ -168,6 +184,29 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
         >
           <Bookmark className={cn('h-3.5 w-3.5', isFav && 'fill-current')} />
           <span>{isFav ? t('detail.favorited') : t('detail.favorite')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleVisitedPlace('province', province.id)}
+          aria-pressed={isVisited}
+          title={
+            isVisited
+              ? language === 'km'
+                ? 'បានទៅទស្សនាផ្ទាល់'
+                : 'Marked as visited in person'
+              : language === 'km'
+                ? 'សម្គាល់ថាបានទៅទស្សនា'
+                : 'Mark province as visited'
+          }
+          className={cn(
+            'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
+            isVisited
+              ? 'border-emerald-600 bg-emerald-600/15 text-emerald-700 dark:text-emerald-300'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+          )}
+        >
+          <Check className="h-3.5 w-3.5" />
+          <span>{language === 'km' ? 'បានទៅ' : 'Visited'}</span>
         </button>
         <button
           type="button"
@@ -276,9 +315,9 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
         </div>
       )}
 
-      {/* Refined Editorial Underline Sub-Navigation Tabs — Single Row, Zero Wrapping */}
+      {/* Compact 3×2 Tab Switcher — Zero Right-Edge Clipping in EN & Khmer */}
       <div
-        className="flex flex-nowrap gap-3.5 overflow-x-auto border-b border-[var(--border-subtle)] whitespace-nowrap"
+        className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 text-[11px] font-medium"
         role="tablist"
       >
         {(
@@ -298,10 +337,10 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             aria-selected={activeTab === id}
             onClick={() => setActiveTab(id)}
             className={cn(
-              '-mb-px shrink-0 border-b-2 pb-2 text-xs font-medium transition',
+              'truncate rounded-md px-2 py-1.5 text-center transition',
               activeTab === id
-                ? 'border-[var(--accent-forest)] font-semibold text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                ? 'bg-[var(--accent-forest)] font-semibold text-[var(--accent-on-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
             )}
           >
             {label}

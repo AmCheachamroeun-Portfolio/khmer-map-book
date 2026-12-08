@@ -1,10 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  Bookmark,
+  Check,
   ChevronDown,
   ChevronUp,
+  Download,
   Headphones,
   Pause,
   Play,
+  RotateCcw,
+  RotateCw,
   SkipBack,
   SkipForward,
   Square,
@@ -12,9 +17,12 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { useAudioGuideStore } from '@/stores/useAudioGuideStore';
+import { resolveAudioUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
+import { useAudioGuideStore } from '@/stores/useAudioGuideStore';
 import { cn } from '@/utils/cn';
+
+const AUDIO_OFFLINE_CACHE = 'khmer-map-book-audio-v1';
 
 function formatTime(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '0:00';
@@ -23,10 +31,19 @@ function formatTime(sec: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+function formatVoiceLabel(voiceId: string, lang: 'en' | 'km'): string {
+  if (voiceId === 'km-KH-SreymomNeural') return lang === 'km' ? 'ស្រីមុំ (នារី)' : 'Sreymom (Female)';
+  if (voiceId === 'km-KH-PisethNeural') return lang === 'km' ? 'ពិសិដ្ឋ (បុរស)' : 'Piseth (Male)';
+  if (voiceId === 'en-US-AriaNeural') return 'Aria (EN Female)';
+  if (voiceId === 'en-US-AndrewNeural') return 'Andrew (EN Male)';
+  return voiceId;
+}
+
 export function PersistentAudioPlayer() {
   const language = useAtlasStore((s) => s.language);
   const init = useAudioGuideStore((s) => s.init);
   const currentTrack = useAudioGuideStore((s) => s.currentTrack);
+  const activePrerecordedAsset = useAudioGuideStore((s) => s.activePrerecordedAsset);
   const queue = useAudioGuideStore((s) => s.queue);
   const status = useAudioGuideStore((s) => s.status);
   const audioLang = useAudioGuideStore((s) => s.audioLang);
@@ -42,6 +59,7 @@ export function PersistentAudioPlayer() {
   const durationSec = useAudioGuideStore((s) => s.durationSec);
   const expanded = useAudioGuideStore((s) => s.expanded);
   const recentlyListened = useAudioGuideStore((s) => s.recentlyListened);
+  const savedAudioIds = useAudioGuideStore((s) => s.savedAudioIds);
 
   const playTrack = useAudioGuideStore((s) => s.playTrack);
   const pause = useAudioGuideStore((s) => s.pause);
@@ -49,17 +67,35 @@ export function PersistentAudioPlayer() {
   const stop = useAudioGuideStore((s) => s.stop);
   const nextSection = useAudioGuideStore((s) => s.nextSection);
   const prevSection = useAudioGuideStore((s) => s.prevSection);
+  const jumpToChapter = useAudioGuideStore((s) => s.jumpToChapter);
   const seekTo = useAudioGuideStore((s) => s.seekTo);
+  const skipBy = useAudioGuideStore((s) => s.skipBy);
   const setAudioLang = useAudioGuideStore((s) => s.setAudioLang);
+  const setPreferredVoice = useAudioGuideStore((s) => s.setPreferredVoice);
   const setRate = useAudioGuideStore((s) => s.setRate);
   const setVolume = useAudioGuideStore((s) => s.setVolume);
   const setSelectedVoiceURI = useAudioGuideStore((s) => s.setSelectedVoiceURI);
   const setExpanded = useAudioGuideStore((s) => s.setExpanded);
   const removeFromQueue = useAudioGuideStore((s) => s.removeFromQueue);
+  const toggleSavedAudio = useAudioGuideStore((s) => s.toggleSavedAudio);
+  const getPrerecordedVoicesFor = useAudioGuideStore((s) => s.getPrerecordedVoicesFor);
+
+  const [offlineSaved, setOfflineSaved] = useState(false);
 
   useEffect(() => {
     init();
   }, [init]);
+
+  useEffect(() => {
+    setOfflineSaved(false);
+    if (!activePrerecordedAsset || typeof caches === 'undefined') return;
+    const url = resolveAudioUrl(activePrerecordedAsset);
+    void caches
+      .open(AUDIO_OFFLINE_CACHE)
+      .then((c) => c.match(url))
+      .then((m) => setOfflineSaved(Boolean(m)))
+      .catch(() => {});
+  }, [activePrerecordedAsset]);
 
   if (!currentTrack && queue.length === 0) return null;
 
@@ -78,6 +114,13 @@ export function PersistentAudioPlayer() {
     v.lang.toLowerCase().startsWith(audioLang === 'km' ? 'km' : 'en'),
   );
 
+  const availablePrerecordedVoices = currentTrack
+    ? getPrerecordedVoicesFor(currentTrack.articleId, audioLang)
+    : [];
+
+  const chapters = activePrerecordedAsset?.chapters ?? [];
+  const isSaved = currentTrack ? savedAudioIds.includes(currentTrack.articleId) : false;
+
   const progressPct =
     playbackSource === 'prerecorded' && durationSec > 0
       ? Math.min(100, (currentTimeSec / durationSec) * 100)
@@ -85,11 +128,22 @@ export function PersistentAudioPlayer() {
         ? Math.min(100, ((activeSectionIndex + (status === 'playing' ? 1 : 0)) / totalSections) * 100)
         : 0;
 
+  const handleSaveOffline = async () => {
+    if (!activePrerecordedAsset || typeof caches === 'undefined') return;
+    try {
+      const cache = await caches.open(AUDIO_OFFLINE_CACHE);
+      await cache.add(resolveAudioUrl(activePrerecordedAsset));
+      setOfflineSaved(true);
+    } catch {
+      // Ignore offline cache errors
+    }
+  };
+
   return (
     <aside
       aria-label={language === 'km' ? 'ឧបករណ៍ចាក់សំឡេងមគ្គុទ្ទេសក៍' : 'Persistent Audio Guide Player'}
       className={cn(
-        'fixed right-3 bottom-40 z-40 w-[min(370px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-panel)] md:bottom-14',
+        'fixed right-3 bottom-40 z-40 w-[min(390px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-panel)] md:bottom-14',
       )}
     >
       {/* Thin Progress Accent Bar */}
@@ -108,8 +162,13 @@ export function PersistentAudioPlayer() {
 
         <div className="min-w-0 flex-1">
           <div className="truncate text-xs font-semibold text-[var(--text-primary)]">{title}</div>
-          <div className="flex items-center gap-1.5 truncate text-[10px] text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5 truncate text-[10px] text-[var(--text-secondary)]">
             <span className="truncate">{subtitle}</span>
+            {chapters.length > 1 && playbackSource === 'prerecorded' && (
+              <span className="shrink-0 tabular-nums">
+                · Ch {activeSectionIndex + 1}/{chapters.length}
+              </span>
+            )}
             {totalSections > 1 && playbackSource === 'speech-synthesis' && (
               <span className="shrink-0 tabular-nums">
                 · {activeSectionIndex + 1}/{totalSections}
@@ -127,7 +186,7 @@ export function PersistentAudioPlayer() {
           <button
             type="button"
             onClick={prevSection}
-            aria-label="Previous section"
+            aria-label="Previous chapter or section"
             className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           >
             <SkipBack className="h-3.5 w-3.5" />
@@ -149,7 +208,7 @@ export function PersistentAudioPlayer() {
           <button
             type="button"
             onClick={nextSection}
-            aria-label="Next section"
+            aria-label="Next chapter or section"
             className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           >
             <SkipForward className="h-3.5 w-3.5" />
@@ -168,7 +227,7 @@ export function PersistentAudioPlayer() {
             type="button"
             onClick={() => {
               stop();
-              useAudioGuideStore.setState({ currentTrack: null, expanded: false });
+              useAudioGuideStore.setState({ currentTrack: null, activePrerecordedAsset: null, expanded: false });
             }}
             aria-label="Close audio player"
             className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
@@ -196,25 +255,71 @@ export function PersistentAudioPlayer() {
         </div>
       )}
 
-      {/* Expanded Player Controls, Queue & Voice Settings */}
+      {/* Expanded Player Controls, Chapters, Queue & Voice Settings */}
       {expanded && (
-        <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-3 text-xs">
-          {/* Seek Bar for prerecorded static audio only (never fake seek on Web Speech) */}
+        <div className="max-h-[58vh] space-y-3 overflow-y-auto border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-3 text-xs">
+          {/* Seek Bar + ±15s Skip for Prerecorded Static Audio (never fake seek on Web Speech) */}
           {playbackSource === 'prerecorded' && durationSec > 0 && (
-            <div className="space-y-1">
-              <input
-                type="range"
-                min={0}
-                max={durationSec}
-                step={0.5}
-                value={currentTimeSec}
-                onChange={(e) => seekTo(Number(e.target.value))}
-                aria-label="Seek audio position"
-                className="h-1.5 w-full cursor-pointer accent-[var(--accent-bronze)]"
-              />
-              <div className="flex justify-between text-[10px] text-[var(--text-muted)] tabular-nums">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => skipBy(-15)}
+                  aria-label="Skip backward 15 seconds"
+                  title="-15s"
+                  className="inline-flex h-7 items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                >
+                  <RotateCcw className="h-3 w-3" /> 15s
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={durationSec}
+                  step={0.5}
+                  value={currentTimeSec}
+                  onChange={(e) => seekTo(Number(e.target.value))}
+                  aria-label="Seek audio position"
+                  className="h-1.5 flex-1 cursor-pointer accent-[var(--accent-bronze)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => skipBy(15)}
+                  aria-label="Skip forward 15 seconds"
+                  title="+15s"
+                  className="inline-flex h-7 items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                >
+                  15s <RotateCw className="h-3 w-3" />
+                </button>
+              </div>
+              <div className="flex justify-between text-[10px] text-[var(--text-secondary)] tabular-nums">
                 <span>{formatTime(currentTimeSec)}</span>
                 <span>{formatTime(durationSec)}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Chapter Navigation (when verified chapter timings exist) */}
+          {chapters.length > 1 && playbackSource === 'prerecorded' && (
+            <div className="space-y-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {language === 'km' ? 'ជំពូកសំឡេង' : 'Audio Chapters'}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {chapters.map((ch, idx) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => jumpToChapter(idx)}
+                    className={cn(
+                      'rounded-md border px-2 py-1 text-[10px] font-medium transition',
+                      activeSectionIndex === idx
+                        ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+                    )}
+                  >
+                    {idx + 1}. {ch.title} ({formatTime(ch.startSec)})
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -290,8 +395,28 @@ export function PersistentAudioPlayer() {
             </div>
           </div>
 
-          {/* Browser Voice Selector (when using Web Speech Synthesis) */}
-          {filteredVoices.length > 0 && (
+          {/* Prerecorded Narrator Selector (when multiple neural voices exist for this track) */}
+          {availablePrerecordedVoices.length > 1 && activePrerecordedAsset && (
+            <div>
+              <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {language === 'km' ? 'អ្នកអានសំឡេង' : 'Neural Narrator'}
+              </label>
+              <select
+                value={activePrerecordedAsset.voiceId}
+                onChange={(e) => setPreferredVoice(audioLang, e.target.value)}
+                className="h-7 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px]"
+              >
+                {availablePrerecordedVoices.map((a) => (
+                  <option key={a.voiceId} value={a.voiceId}>
+                    {formatVoiceLabel(a.voiceId, audioLang)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Browser Voice Selector (only when using Web Speech Synthesis) */}
+          {playbackSource === 'speech-synthesis' && filteredVoices.length > 0 && (
             <div>
               <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {language === 'km' ? 'សំឡេងប្រព័ន្ធ' : 'System Voice'}
@@ -308,6 +433,51 @@ export function PersistentAudioPlayer() {
                   </option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {/* Save Bookmark & Offline Audio Actions */}
+          {currentTrack && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => toggleSavedAudio(currentTrack.articleId)}
+                className={cn(
+                  'inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition',
+                  isSaved
+                    ? 'border-[var(--accent-bronze)] bg-[var(--accent-bronze)]/15 text-[var(--text-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+                )}
+              >
+                <Bookmark className="h-3 w-3" />
+                {isSaved
+                  ? language === 'km'
+                    ? 'បានរក្សាទុក'
+                    : 'Saved'
+                  : language === 'km'
+                    ? 'រក្សាទុកសំឡេង'
+                    : 'Save Audio'}
+              </button>
+
+              {playbackSource === 'prerecorded' && activePrerecordedAsset && (
+                <button
+                  type="button"
+                  onClick={() => void handleSaveOffline()}
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)]"
+                >
+                  {offlineSaved ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-600" />
+                      {language === 'km' ? 'មានក្រៅបណ្ដាញ' : 'Available Offline'}
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-3 w-3" />
+                      {language === 'km' ? 'ទាញយកក្រៅបណ្ដាញ' : 'Save Offline'}
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           )}
 
@@ -346,7 +516,7 @@ export function PersistentAudioPlayer() {
 
           {/* Recently Listened */}
           {recentlyListened.length > 1 && (
-            <div className="text-[10px] text-[var(--text-muted)]">
+            <div className="text-[10px] text-[var(--text-secondary)]">
               <span className="font-semibold">
                 {language === 'km' ? 'ថ្មីៗ៖ ' : 'Recent: '}
               </span>
@@ -357,16 +527,16 @@ export function PersistentAudioPlayer() {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-[10px] text-[var(--text-muted)]">
-            <span>
-              {playbackSource === 'prerecorded'
-                ? 'Source: Verified Audio File'
-                : 'Source: Browser Speech Synthesis'}
+          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-[10px] text-[var(--text-secondary)]">
+            <span className="truncate">
+              {playbackSource === 'prerecorded' && activePrerecordedAsset
+                ? `${formatVoiceLabel(activePrerecordedAsset.voiceId, audioLang)} · Neural MP3`
+                : 'Browser Speech Synthesis'}
             </span>
             <button
               type="button"
               onClick={stop}
-              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <Square className="h-2.5 w-2.5" />
               {language === 'km' ? 'បញ្ឈប់' : 'Stop'}

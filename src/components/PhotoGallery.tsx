@@ -65,7 +65,9 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
               : 'grid-cols-1 sm:grid-cols-2'
             : photos.length === 1
               ? 'grid-cols-1'
-              : 'grid-cols-2',
+              : photos.length === 4
+                ? 'grid-cols-3'
+                : 'grid-cols-2',
         )}
       >
         {photos.map((photo, idx) => (
@@ -73,7 +75,13 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
             key={photo.id}
             className={cn(
               'group relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]',
-              idx === 0 && photos.length >= 3 && variant === 'panel' ? 'col-span-2' : '',
+              idx === 0 && variant === 'panel'
+                ? photos.length === 4
+                  ? 'col-span-3'
+                  : photos.length >= 3
+                    ? 'col-span-2'
+                    : ''
+                : '',
             )}
           >
             <button

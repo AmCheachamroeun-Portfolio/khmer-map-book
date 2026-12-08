@@ -85,7 +85,7 @@ export function GlobalSearch() {
       navigate(`/province/${item.provinceId}?district=${encodeURIComponent(item.id)}`);
       if (item.coordinates) requestCamera({ center: item.coordinates, zoom: 10.6 });
     } else if (item.type === 'story') {
-      navigate(`/stories/${item.id}`);
+      navigate(item.routePath ?? `/stories/${item.id}`);
     } else if (item.type === 'artifact') {
       navigate(`/museum/${item.id}`);
     } else if (item.type === 'geography') {

@@ -9,6 +9,7 @@ import {
   Compass,
   GitCompareArrows,
   GraduationCap,
+  Headphones,
   History,
   Layers,
   Map as MapIcon,
@@ -16,6 +17,7 @@ import {
   Moon,
   Mountain,
   Navigation,
+  PlayCircle,
   Ruler,
   ScrollText,
   Sparkles,
@@ -57,9 +59,14 @@ const DiscoverPanel = lazy(() =>
     default: m.DiscoverPanel,
   })),
 );
-const CambodiaQuizPanel = lazy(() =>
-  import('@/features/quiz/CambodiaQuizPanel').then((m) => ({
-    default: m.CambodiaQuizPanel,
+const LearnHubPanel = lazy(() =>
+  import('@/features/learn/LearnHubPanel').then((m) => ({
+    default: m.LearnHubPanel,
+  })),
+);
+const VirtualJourneyPanel = lazy(() =>
+  import('@/features/journeys/VirtualJourneyPanel').then((m) => ({
+    default: m.VirtualJourneyPanel,
   })),
 );
 const PhysicalGeographyPanel = lazy(() =>
@@ -145,6 +152,10 @@ export function AtlasLayout() {
       setSidebarTab('stories');
       setMobileSnap('half');
       document.title = 'Interactive Story Maps — Khmer Map Book';
+    } else if (location.pathname === '/journeys') {
+      setSidebarTab('journeys');
+      setMobileSnap('half');
+      document.title = 'Virtual Cambodia Journeys — Khmer Map Book';
     } else if (location.pathname === '/tours') {
       setSidebarTab('tours');
       setMobileSnap('half');
@@ -153,10 +164,10 @@ export function AtlasLayout() {
       setSidebarTab('discover');
       setMobileSnap('half');
       document.title = 'Curated Collections & Discover — Khmer Map Book';
-    } else if (location.pathname === '/quiz') {
+    } else if (location.pathname === '/quiz' || location.pathname === '/learn') {
       setSidebarTab('quiz');
       setMobileSnap('half');
-      document.title = 'Cambodia Knowledge Quiz — Khmer Map Book';
+      document.title = 'Interactive Learning, Puzzle & Quizzes — Khmer Map Book';
     } else if (location.pathname === '/compare') {
       setSidebarTab('compare');
       setMobileSnap('half');
@@ -194,6 +205,7 @@ export function AtlasLayout() {
     { id: 'geography', label: t('nav.geography'), Icon: Mountain, path: '/geography' },
     { id: 'history', label: t('nav.history'), Icon: ScrollText, path: '/history' },
     { id: 'stories', label: t('nav.stories'), Icon: BookMarked, path: '/stories' },
+    { id: 'journeys', label: language === 'km' ? 'ដំណើរ 3D' : 'Journeys', Icon: PlayCircle, path: '/journeys' },
     { id: 'tours', label: t('nav.tours'), Icon: Navigation, path: '/tours' },
     { id: 'discover', label: t('nav.discover'), Icon: Sparkles, path: '/discover' },
     { id: 'layers', label: t('nav.layers'), Icon: Layers, path: '/layers' },
@@ -205,11 +217,11 @@ export function AtlasLayout() {
   ];
 
   const mobileTabs = [
-    navTabs[0], // Explore
-    navTabs[1], // Geography / Nature
-    navTabs[2], // History
-    navTabs[3], // Stories
-    navTabs[11], // Saved
+    navTabs.find((t) => t.id === 'explore')!,
+    navTabs.find((t) => t.id === 'geography')!,
+    navTabs.find((t) => t.id === 'history')!,
+    navTabs.find((t) => t.id === 'journeys')!,
+    navTabs.find((t) => t.id === 'collections')!,
   ];
 
   const cycleTheme = () => {
@@ -244,6 +256,13 @@ export function AtlasLayout() {
         </Suspense>
       );
     }
+    if (activeSidebarTab === 'journeys') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <VirtualJourneyPanel />
+        </Suspense>
+      );
+    }
     if (activeSidebarTab === 'tours') {
       return (
         <Suspense fallback={panelFallback}>
@@ -261,7 +280,7 @@ export function AtlasLayout() {
     if (activeSidebarTab === 'quiz') {
       return (
         <Suspense fallback={panelFallback}>
-          <CambodiaQuizPanel />
+          <LearnHubPanel />
         </Suspense>
       );
     }
@@ -358,6 +377,13 @@ export function AtlasLayout() {
               className="rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
               {t('nav.museum')}
+            </Link>
+            <Link
+              to="/listen"
+              className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            >
+              <Headphones className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+              {language === 'km' ? 'សំឡេង' : 'Audio'}
             </Link>
             <Link
               to="/glossary"

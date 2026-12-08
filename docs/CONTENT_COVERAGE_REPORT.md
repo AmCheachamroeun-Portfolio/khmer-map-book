@@ -12,20 +12,22 @@ Generated: **2026-12-08**
 | Verified Communes / Sangkats (ADM3) | **29** | Curated flagship ADM3 records (national Gazetteer total: 1,652; bulk ADM3 GIS pending) |
 | Verified Villages (ADM4) | **14** | Curated flagship point locations (national Gazetteer total: 14,595; no fabricated polygons) |
 | Physical Geography Features | **24** | Rivers, lakes, mountains, islands, Ramsar wetlands, national parks & sanctuaries |
+| Native Wildlife Encyclopedia | **10** | IUCN-verified Cambodian species with conservation-safe broad distribution |
+| Environment, Agriculture & Transport | **5** forest · **6** crops · **7** corridors | FAO/MoE forest cover (1990–2020), monsoon seasons, GI crops, operational corridors |
 
-## Encyclopedia, Heritage & Educational Inventory
+## Encyclopedia, Heritage, Audio & Educational Inventory
 
 | Category | Count |
 | --- | ---: |
 | Landmarks & Heritage Sites | **117** (25/25 provinces covered) |
-| Detailed Temple & Archaeological Profiles | **59** |
-| Historical Periods | **7** |
-| Historical Figures (Kings, Queens, Scholars, Architects) | **18** |
-| Ancient Capitals & Political Centers | **10** |
-| Cultural Encyclopedia Articles | **10** |
+| Detailed Temple Profiles / Complex Plans | **59** profiles · **4** interactive complex plans |
+| Historical Periods / Figures / Capitals | **7** eras · **18** figures · **10** capitals |
+| Architectural Styles / Historical Archive | **6** styles · **6** archival plates & epigraphy |
+| Cultural Articles / Festivals / Cuisine | **10** cultural · **5** festivals · **6** culinary dishes |
 | UNESCO World Heritage Sites (Inscribed) | **5** (incl. July 2025 Cambodian Memorial Sites) |
 | UNESCO Intangible Cultural Heritage (Inscribed) | **7** (incl. Dec 2024 Krama) |
 | UNESCO Tentative List Entries | **6** |
+| Virtual Cambodia Journeys / Chapters | **4** / **17** |
 | Story Maps / Chapters | **9** / **36** |
 | Guided Geographic Tours / Stops | **8** / **37** |
 | Digital Heritage Museum Artifacts | **9** |
@@ -36,7 +38,8 @@ Generated: **2026-12-08**
 | Verified Wikimedia Photographs | **173** |
 | Bilingual Glossary Terms | **33** |
 | Verified Discovery Quiz Questions | **48** |
-| Audio-Guide Enabled Articles | **221** |
+| Audio-Guide Enabled Articles | **252** |
+| Prerecorded Neural MP3 Files (Total) | **217** (132 KM narration · 74 KM pronunciation · 11 EN narration) |
 | Authoritative Data Sources | **19** |
 | UI Translation Key Parity (EN / KM) | **199** / **199** |
 

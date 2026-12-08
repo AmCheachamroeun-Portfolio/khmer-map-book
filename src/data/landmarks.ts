@@ -2,6 +2,10 @@ import { EXPANSION_LANDMARKS } from '@/data/landmarks-expansion';
 import { NATURE_AND_CULTURE_LANDMARKS } from '@/data/landmarks-nature-culture';
 import { TEMPLE_LANDMARKS } from '@/data/landmarks-temples';
 import { TEMPLES_EXPANSION_LANDMARKS } from '@/data/landmarks-temples-expansion';
+import {
+  getLandmarkIconKey,
+  getLandmarkZoomTier,
+} from '@/features/map/cartographicIconMeta';
 import type { Landmark, LandmarkCategory } from '@/schemas/atlas.schema';
 
 export const LANDMARKS: Landmark[] = [
@@ -65,6 +69,8 @@ export function buildLandmarksGeoJson(items: Landmark[] = LANDMARKS) {
         periodId: l.periodId ?? '',
         unescoStatus: l.unescoStatus,
         has3dModel: Boolean(l.modelId),
+        iconKey: getLandmarkIconKey(l.id, l.category),
+        iconTier: getLandmarkZoomTier(l.id, l.unescoStatus, l.category),
       },
     })),
   };

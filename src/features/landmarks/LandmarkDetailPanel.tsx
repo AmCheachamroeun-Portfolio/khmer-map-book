@@ -22,14 +22,17 @@ import {
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PhotoGallery } from '@/components/PhotoGallery';
+import { PronunciationButton } from '@/components/PronunciationButton';
 import { TEMPLE_ARCHITECTURE_GUIDES } from '@/data/architecture-guides';
 import { getComparisonsForLandmark } from '@/data/historical-comparisons';
 import { LANDMARK_CATEGORY_META } from '@/data/landmarks';
 import { getLandmarkPhotos, getModelById, getPanoramaForLandmark } from '@/data/media';
 import { getProvinceById } from '@/data/provinces';
 import { DATA_SOURCES } from '@/data/sources';
+import { TEMPLE_COMPLEX_PLANS } from '@/data/temple-complexes';
 import { ThenAndNowSlider } from '@/features/history/ThenAndNowSlider';
 import { ArchitectureExplorer } from '@/features/temples/ArchitectureExplorer';
+import { TempleComplexExplorer } from '@/features/temples/TempleComplexExplorer';
 import type { Landmark } from '@/schemas/atlas.schema';
 import {
   isSavedOffline,
@@ -63,9 +66,12 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
   const language = useAtlasStore((s) => s.language);
   const favoriteLandmarks = useAtlasStore((s) => s.favoriteLandmarks);
   const toggleFavoriteLandmark = useAtlasStore((s) => s.toggleFavoriteLandmark);
+  const visitedPlaces = useAtlasStore((s) => s.visitedPlaces);
+  const toggleVisitedPlace = useAtlasStore((s) => s.toggleVisitedPlace);
   const activePlanLandmarkIds = useAtlasStore((s) => s.activePlanLandmarkIds);
   const addLandmarkToPlan = useAtlasStore((s) => s.addLandmarkToPlan);
   const removeLandmarkFromPlan = useAtlasStore((s) => s.removeLandmarkFromPlan);
+  const selectNational = useAtlasStore((s) => s.selectNational);
   const requestCamera = useAtlasStore((s) => s.requestCamera);
 
   const province = getProvinceById(landmark.provinceId);
@@ -73,9 +79,11 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
   const model = getModelById(landmark.modelId);
   const panorama = getPanoramaForLandmark(landmark.id);
   const archGuide = TEMPLE_ARCHITECTURE_GUIDES[landmark.id];
+  const complexPlan = TEMPLE_COMPLEX_PLANS[landmark.id];
   const comparisons = getComparisonsForLandmark(landmark.id);
   const catMeta = LANDMARK_CATEGORY_META[landmark.category];
   const isFav = favoriteLandmarks.includes(landmark.id);
+  const isVisited = visitedPlaces.some((v) => v.type === 'landmark' && v.id === landmark.id);
   const inRoute = activePlanLandmarkIds.includes(landmark.id);
 
   const [mediaTab, setMediaTab] = useState<'photos' | '3d' | 'panorama'>('photos');
@@ -128,7 +136,10 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
       >
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => {
+            selectNational();
+            navigate('/');
+          }}
           className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--accent-forest)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -163,23 +174,33 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
           </span>
           {landmark.unescoStatus === 'world-heritage' && (
             <span className="rounded border border-[var(--accent-bronze)]/40 bg-[var(--accent-bronze)]/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-bronze)]">
-              UNESCO World Heritage
+              {language === 'km' ? 'បេតិកភណ្ឌពិភពលោក UNESCO' : 'UNESCO World Heritage'}
             </span>
           )}
           {landmark.unescoStatus === 'tentative' && (
             <span className="rounded border border-[var(--border-strong)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-              UNESCO Tentative List
+              {language === 'km' ? 'បញ្ជីត្រៀម UNESCO' : 'UNESCO Tentative List'}
             </span>
           )}
         </div>
 
-        <h1 className="font-editorial text-2xl font-semibold leading-tight text-[var(--text-primary)]">
-          {tText(landmark.name, language)}
-        </h1>
-        <div className="text-xs text-[var(--text-muted)]">
+        <div className="flex items-center gap-2">
+          <h1 className="font-editorial text-2xl font-semibold leading-tight text-[var(--text-primary)]">
+            {tText(landmark.name, language)}
+          </h1>
+          <PronunciationButton
+            pronunciationId={`pronunciation:landmark:${landmark.id}`}
+            khmerText={landmark.name.km}
+            englishLabel={landmark.name.en}
+          />
+        </div>
+        <div className="text-xs text-[var(--text-secondary)]">
           {language === 'km' ? landmark.name.en : landmark.name.km}
-          {landmark.districtName && province
-            ? ` · ${landmark.districtName}, ${tText(province.name, language)}`
+          {province
+            ? landmark.districtName &&
+              landmark.districtName.toLowerCase() !== province.name.en.toLowerCase()
+              ? ` · ${landmark.districtName}, ${tText(province.name, language)}`
+              : ` · ${tText(province.name, language)}`
             : ''}
         </div>
       </header>
@@ -207,6 +228,28 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
           )}
         >
           <Bookmark className={cn('h-3.5 w-3.5', isFav && 'fill-current')} />
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleVisitedPlace('landmark', landmark.id)}
+          aria-pressed={isVisited}
+          title={
+            isVisited
+              ? language === 'km'
+                ? 'បានទៅទស្សនាផ្ទាល់'
+                : 'Marked as visited'
+              : language === 'km'
+                ? 'សម្គាល់ថាបានទៅទស្សនា'
+                : 'Mark as visited'
+          }
+          className={cn(
+            'inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-medium transition',
+            isVisited
+              ? 'border-emerald-600 bg-emerald-600/15 text-emerald-700 dark:text-emerald-300'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]',
+          )}
+        >
+          <Check className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
@@ -351,6 +394,9 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
         <p>{tText(landmark.history, language)}</p>
         <p>{tText(landmark.culturalSignificance, language)}</p>
       </section>
+
+      {/* Interactive Temple Complex Plan Explorer (Angkor Wat, Bayon, Preah Vihear, Koh Ker) */}
+      {complexPlan && <TempleComplexExplorer plan={complexPlan} />}
 
       {/* Interactive Temple Architecture Explorer (when verified guide exists) */}
       {archGuide && <ArchitectureExplorer guide={archGuide} />}

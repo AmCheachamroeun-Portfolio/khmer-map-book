@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -10,14 +10,24 @@ import {
   AUTHORITATIVE_PROVINCES,
   NATIONAL_ENTITY_NAME,
 } from '@/data/geographic-names';
-import { buildLandmarksGeoJson, getLandmarkById, LANDMARKS } from '@/data/landmarks';
-import { hasLandmarkPhotos } from '@/data/media';
+import {
+  buildLandmarksGeoJson,
+  getLandmarkById,
+  LANDMARK_CATEGORY_META,
+  LANDMARKS,
+} from '@/data/landmarks';
+import { getLandmarkPhotos, hasLandmarkPhotos } from '@/data/media';
 import {
   buildRiversGeoJson,
   PHYSICAL_FEATURES,
   TONLE_SAP_LAKE_POLYGON,
 } from '@/data/physical-geography';
 import { PROVINCES, PROVINCES_BY_ID } from '@/data/provinces';
+import {
+  CARTOGRAPHIC_ICON_PIXEL_RATIO,
+  renderCartographicIconImage,
+  renderClusterBadgeImage,
+} from '@/features/map/cartographicIcons';
 import {
   buildLabelSpriteId,
   ensureKhmerCanvasFonts,
@@ -38,6 +48,10 @@ import { MapControls } from '@/features/map/MapControls';
 import { useAtlasStore, type ChoroplethMetric, type MapStyleId } from '@/stores/useAtlasStore';
 import { formatCoords, formatNumber } from '@/utils/format';
 import { isWebGLSupported } from '@/utils/geo';
+
+const MapCompareView = lazy(() =>
+  import('@/features/map/MapCompareView').then((m) => ({ default: m.MapCompareView })),
+);
 
 function getResponsiveFitPadding() {
   if (typeof window !== 'undefined' && window.innerWidth < 768) {
@@ -242,6 +256,7 @@ export function CambodiaMap() {
   const [bearing, setBearing] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(6.6);
   const [tileFallbackNotice, setTileFallbackNotice] = useState(false);
+  const [compareMapOpen, setCompareMapOpen] = useState(false);
 
   const language = useAtlasStore((s) => s.language);
   const mapLabelMode = useAtlasStore((s) => s.mapLabelMode);
@@ -265,6 +280,7 @@ export function CambodiaMap() {
   const activePlanLandmarkIds = useAtlasStore((s) => s.activePlanLandmarkIds);
   const elevationHoverCoord = useAtlasStore((s) => s.elevationHoverCoord);
   const quizMapPickActive = useAtlasStore((s) => s.quizMapPickActive);
+  const personalMarkers = useAtlasStore((s) => s.personalMarkers);
 
   const setHoveredProvinceId = useAtlasStore((s) => s.setHoveredProvinceId);
   const setCursorCoords = useAtlasStore((s) => s.setCursorCoords);
@@ -398,6 +414,13 @@ export function CambodiaMap() {
       }),
       'bottom-right',
     );
+    // Start attribution collapsed to compact (i) toggle on narrow viewports to prevent overlap with bottom-left controls
+    requestAnimationFrame(() => {
+      const attribEl = containerRef.current?.querySelector('.maplibregl-ctrl-attrib');
+      if (attribEl && window.innerWidth < 1024) {
+        attribEl.classList.remove('maplibregl-compact-show');
+      }
+    });
 
     const popup = new maplibregl.Popup({
       closeButton: false,
@@ -407,27 +430,64 @@ export function CambodiaMap() {
     });
     hoverPopupRef.current = popup;
 
-    // On-demand HarfBuzz/Canvas2D Khmer & Bilingual sprite generator for MapLibre symbol layers
+    // On-demand HarfBuzz/Canvas2D Khmer labels, Custom Landmark Icons & Numbered Cluster Badges
     map.on('styleimagemissing', (ev) => {
       const spriteId = ev.id;
-      if (!spriteId.startsWith('kmb-lbl:')) return;
       if (map.hasImage(spriteId)) return;
 
-      // Format: kmb-lbl:<epoch>:<mode>:<d|l>:<specId>
-      const parts = spriteId.split(':');
-      if (parts.length < 5) return;
-      const mode = parts[2] as MapLabelMode;
-      const darkFlag = parts[3] === 'd';
-      const specKey = parts.slice(4).join(':');
-      const spec = LABEL_SPECS_REGISTRY[specKey];
-      if (!spec) return;
+      if (spriteId.startsWith('kmb-lbl:')) {
+        // Format: kmb-lbl:<epoch>:<mode>:<d|l>:<specId>
+        const parts = spriteId.split(':');
+        if (parts.length < 5) return;
+        const mode = parts[2] as MapLabelMode;
+        const darkFlag = parts[3] === 'd';
+        const specKey = parts.slice(4).join(':');
+        const spec = LABEL_SPECS_REGISTRY[specKey];
+        if (!spec) return;
 
-      const rendered = renderShapedLabelImage(spec, mode, darkFlag);
-      if (rendered) {
-        try {
-          map.addImage(spriteId, rendered, { pixelRatio: KHMER_LABEL_PIXEL_RATIO });
-        } catch {
-          // Ignore race if image was already registered
+        const rendered = renderShapedLabelImage(spec, mode, darkFlag);
+        if (rendered) {
+          try {
+            map.addImage(spriteId, rendered, { pixelRatio: KHMER_LABEL_PIXEL_RATIO });
+          } catch {
+            // Ignore race
+          }
+        }
+        return;
+      }
+
+      if (spriteId.startsWith('kmb-ico:')) {
+        // Format: kmb-ico:<d|l>:<h|s>:<0|1>:<iconKey>
+        const parts = spriteId.split(':');
+        if (parts.length < 5) return;
+        const darkFlag = parts[1] === 'd';
+        const heritageFlag = parts[2] === 'h';
+        const selectedFlag = parts[3] === '1';
+        const iconKey = parts.slice(4).join(':');
+        const rendered = renderCartographicIconImage(iconKey, darkFlag, heritageFlag, selectedFlag);
+        if (rendered) {
+          try {
+            map.addImage(spriteId, rendered, { pixelRatio: CARTOGRAPHIC_ICON_PIXEL_RATIO });
+          } catch {
+            // Ignore race
+          }
+        }
+        return;
+      }
+
+      if (spriteId.startsWith('kmb-cluster:')) {
+        // Format: kmb-cluster:<d|l>:<countLabel>
+        const parts = spriteId.split(':');
+        if (parts.length < 3) return;
+        const darkFlag = parts[1] === 'd';
+        const countLabel = parts.slice(2).join(':');
+        const rendered = renderClusterBadgeImage(countLabel, darkFlag);
+        if (rendered) {
+          try {
+            map.addImage(spriteId, rendered, { pixelRatio: CARTOGRAPHIC_ICON_PIXEL_RATIO });
+          } catch {
+            // Ignore race
+          }
         }
       }
     });
@@ -515,10 +575,13 @@ export function CambodiaMap() {
         }
       }
 
-      // 2. Check individual landmark click
-      if (map.getLayer('landmarks-points')) {
+      // 2. Check individual landmark click (signature national icons first, then category icons)
+      const lmClickableLayers = ['landmarks-signature-points', 'landmarks-points'].filter((id) =>
+        Boolean(map.getLayer(id)),
+      );
+      if (lmClickableLayers.length > 0) {
         const lmFeats = map.queryRenderedFeatures(e.point, {
-          layers: ['landmarks-points'],
+          layers: lmClickableLayers,
         });
         if (lmFeats.length > 0) {
           const lid = lmFeats[0].properties?.id as string | undefined;
@@ -568,9 +631,14 @@ export function CambodiaMap() {
         return;
       }
 
-      if (map.getLayer('landmarks-points')) {
+      const lmHoverLayers = [
+        'landmarks-signature-points',
+        'landmarks-points',
+        'landmarks-clusters',
+      ].filter((id) => Boolean(map.getLayer(id)));
+      if (lmHoverLayers.length > 0) {
         const lmHits = map.queryRenderedFeatures(e.point, {
-          layers: ['landmarks-points', 'landmarks-clusters'].filter((id) => Boolean(map.getLayer(id))),
+          layers: lmHoverLayers,
         });
         if (lmHits.length > 0) {
           map.getCanvas().style.cursor = 'pointer';
@@ -583,12 +651,23 @@ export function CambodiaMap() {
               )
               .addTo(map);
           } else {
+            const lid = String(props.id ?? '');
             const title = stateRef.current.language === 'km' ? props.nameKm : props.nameEn;
             const sub = stateRef.current.language === 'km' ? props.nameEn : props.nameKm;
+            const cat = LANDMARK_CATEGORY_META[props.category as keyof typeof LANDMARK_CATEGORY_META];
+            const catLabel = cat
+              ? stateRef.current.language === 'km'
+                ? cat.km
+                : cat.en
+              : '';
+            const thumb = lid ? getLandmarkPhotos(lid)[0]?.thumbSrc : undefined;
+            const imgHtml = thumb
+              ? `<img src="${thumb}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;" />`
+              : '';
             popup
               .setLngLat(e.lngLat)
               .setHTML(
-                `<div class="text-xs leading-snug"><div class="font-semibold">${title}</div><div class="opacity-70">${sub}</div></div>`,
+                `<div style="display:flex;align-items:center;gap:8px;max-width:230px;">${imgHtml}<div class="text-xs leading-snug" style="min-width:0;"><div class="font-semibold" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</div><div style="opacity:0.75;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sub}</div>${catLabel ? `<div style="opacity:0.65;font-size:10px;margin-top:2px;">${catLabel}</div>` : ''}</div></div>`,
               )
               .addTo(map);
           }
@@ -933,46 +1012,32 @@ export function CambodiaMap() {
         });
       }
 
-      // 5. Landmarks clustered GeoJSON source & layers
+      // 5. Landmarks Custom Architectural & Category Icon Layers (LOD + Canvas2D Cluster Badges)
+      const isHeritage = storeState.mapStyle === 'heritage';
+      const icoPrefix = `kmb-ico:${isDark ? 'd' : 'l'}:${isHeritage ? 'h' : 's'}:0:`;
+      const clusterPrefix = `kmb-cluster:${isDark ? 'd' : 'l'}:`;
+
       if (!map.getSource('landmarks-source')) {
         map.addSource('landmarks-source', {
           type: 'geojson',
           data: filteredLandmarksGeoJson,
           cluster: true,
-          clusterMaxZoom: 10.5,
-          clusterRadius: 42,
+          clusterMaxZoom: 9.8,
+          clusterRadius: 40,
         });
 
+        // Numbered Canvas2D cluster badge sprites (guaranteed visible count, zero remote glyph dependency!)
         map.addLayer({
           id: 'landmarks-clusters',
-          type: 'circle',
+          type: 'symbol',
           source: 'landmarks-source',
           filter: ['has', 'point_count'],
-          paint: {
-            'circle-color': isDark ? '#c6ad8b' : '#193c34',
-            'circle-opacity': 0.9,
-            'circle-radius': ['step', ['get', 'point_count'], 12, 6, 15, 15, 18],
-            'circle-stroke-width': 2,
-            'circle-stroke-color': isDark ? '#17211e' : '#f7f5ef',
+          layout: {
+            'icon-image': ['concat', clusterPrefix, ['get', 'point_count_abbreviated']],
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': false,
           },
         });
-
-        if (map.getStyle()?.glyphs) {
-          map.addLayer({
-            id: 'landmarks-cluster-count',
-            type: 'symbol',
-            source: 'landmarks-source',
-            filter: ['has', 'point_count'],
-            layout: {
-              'text-field': ['get', 'point_count_abbreviated'],
-              'text-font': ['Noto Sans Bold'],
-              'text-size': 11,
-            },
-            paint: {
-              'text-color': isDark ? '#14221e' : '#f7f5ef',
-            },
-          });
-        }
 
         map.addLayer({
           id: 'landmarks-unesco-halo',
@@ -984,7 +1049,7 @@ export function CambodiaMap() {
             ['any', ['==', ['get', 'unescoStatus'], 'world-heritage'], ['==', ['get', 'has3dModel'], true]],
           ],
           paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 9, 12, 12],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 13, 12, 16],
             'circle-color': 'transparent',
             'circle-stroke-width': 2,
             'circle-stroke-color': '#d2ae75',
@@ -992,16 +1057,18 @@ export function CambodiaMap() {
           },
         });
 
+        // Custom SVG/Canvas2D cartographic icons for all unclustered landmarks
         map.addLayer({
           id: 'landmarks-points',
-          type: 'circle',
+          type: 'symbol',
           source: 'landmarks-source',
           filter: ['!', ['has', 'point_count']],
-          paint: {
-            'circle-color': ['get', 'color'],
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 5.5, 12, 8],
-            'circle-stroke-width': 1.8,
-            'circle-stroke-color': '#fdfcf9',
+          layout: {
+            'icon-image': ['concat', icoPrefix, ['get', 'iconKey']],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.82, 10, 1.0, 14, 1.15],
+            'symbol-sort-key': ['get', 'iconTier'],
+            'icon-allow-overlap': false,
+            'icon-padding': 4,
           },
         });
 
@@ -1011,10 +1078,38 @@ export function CambodiaMap() {
           source: 'landmarks-source',
           filter: ['==', ['get', 'id'], ''],
           paint: {
-            'circle-radius': 14,
-            'circle-color': 'transparent',
+            'circle-radius': 19,
+            'circle-color': 'rgba(165, 130, 78, 0.18)',
             'circle-stroke-width': 3,
             'circle-stroke-color': isDark ? '#f3f0e8' : '#193c34',
+          },
+        });
+      }
+
+      // 5b. Unclustered Signature National Architectural Landmarks (Angkor Wat, Royal Palace, Koh Ker, etc.)
+      // Always visible at country & regional zoom with zoom-dependent collision priority
+      if (!map.getSource('landmarks-signature-source')) {
+        const sigData: GeoJSON.FeatureCollection = {
+          type: 'FeatureCollection',
+          features: filteredLandmarksGeoJson.features.filter((f) => f.properties.iconTier === 1),
+        };
+        map.addSource('landmarks-signature-source', {
+          type: 'geojson',
+          data: sigData,
+        });
+        map.addLayer({
+          id: 'landmarks-signature-points',
+          type: 'symbol',
+          source: 'landmarks-signature-source',
+          minzoom: 5.5,
+          maxzoom: 17.5,
+          layout: {
+            visibility: storeState.layers.landmarks ? 'visible' : 'none',
+            'icon-image': ['concat', icoPrefix, ['get', 'iconKey']],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 5.8, 0.84, 9.5, 1.05, 13, 1.18],
+            'symbol-sort-key': 1,
+            'icon-allow-overlap': true,
+            'icon-padding': 4,
           },
         });
       }
@@ -1286,6 +1381,36 @@ export function CambodiaMap() {
           },
         });
       }
+
+      // 10. Personal Local Markers overlay (visually distinct from verified geographic datasets)
+      if (!map.getSource('personal-markers-source')) {
+        map.addSource('personal-markers-source', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'personal-markers-ring',
+          type: 'circle',
+          source: 'personal-markers-source',
+          paint: {
+            'circle-radius': 11,
+            'circle-color': 'rgba(180, 83, 9, 0.20)',
+            'circle-stroke-color': '#d97706',
+            'circle-stroke-width': 2,
+          },
+        });
+        map.addLayer({
+          id: 'personal-markers-dot',
+          type: 'circle',
+          source: 'personal-markers-source',
+          paint: {
+            'circle-radius': 5,
+            'circle-color': '#d97706',
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1.8,
+          },
+        });
+      }
     }
 
     void setupAtlasLayers();
@@ -1416,8 +1541,8 @@ export function CambodiaMap() {
     setVis('kmb-physical-labels', layers.physicalLabels);
     setVis('kmb-landmark-labels', layers.landmarks && layers.landmarkLabels);
     setVis('landmarks-clusters', layers.landmarks);
-    setVis('landmarks-cluster-count', layers.landmarks);
     setVis('landmarks-points', layers.landmarks);
+    setVis('landmarks-signature-points', layers.landmarks);
     setVis('landmarks-unesco-halo', layers.landmarks);
     setVis('landmarks-selected-ring', layers.landmarks);
     setVis('hydro-tonle-sap-fill', layers.waterways);
@@ -1433,10 +1558,15 @@ export function CambodiaMap() {
     }
 
     if (map.getLayer('provinces-fill')) {
+      const isHeritage = mapStyle === 'heritage';
       map.setPaintProperty(
         'provinces-fill',
         'fill-color',
-        getChoroplethExpression(choroplethMetric, isDark),
+        choroplethMetric === 'none' && isHeritage
+          ? isDark
+            ? '#3c2e1f'
+            : '#dfd1b6'
+          : getChoroplethExpression(choroplethMetric, isDark),
       );
       map.setPaintProperty(
         'provinces-fill',
@@ -1444,9 +1574,34 @@ export function CambodiaMap() {
         choroplethMetric === 'none'
           ? mapStyle === 'satellite'
             ? 0.04
-            : 0.08
+            : isHeritage
+              ? isDark
+                ? 0.22
+                : 0.26
+              : 0.08
           : choroplethOpacity,
       );
+    }
+
+    // Keep custom landmark & cluster sprites synced with theme & heritage mode
+    const icoPrefix = `kmb-ico:${isDark ? 'd' : 'l'}:${mapStyle === 'heritage' ? 'h' : 's'}:0:`;
+    const clusterPrefix = `kmb-cluster:${isDark ? 'd' : 'l'}:`;
+    if (map.getLayer('landmarks-points')) {
+      map.setLayoutProperty('landmarks-points', 'icon-image', ['concat', icoPrefix, ['get', 'iconKey']]);
+    }
+    if (map.getLayer('landmarks-signature-points')) {
+      map.setLayoutProperty('landmarks-signature-points', 'icon-image', [
+        'concat',
+        icoPrefix,
+        ['get', 'iconKey'],
+      ]);
+    }
+    if (map.getLayer('landmarks-clusters')) {
+      map.setLayoutProperty('landmarks-clusters', 'icon-image', [
+        'concat',
+        clusterPrefix,
+        ['get', 'point_count_abbreviated'],
+      ]);
     }
 
     // Instantly switch all shaped sprite label layers when mapLabelMode, theme, or fontEpoch changes
@@ -1533,6 +1688,13 @@ export function CambodiaMap() {
     if (!map || styleLoadedTick === 0) return;
     const src = map.getSource('landmarks-source') as GeoJSONSource | undefined;
     if (src) src.setData(filteredLandmarksGeoJson);
+    const sigSrc = map.getSource('landmarks-signature-source') as GeoJSONSource | undefined;
+    if (sigSrc) {
+      sigSrc.setData({
+        type: 'FeatureCollection',
+        features: filteredLandmarksGeoJson.features.filter((f) => f.properties.iconTier === 1),
+      });
+    }
   }, [filteredLandmarksGeoJson, styleLoadedTick]);
 
   // Update measurement overlay geometry
@@ -1613,6 +1775,20 @@ export function CambodiaMap() {
       : [];
     src.setData({ type: 'FeatureCollection', features });
   }, [elevationHoverCoord, styleLoadedTick]);
+
+  // Update personal local markers overlay
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || styleLoadedTick === 0) return;
+    const src = map.getSource('personal-markers-source') as GeoJSONSource | undefined;
+    if (!src) return;
+    const features: GeoJSON.Feature[] = personalMarkers.map((m) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: m.coordinates },
+      properties: { id: m.id, title: m.title, category: m.category, notes: m.notes },
+    }));
+    src.setData({ type: 'FeatureCollection', features });
+  }, [personalMarkers, styleLoadedTick]);
 
   // Execute camera fly-to / fitBounds requests
   useEffect(() => {
@@ -1712,7 +1888,20 @@ export function CambodiaMap() {
         mapRef={mapRef}
         bearing={bearing}
         zoomLevel={zoomLevel}
+        onOpenCompare={() => setCompareMapOpen(true)}
       />
+
+      {compareMapOpen && (
+        <Suspense
+          fallback={
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-[var(--bg-canvas)]/90 text-xs text-[var(--text-muted)]">
+              Loading map comparison…
+            </div>
+          }
+        >
+          <MapCompareView onClose={() => setCompareMapOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

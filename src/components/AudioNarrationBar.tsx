@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
-import { ListPlus, Pause, Play, Square, Volume2 } from 'lucide-react';
+import { Headphones, ListPlus, Pause, Play, Square, Volume2 } from 'lucide-react';
+import { useAtlasStore } from '@/stores/useAtlasStore';
 import {
   useAudioGuideStore,
   type AudioTrackSection,
 } from '@/stores/useAudioGuideStore';
-import { useAtlasStore } from '@/stores/useAtlasStore';
 
 interface AudioNarrationBarProps {
-  // Backward-compatible single-text API OR rich bilingual shared-player API
   text?: string;
   label?: string;
   articleId?: string;
@@ -18,6 +17,13 @@ interface AudioNarrationBarProps {
   sectionsEn?: AudioTrackSection[];
   sectionsKm?: AudioTrackSection[];
   routePath?: string;
+}
+
+function formatDurationShort(sec?: number): string {
+  if (!sec || !Number.isFinite(sec) || sec <= 0) return '';
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
 export function AudioNarrationBar({
@@ -67,8 +73,10 @@ export function AudioNarrationBar({
   const isPaused = isThisTrack && status === 'paused';
 
   const targetLang = isThisTrack ? audioLang : language;
-  const hasPrerecordedKm = Boolean(hasPrerecordedFor(resolvedId, 'km'));
-  const khmerUnavailable = targetLang === 'km' && !hasKhmerVoice && !hasPrerecordedKm;
+  const prerecordedKm = hasPrerecordedFor(resolvedId, 'km');
+  const prerecordedEn = hasPrerecordedFor(resolvedId, 'en');
+  const activeAsset = targetLang === 'km' ? prerecordedKm : prerecordedEn;
+  const khmerUnavailable = targetLang === 'km' && !hasKhmerVoice && !prerecordedKm;
 
   const trackPayload = {
     articleId: resolvedId,
@@ -95,12 +103,21 @@ export function AudioNarrationBar({
     <div className="space-y-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Volume2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent-bronze)]" />
+          {activeAsset ? (
+            <Headphones className="h-3.5 w-3.5 shrink-0 text-[var(--accent-bronze)]" />
+          ) : (
+            <Volume2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent-bronze)]" />
+          )}
           <span className="truncate font-medium text-[var(--text-primary)]">
             {label ?? (language === 'km' ? 'ស្តាប់ការអធិប្បាយ' : 'Bilingual Audio Guide')}
           </span>
+          {activeAsset?.durationSec && (
+            <span className="shrink-0 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] tabular-nums">
+              {formatDurationShort(activeAsset.durationSec)}
+            </span>
+          )}
           {isThisTrack && totalSections > 1 && (
-            <span className="shrink-0 text-[10px] text-[var(--text-muted)] tabular-nums">
+            <span className="shrink-0 text-[10px] text-[var(--text-secondary)] tabular-nums">
               {activeSectionIndex + 1}/{totalSections}
             </span>
           )}
@@ -130,6 +147,18 @@ export function AudioNarrationBar({
               </>
             )}
           </button>
+
+          {/* Direct quick Khmer audio button when reading in English and Khmer MP3 exists */}
+          {language === 'en' && prerecordedKm && !isPlaying && (
+            <button
+              type="button"
+              onClick={() => playTrack(trackPayload, 'km', 0)}
+              title="Listen in Khmer neural voice"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 font-khmer text-[11px] font-medium text-[var(--accent-bronze)] transition hover:bg-[var(--bg-subtle)]"
+            >
+              ខ្មែរ
+            </button>
+          )}
 
           {!isThisTrack && (
             <button
@@ -169,9 +198,9 @@ export function AudioNarrationBar({
       </div>
 
       {khmerUnavailable && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
           <span>
-            កម្មវិធីរុករកនេះមិនទាន់មានសំឡេងភាសាខ្មែរ (km-KH) ទេ។ អត្ថបទខ្មែរនៅតែអាចអានបានពេញលេញ។
+            អត្ថបទនេះមិនទាន់មានឯកសារសំឡេងខ្មែរថតទុក និងកម្មវិធីរុករកមិនមានសំឡេងប្រព័ន្ធ (km-KH) ទេ។
           </span>
           {resolvedTextEn && (
             <button

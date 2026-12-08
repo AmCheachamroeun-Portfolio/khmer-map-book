@@ -17,6 +17,12 @@ const GlossaryPage = lazy(() =>
   import('@/features/glossary/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
 );
 
+const AudioEncyclopediaPage = lazy(() =>
+  import('@/features/audio/AudioEncyclopediaPage').then((m) => ({
+    default: m.AudioEncyclopediaPage,
+  })),
+);
+
 function ThemeAndLocaleSync() {
   const language = useAtlasStore((s) => s.language);
   const theme = useAtlasStore((s) => s.theme);
@@ -62,8 +68,10 @@ export function App() {
         <Route path="/landmark/:id" element={<AtlasLayout />} />
         <Route path="/stories" element={<AtlasLayout />} />
         <Route path="/stories/:id" element={<AtlasLayout />} />
+        <Route path="/journeys" element={<AtlasLayout />} />
         <Route path="/tours" element={<AtlasLayout />} />
         <Route path="/discover" element={<AtlasLayout />} />
+        <Route path="/learn" element={<AtlasLayout />} />
         <Route path="/quiz" element={<AtlasLayout />} />
         <Route path="/compare" element={<AtlasLayout />} />
         <Route path="/timeline" element={<AtlasLayout />} />
@@ -91,6 +99,14 @@ export function App() {
           element={
             <Suspense fallback={<PageLoader label="Opening Cultural & Geographic Glossary…" />}>
               <GlossaryPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/listen"
+          element={
+            <Suspense fallback={<PageLoader label="Opening Cambodia Audio Encyclopedia…" />}>
+              <AudioEncyclopediaPage />
             </Suspense>
           }
         />

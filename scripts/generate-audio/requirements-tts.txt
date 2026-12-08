@@ -1,0 +1,6 @@
+# Python dependencies for Khmer Map Book development-time TTS narration generation
+# Install inside an isolated virtual environment:
+#   python3 -m venv .venv-tts
+#   .venv-tts/bin/pip install -r scripts/generate-audio/requirements-tts.txt
+edge-tts>=7.0.0
+mutagen>=1.47.0

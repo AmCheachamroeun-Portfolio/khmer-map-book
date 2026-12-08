@@ -3,6 +3,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
+  Columns2,
   Compass,
   Home,
   Layers,
@@ -22,9 +23,10 @@ interface MapControlsProps {
   mapRef: RefObject<MapLibreMap | null>;
   bearing: number;
   zoomLevel: number;
+  onOpenCompare?: () => void;
 }
 
-export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
+export function MapControls({ mapRef, bearing, zoomLevel, onOpenCompare }: MapControlsProps) {
   const { t } = useTranslation();
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
@@ -328,6 +330,20 @@ export function MapControls({ mapRef, bearing, zoomLevel }: MapControlsProps) {
           >
             {t('map.legend.title')}
           </button>
+
+          {onOpenCompare && (
+            <button
+              type="button"
+              onClick={onOpenCompare}
+              title={language === 'km' ? 'ប្រៀបធៀបស្រទាប់ផែនទី' : 'Split-screen map comparison'}
+              className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-control)] backdrop-blur-md transition hover:bg-[var(--bg-subtle)]"
+            >
+              <Columns2 className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+              <span className="hidden sm:inline">
+                {language === 'km' ? 'ប្រៀបធៀប' : 'Compare'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </>

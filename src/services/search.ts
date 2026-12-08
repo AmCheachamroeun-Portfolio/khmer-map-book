@@ -3,7 +3,18 @@ import { VERIFIED_COMMUNES, VERIFIED_VILLAGES } from '@/data/admin-hierarchy';
 import { ANCIENT_CAPITALS } from '@/data/ancient-capitals';
 import { CULTURAL_ARTICLES } from '@/data/culture-and-unesco';
 import { ALL_OFFICIAL_DISTRICTS } from '@/data/districts';
+import {
+  CAMBODIA_AGRICULTURE,
+  CAMBODIA_TRANSPORT_CORRIDORS,
+  CAMBODIA_WILDLIFE,
+} from '@/data/environment-wildlife-atlas';
 import { AUTHORITATIVE_PROVINCES } from '@/data/geographic-names';
+import {
+  CAMBODIAN_CUISINE,
+  CAMBODIAN_FESTIVALS,
+  HISTORICAL_DOCUMENTS,
+  KHMER_ARCHITECTURAL_STYLES,
+} from '@/data/heritage-expansion';
 import { HISTORICAL_FIGURES } from '@/data/historical-figures';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
@@ -11,6 +22,7 @@ import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '@/data/museum-artifacts';
 import { PHYSICAL_CATEGORY_META, PHYSICAL_FEATURES } from '@/data/physical-geography';
 import { PROVINCES } from '@/data/provinces';
 import { STORY_MAPS } from '@/data/stories';
+import { VIRTUAL_JOURNEYS } from '@/data/virtual-journeys';
 
 export interface SearchItem {
   id: string;
@@ -192,6 +204,89 @@ const SEARCH_CORPUS: SearchItem[] = [
     subtitleKm: 'វប្បធម៌ និងបេតិកភណ្ឌខ្មែរ',
     keywords: `${art.title.en} ${art.title.km} ${art.category}`,
     routePath: '/history',
+  })),
+  ...CAMBODIA_WILDLIFE.map((sp) => ({
+    id: sp.id,
+    type: 'geography' as const,
+    titleEn: sp.commonName.en,
+    titleKm: sp.commonName.km,
+    subtitleEn: `Wildlife · ${sp.scientificName} (${sp.iucnStatus})`,
+    subtitleKm: `សត្វព្រៃ · ${sp.scientificName} (${sp.iucnStatus})`,
+    keywords: `${sp.commonName.en} ${sp.commonName.km} ${sp.scientificName} ${sp.category} wildlife`,
+    routePath: '/geography',
+  })),
+  ...CAMBODIA_AGRICULTURE.map((crop) => ({
+    id: crop.id,
+    type: 'geography' as const,
+    titleEn: crop.name.en,
+    titleKm: crop.name.km,
+    subtitleEn: 'Cambodian Agriculture',
+    subtitleKm: 'កសិកម្មកម្ពុជា',
+    keywords: `${crop.name.en} ${crop.name.km} ${crop.scientificName} agriculture`,
+    routePath: '/geography',
+  })),
+  ...CAMBODIA_TRANSPORT_CORRIDORS.map((tr) => ({
+    id: tr.id,
+    type: 'geography' as const,
+    titleEn: tr.name.en,
+    titleKm: tr.name.km,
+    subtitleEn: `Transport · ${tr.mode}`,
+    subtitleKm: `គមនាគមន៍ · ${tr.mode}`,
+    keywords: `${tr.name.en} ${tr.name.km} ${tr.mode} transport`,
+    coordinates: tr.coordinates,
+    routePath: '/geography',
+  })),
+  ...KHMER_ARCHITECTURAL_STYLES.map((st) => ({
+    id: st.id,
+    type: 'history' as const,
+    titleEn: st.name.en,
+    titleKm: st.name.km,
+    subtitleEn: `Architecture · ${st.periodLabel.en}`,
+    subtitleKm: `ស្ថាបត្យកម្ម · ${st.periodLabel.km}`,
+    keywords: `${st.name.en} ${st.name.km} architecture`,
+    routePath: '/history',
+  })),
+  ...HISTORICAL_DOCUMENTS.map((doc) => ({
+    id: doc.id,
+    type: 'history' as const,
+    titleEn: doc.title.en,
+    titleKm: doc.title.km,
+    subtitleEn: `Historical Archive · ${doc.dateLabel.en}`,
+    subtitleKm: `បណ្ណសារប្រវត្តិសាស្ត្រ · ${doc.dateLabel.km}`,
+    thumbSrc: doc.thumbSrc,
+    keywords: `${doc.title.en} ${doc.title.km} ${doc.documentType} archive`,
+    routePath: '/history',
+  })),
+  ...CAMBODIAN_FESTIVALS.map((f) => ({
+    id: f.id,
+    type: 'history' as const,
+    titleEn: f.name.en,
+    titleKm: f.name.km,
+    subtitleEn: `Festival · ${f.timingLabel.en}`,
+    subtitleKm: `ពិធីបុណ្យ · ${f.timingLabel.km}`,
+    keywords: `${f.name.en} ${f.name.km} festival`,
+    routePath: '/history',
+  })),
+  ...CAMBODIAN_CUISINE.map((d) => ({
+    id: d.id,
+    type: 'history' as const,
+    titleEn: d.name.en,
+    titleKm: d.name.km,
+    subtitleEn: 'Cambodian Culinary Heritage',
+    subtitleKm: 'មរតកម្ហូបខ្មែរ',
+    keywords: `${d.name.en} ${d.name.km} cuisine food dish`,
+    routePath: '/history',
+  })),
+  ...VIRTUAL_JOURNEYS.map((j) => ({
+    id: j.id,
+    type: 'story' as const,
+    titleEn: j.title.en,
+    titleKm: j.title.km,
+    subtitleEn: `Virtual Journey · ${j.chapters.length} chapters`,
+    subtitleKm: `ដំណើរនិទាន 3D · ${j.chapters.length} ជំពូក`,
+    thumbSrc: j.coverLandmarkId ? getLandmarkPhotos(j.coverLandmarkId)[0]?.thumbSrc : undefined,
+    keywords: `${j.title.en} ${j.title.km} ${j.theme.en} journey`,
+    routePath: '/journeys',
   })),
 ];
 

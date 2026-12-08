@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Library,
   MapPin,
+  Printer,
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -135,6 +136,17 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
               <Library className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
               {t('nav.glossary')}
             </Link>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              title={language === 'km' ? 'បោះពុម្ពសន្លឹកព័ត៌មាន' : 'Print fact sheet'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {language === 'km' ? 'បោះពុម្ព' : 'Print'}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => void handleToggleOffline()}

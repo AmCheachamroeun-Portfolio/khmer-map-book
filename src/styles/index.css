@@ -35,8 +35,8 @@
   --border-strong: rgba(198, 173, 139, 0.34);
 
   --text-primary: #f3f0e8;
-  --text-secondary: #c7cfc9;
-  --text-muted: #93a39d;
+  --text-secondary: #d0d8d3;
+  --text-muted: #a6b5af;
 
   --accent-forest: #c6ad8b;
   --accent-forest-hover: #d8c2a3;
@@ -114,9 +114,23 @@ html[lang='km'] *,
   background: var(--bg-elevated) !important;
   color: var(--text-muted) !important;
   border-top-left-radius: 6px !important;
+  max-width: min(360px, 54vw);
 }
 .maplibregl-ctrl-attrib a {
   color: var(--text-secondary) !important;
+}
+.maplibregl-ctrl-scale {
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
+  font-size: 10px !important;
+  border-radius: 0 0 4px 4px;
+}
+/* Keep MapLibre scale & attribution unobstructed above mobile peek bottom sheet */
+@media (max-width: 767px) {
+  .maplibregl-ctrl-bottom-right {
+    bottom: 102px !important;
+  }
 }
 .maplibregl-popup-content {
   background: var(--bg-surface) !important;
@@ -145,4 +159,26 @@ html[lang='km'] *,
 /* Safe area utility for mobile bottom sheet */
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Clean print layout for printable geographic & temple fact sheets */
+@media print {
+  header,
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #111111 !important;
+    height: auto !important;
+  }
+  article,
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }

@@ -15,6 +15,35 @@ export const QuizAttemptSchema = z.object({
 });
 export type QuizAttempt = z.infer<typeof QuizAttemptSchema>;
 
+export const VisitedPlaceSchema = z.object({
+  type: z.enum(['province', 'landmark']),
+  id: z.string().min(1),
+  visitedAt: z.string().optional(),
+  note: z.string().max(400).optional(),
+});
+export type VisitedPlace = z.infer<typeof VisitedPlaceSchema>;
+
+export const JournalEntrySchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(120),
+  date: z.string(),
+  locationType: z.enum(['province', 'landmark']).optional(),
+  locationId: z.string().optional(),
+  notes: z.string().max(4000),
+  updatedAt: z.string(),
+});
+export type JournalEntry = z.infer<typeof JournalEntrySchema>;
+
+export const PersonalMarkerSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(100),
+  category: z.enum(['note', 'photo-spot', 'heritage', 'nature', 'other']).default('note'),
+  coordinates: z.tuple([z.number(), z.number()]),
+  notes: z.string().max(600).default(''),
+  createdAt: z.string(),
+});
+export type PersonalMarker = z.infer<typeof PersonalMarkerSchema>;
+
 const PersistedPrefsSchema = z.object({
   language: z.enum(['en', 'km']).default('en'),
   mapLabelMode: z.enum(['en', 'km', 'bilingual']).default('bilingual'),
@@ -49,6 +78,9 @@ const PersistedPrefsSchema = z.object({
   savedPlans: z.array(ExplorationPlanSchema).default([]),
   savedTourIds: z.array(z.string()).default([]),
   quizHistory: z.array(QuizAttemptSchema).default([]),
+  visitedPlaces: z.array(VisitedPlaceSchema).default([]),
+  journalEntries: z.array(JournalEntrySchema).default([]),
+  personalMarkers: z.array(PersonalMarkerSchema).default([]),
 });
 
 export type PersistedPrefs = z.infer<typeof PersistedPrefsSchema>;
@@ -62,6 +94,9 @@ export const AtlasBackupSchema = z.object({
   favoriteLandmarks: z.array(z.string()),
   collections: z.array(UserCollectionSchema),
   savedPlans: z.array(ExplorationPlanSchema).default([]),
+  visitedPlaces: z.array(VisitedPlaceSchema).default([]),
+  journalEntries: z.array(JournalEntrySchema).default([]),
+  personalMarkers: z.array(PersonalMarkerSchema).default([]),
 });
 export type AtlasBackup = z.infer<typeof AtlasBackupSchema>;
 

@@ -11,8 +11,11 @@ import {
   syncCollectionsToIndexedDB,
   syncPlansToIndexedDB,
   type AtlasBackup,
+  type JournalEntry,
   type PersistedPrefs,
+  type PersonalMarker,
   type QuizAttempt,
+  type VisitedPlace,
 } from '@/services/storage';
 
 export type MapStyleId =
@@ -33,6 +36,7 @@ export type SidebarTabId =
   | 'geography'
   | 'history'
   | 'stories'
+  | 'journeys'
   | 'tours'
   | 'discover'
   | 'layers'
@@ -136,6 +140,9 @@ interface AtlasState {
   recentSearches: string[];
   recentlyViewed: { type: 'province' | 'landmark'; id: string; viewedAt: string }[];
   collections: UserCollection[];
+  visitedPlaces: VisitedPlace[];
+  journalEntries: JournalEntry[];
+  personalMarkers: PersonalMarker[];
 
   // Actions
   setLanguage: (lang: 'en' | 'km') => void;
@@ -197,9 +204,15 @@ interface AtlasState {
   setQuizPickedProvinceId: (provinceId: string | null) => void;
   recordQuizAttempt: (attempt: Omit<QuizAttempt, 'id' | 'completedAt'>) => void;
 
-  // Favorites, collections & backup
+  // Favorites, visited places, travel journal, personal markers, collections & backup
   toggleFavoriteProvince: (id: string) => void;
   toggleFavoriteLandmark: (id: string) => void;
+  toggleVisitedPlace: (type: 'province' | 'landmark', id: string, visitedAt?: string, note?: string) => void;
+  addJournalEntry: (entry: Omit<JournalEntry, 'id' | 'updatedAt'>) => void;
+  updateJournalEntry: (id: string, patch: Partial<Omit<JournalEntry, 'id'>>) => void;
+  deleteJournalEntry: (id: string) => void;
+  addPersonalMarker: (marker: Omit<PersonalMarker, 'id' | 'createdAt'>) => void;
+  deletePersonalMarker: (id: string) => void;
   addRecentSearch: (q: string) => void;
   clearRecentSearches: () => void;
   createCollection: (name: string, description?: string) => void;
@@ -228,6 +241,9 @@ function persistFromState(s: AtlasState) {
     savedPlans: s.savedPlans,
     savedTourIds: s.savedTourIds,
     quizHistory: s.quizHistory,
+    visitedPlaces: s.visitedPlaces,
+    journalEntries: s.journalEntries,
+    personalMarkers: s.personalMarkers,
   });
 }
 
@@ -304,6 +320,9 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
   recentSearches: initialPrefs.recentSearches,
   recentlyViewed: initialPrefs.recentlyViewed,
   collections: initialPrefs.collections,
+  visitedPlaces: initialPrefs.visitedPlaces,
+  journalEntries: initialPrefs.journalEntries,
+  personalMarkers: initialPrefs.personalMarkers,
 
   setLanguage: (language) => {
     if (typeof document !== 'undefined') {
@@ -556,6 +575,65 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
     persistFromState(get());
   },
 
+  toggleVisitedPlace: (type, id, visitedAt, note) => {
+    set((s) => {
+      const exists = s.visitedPlaces.some((v) => v.type === type && v.id === id);
+      return {
+        visitedPlaces: exists
+          ? s.visitedPlaces.filter((v) => !(v.type === type && v.id === id))
+          : [
+              {
+                type,
+                id,
+                visitedAt: visitedAt ?? new Date().toISOString().slice(0, 10),
+                note: note?.trim() || undefined,
+              },
+              ...s.visitedPlaces,
+            ],
+      };
+    });
+    persistFromState(get());
+  },
+
+  addJournalEntry: (entry) => {
+    const rec: JournalEntry = {
+      ...entry,
+      id: `jrn-${Date.now().toString(36)}`,
+      updatedAt: new Date().toISOString(),
+    };
+    set((s) => ({ journalEntries: [rec, ...s.journalEntries] }));
+    persistFromState(get());
+  },
+
+  updateJournalEntry: (id, patch) => {
+    set((s) => ({
+      journalEntries: s.journalEntries.map((j) =>
+        j.id === id ? { ...j, ...patch, updatedAt: new Date().toISOString() } : j,
+      ),
+    }));
+    persistFromState(get());
+  },
+
+  deleteJournalEntry: (id) => {
+    set((s) => ({ journalEntries: s.journalEntries.filter((j) => j.id !== id) }));
+    persistFromState(get());
+  },
+
+  addPersonalMarker: (marker) => {
+    const rec: PersonalMarker = {
+      ...marker,
+      id: `pm-${Date.now().toString(36)}`,
+      createdAt: new Date().toISOString(),
+    };
+    set((s) => ({ personalMarkers: [rec, ...s.personalMarkers] }));
+    persistFromState(get());
+  },
+
+  deletePersonalMarker: (id) => {
+    set((s) => ({ personalMarkers: s.personalMarkers.filter((m) => m.id !== id) }));
+    persistFromState(get());
+  },
+
   addRecentSearch: (q) => {
     const trimmed = q.trim();
     if (!trimmed) return;
@@ -619,6 +697,9 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
           favoriteLandmarks: [...new Set(backup.favoriteLandmarks)],
           collections: backup.collections,
           savedPlans: backup.savedPlans,
+          visitedPlaces: backup.visitedPlaces ?? [],
+          journalEntries: backup.journalEntries ?? [],
+          personalMarkers: backup.personalMarkers ?? [],
         };
       }
       // Merge while deduplicating by id
@@ -626,11 +707,20 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       for (const c of backup.collections) colMap.set(c.id, c);
       const planMap = new Map(s.savedPlans.map((p) => [p.id, p]));
       for (const p of backup.savedPlans) planMap.set(p.id, p);
+      const visitedMap = new Map(s.visitedPlaces.map((v) => [`${v.type}:${v.id}`, v]));
+      for (const v of backup.visitedPlaces ?? []) visitedMap.set(`${v.type}:${v.id}`, v);
+      const journalMap = new Map(s.journalEntries.map((j) => [j.id, j]));
+      for (const j of backup.journalEntries ?? []) journalMap.set(j.id, j);
+      const markerMap = new Map(s.personalMarkers.map((m) => [m.id, m]));
+      for (const m of backup.personalMarkers ?? []) markerMap.set(m.id, m);
       return {
         favoriteProvinces: [...new Set([...s.favoriteProvinces, ...backup.favoriteProvinces])],
         favoriteLandmarks: [...new Set([...s.favoriteLandmarks, ...backup.favoriteLandmarks])],
         collections: Array.from(colMap.values()),
         savedPlans: Array.from(planMap.values()),
+        visitedPlaces: Array.from(visitedMap.values()),
+        journalEntries: Array.from(journalMap.values()),
+        personalMarkers: Array.from(markerMap.values()),
       };
     });
     const next = get();
@@ -650,6 +740,9 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       savedPlans: [],
       savedTourIds: [],
       quizHistory: [],
+      visitedPlaces: [],
+      journalEntries: [],
+      personalMarkers: [],
     });
   },
 }));

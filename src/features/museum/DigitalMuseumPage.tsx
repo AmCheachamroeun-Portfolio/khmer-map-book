@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Box, ExternalLink, Landmark, Search } from 'lucide-react';
+import { ArrowLeft, Box, ExternalLink, Landmark, Moon, Search, Sun } from 'lucide-react';
+import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { getLandmarkById } from '@/data/landmarks';
@@ -30,6 +31,9 @@ export function DigitalMuseumPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const language = useAtlasStore((s) => s.language);
+  const setLanguage = useAtlasStore((s) => s.setLanguage);
+  const resolvedTheme = useAtlasStore((s) => s.resolvedTheme);
+  const setTheme = useAtlasStore((s) => s.setTheme);
   const [category, setCategory] = useState<MuseumArtifact['category'] | 'all'>('all');
   const [query, setQuery] = useState('');
 
@@ -67,6 +71,44 @@ export function DigitalMuseumPage() {
             <BrandLogo />
           </Link>
           <div className="flex items-center gap-2">
+            <div className="flex overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                className={cn(
+                  'rounded px-2 py-0.5',
+                  language === 'en'
+                    ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                    : 'text-[var(--text-secondary)]',
+                )}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage('km')}
+                className={cn(
+                  'rounded px-2 py-0.5 font-khmer',
+                  language === 'km'
+                    ? 'bg-[var(--accent-forest)] text-[var(--accent-on-primary)]'
+                    : 'text-[var(--text-secondary)]',
+                )}
+              >
+                ខ្មែរ
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              aria-label="Toggle theme"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            >
+              {resolvedTheme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5 text-[var(--accent-bronze)]" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[var(--accent-forest)]" />
+              )}
+            </button>
             {activeArtifact && (
               <button
                 type="button"
@@ -100,9 +142,17 @@ export function DigitalMuseumPage() {
               <h1 className="font-editorial text-3xl font-semibold tracking-tight sm:text-4xl">
                 {tText(activeArtifact.title, language)}
               </h1>
-              <p className="font-khmer text-base text-[var(--text-muted)]">
+              <p className="font-khmer text-base text-[var(--text-secondary)]">
                 {language === 'km' ? activeArtifact.title.en : activeArtifact.title.km}
               </p>
+              <AudioNarrationBar
+                articleId={`museum:${activeArtifact.id}`}
+                titleEn={activeArtifact.title.en}
+                titleKm={activeArtifact.title.km}
+                textEn={`${activeArtifact.title.en} (${activeArtifact.dateLabel.en}). ${activeArtifact.summary.en} ${activeArtifact.culturalSignificance.en}`}
+                textKm={`${activeArtifact.title.km} (${activeArtifact.dateLabel.km})។ ${activeArtifact.summary.km} ${activeArtifact.culturalSignificance.km}`}
+                routePath={`/museum/${activeArtifact.id}`}
+              />
             </header>
 
             {/* Interactive 3D Scan OR Museum Plate Photograph */}
@@ -257,15 +307,25 @@ export function DigitalMuseumPage() {
                     to={`/museum/${art.id}`}
                     className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition hover:border-[var(--accent-bronze)]"
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#141d1a]">
-                      {img && (
+                    <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-[#141d1a]">
+                      {art.modelId && !art.mediaKey ? (
+                        <div className="flex flex-col items-center justify-center gap-2 px-4 text-center text-[#e6d6bc]">
+                          <Box className="h-10 w-10 text-[#c6ad8b]" />
+                          <span className="text-xs font-semibold uppercase tracking-wider">
+                            {language === 'km' ? 'ស្កេន 3D ពិតប្រាកដ (CC0)' : 'Verified 3D Artifact Scan (CC0)'}
+                          </span>
+                          <span className="text-[11px] text-white/70">
+                            {language === 'km' ? 'ចុចដើម្បីបង្វិលមើល 3D' : 'Open to inspect 360° in Three.js'}
+                          </span>
+                        </div>
+                      ) : img ? (
                         <img
                           src={img.thumbSrc}
                           alt={tText(art.title, language)}
                           loading="lazy"
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                          className="h-full w-full object-contain p-1 transition duration-500 group-hover:scale-[1.03]"
                         />
-                      )}
+                      ) : null}
                       {art.modelId && (
                         <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded bg-[#193c34]/90 px-2 py-0.5 text-[10px] font-semibold text-[#f7f5ef] backdrop-blur-sm">
                           <Box className="h-3 w-3" /> Interactive 3D

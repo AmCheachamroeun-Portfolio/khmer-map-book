@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
+import { DailyDiscoveryCard } from '@/components/DailyDiscoveryCard';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos, hasLandmarkPhotos } from '@/data/media';
@@ -133,10 +134,10 @@ export function NationalOverviewPanel() {
         <div className="grid grid-cols-4 divide-x divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] pb-3 text-center">
           {(
             [
+              ['/journeys', language === 'km' ? 'ដំណើរ 3D' : 'Journeys', Compass],
               ['/stories', t('nav.stories'), BookMarked],
-              ['/tours', t('nav.tours'), Compass],
               ['/museum', t('nav.museum'), Sparkles],
-              ['/quiz', t('nav.quiz'), GraduationCap],
+              ['/quiz', language === 'km' ? 'សិក្សា' : 'Learn', GraduationCap],
             ] as const
           ).map(([path, label, Icon]) => (
             <button
@@ -150,6 +151,8 @@ export function NationalOverviewPanel() {
             </button>
           ))}
         </div>
+
+        <DailyDiscoveryCard />
       </section>
 
       {/* Editorial Underline Switcher: Divisions vs Landmarks */}
@@ -248,7 +251,15 @@ export function NationalOverviewPanel() {
                       <div className="truncate text-[11px] text-[var(--text-muted)] tabular-nums">
                         {formatNumber(prov.population.total, language)} ·{' '}
                         {formatNumber(prov.areaKm2, language)} km² · {prov.districtCount}{' '}
-                        {t('levels.district')}
+                        {language === 'km'
+                          ? prov.isCapitalMunicipality
+                            ? 'ខណ្ឌ'
+                            : 'ស្រុក/ក្រុង'
+                          : prov.isCapitalMunicipality
+                            ? 'Khans'
+                            : prov.districtCount === 1
+                              ? 'District'
+                              : 'Districts'}
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />

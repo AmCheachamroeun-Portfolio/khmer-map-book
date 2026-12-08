@@ -1,9 +1,18 @@
 import { create } from 'zustand';
+import { resolveAudioUrl } from '@/services/mediaResolver';
 
 export interface AudioTrackSection {
   id?: string;
   title?: string;
   text: string;
+}
+
+export interface AudioChapterTiming {
+  id: string;
+  title: string;
+  startSec: number;
+  endSec: number;
+  durationSec: number;
 }
 
 export interface AudioTrackInput {
@@ -15,19 +24,30 @@ export interface AudioTrackInput {
   sectionsEn?: AudioTrackSection[];
   sectionsKm?: AudioTrackSection[];
   routePath?: string;
+  category?: string;
 }
 
 export interface PrerecordedAudioAsset {
   articleId: string;
+  category?: string;
   lang: 'en' | 'km';
   voiceId: string;
   src: string;
+  localPath?: string;
+  remoteUrl?: string | null;
   durationSec?: number;
-  contentChecksum: string;
   format: string;
+  bitrateKbps?: number;
+  fileSizeBytes?: number;
+  contentChecksum: string;
+  contentVersion?: string;
   generatedAt: string;
   provider: string;
   pronunciationReviewed: boolean;
+  pronunciationReviewStatus?: string;
+  translationReviewStatus?: string;
+  distributionRightsStatus?: string;
+  chapters?: AudioChapterTiming[];
 }
 
 export interface RecentListeningEntry {
@@ -37,6 +57,8 @@ export interface RecentListeningEntry {
   lang: 'en' | 'km';
   listenedAt: string;
   routePath?: string;
+  durationSec?: number;
+  progressSec?: number;
 }
 
 interface AudioGuideState {
@@ -47,8 +69,10 @@ interface AudioGuideState {
   hasKhmerVoice: boolean;
 
   currentTrack: AudioTrackInput | null;
+  activePrerecordedAsset: PrerecordedAudioAsset | null;
   queue: AudioTrackInput[];
   audioLang: 'en' | 'km';
+  preferredVoices: { km: string; en: string };
   playbackSource: 'none' | 'prerecorded' | 'speech-synthesis';
   status: 'idle' | 'playing' | 'paused' | 'error';
   errorMessage: string | null;
@@ -64,43 +88,66 @@ interface AudioGuideState {
   expanded: boolean;
   autoScroll: boolean;
   recentlyListened: RecentListeningEntry[];
+  resumePositions: Record<string, number>;
+  savedAudioIds: string[];
+  activePronunciationId: string | null;
 
   // Actions
   init: () => void;
-  playTrack: (track: AudioTrackInput, lang?: 'en' | 'km', startSection?: number) => void;
+  playTrack: (
+    track: AudioTrackInput,
+    lang?: 'en' | 'km',
+    startSection?: number,
+    overrideVoiceId?: string,
+  ) => void;
+  playPronunciation: (pronArticleId: string, fallbackKmText?: string) => void;
   enqueueTrack: (track: AudioTrackInput) => void;
   removeFromQueue: (articleId: string) => void;
+  clearQueue: () => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
   nextSection: () => void;
   prevSection: () => void;
+  jumpToChapter: (chapterIndex: number) => void;
   seekTo: (seconds: number) => void;
+  skipBy: (deltaSeconds: number) => void;
   setAudioLang: (lang: 'en' | 'km') => void;
+  setPreferredVoice: (lang: 'en' | 'km', voiceId: string) => void;
   setRate: (rate: number) => void;
   setVolume: (volume: number) => void;
   setSelectedVoiceURI: (uri: string) => void;
   setExpanded: (expanded: boolean) => void;
   setAutoScroll: (enabled: boolean) => void;
-  hasPrerecordedFor: (articleId: string, lang: 'en' | 'km') => PrerecordedAudioAsset | undefined;
+  toggleSavedAudio: (articleId: string) => void;
+  hasPrerecordedFor: (
+    articleId: string,
+    lang: 'en' | 'km',
+    voiceId?: string,
+  ) => PrerecordedAudioAsset | undefined;
+  getPrerecordedVoicesFor: (articleId: string, lang: 'en' | 'km') => PrerecordedAudioAsset[];
 }
 
 const RECENT_AUDIO_KEY = 'khmer-map-book:recent-audio:v1';
+const RESUME_AUDIO_KEY = 'khmer-map-book:audio-resume:v1';
+const SAVED_AUDIO_KEY = 'khmer-map-book:saved-audio:v1';
+const VOICE_PREFS_KEY = 'khmer-map-book:audio-voices:v1';
 
-function loadRecentAudio(): RecentListeningEntry[] {
+function loadJsonSafe<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
   try {
-    const raw = window.localStorage.getItem(RECENT_AUDIO_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.slice(0, 15) : [];
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
-function saveRecentAudio(items: RecentListeningEntry[]) {
+function saveJsonSafe(key: string, value: unknown) {
+  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(RECENT_AUDIO_KEY, JSON.stringify(items.slice(0, 15)));
+    window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Ignore storage failures
   }
@@ -120,7 +167,6 @@ function splitIntoSections(text: string): AudioTrackSection[] {
       chunks.push({ text: para });
       continue;
     }
-    // Split long paragraphs by sentence boundaries (Latin .!? or Khmer ។)
     const sentences = para.split(/(?<=[.!?។])\s*/).filter(Boolean);
     let buf = '';
     for (const s of sentences) {
@@ -137,6 +183,7 @@ function splitIntoSections(text: string): AudioTrackSection[] {
 }
 
 let activeAudioEl: HTMLAudioElement | null = null;
+let activePronEl: HTMLAudioElement | null = null;
 let sessionCounter = 0;
 
 function stopActiveEngines() {
@@ -150,6 +197,15 @@ function stopActiveEngines() {
     }
     activeAudioEl = null;
   }
+  if (activePronEl) {
+    try {
+      activePronEl.pause();
+      activePronEl.src = '';
+    } catch {
+      // Ignore
+    }
+    activePronEl = null;
+  }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
@@ -159,7 +215,59 @@ function stopActiveEngines() {
   }
 }
 
+function updateMediaSession(
+  track: AudioTrackInput | null,
+  lang: 'en' | 'km',
+  state: 'playing' | 'paused' | 'none',
+  handlers: {
+    play: () => void;
+    pause: () => void;
+    stop: () => void;
+    prev: () => void;
+    next: () => void;
+    seekBackward: () => void;
+    seekForward: () => void;
+  },
+) {
+  if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+  try {
+    const ms = navigator.mediaSession;
+    ms.playbackState = state;
+    if (track && typeof MediaMetadata !== 'undefined') {
+      ms.metadata = new MediaMetadata({
+        title: lang === 'km' ? track.titleKm : track.titleEn,
+        artist: 'Khmer Map Book · សៀវភៅផែនទីខ្មែរ',
+        album: lang === 'km' ? 'មគ្គុទ្ទេសក៍សំឡេងភាសាខ្មែរ' : 'Cambodia Bilingual Audio Guide',
+        artwork: [
+          { src: '/brand/favicon-192.png', sizes: '192x192', type: 'image/png' },
+        ],
+      });
+    }
+    ms.setActionHandler('play', handlers.play);
+    ms.setActionHandler('pause', handlers.pause);
+    ms.setActionHandler('stop', handlers.stop);
+    ms.setActionHandler('previoustrack', handlers.prev);
+    ms.setActionHandler('nexttrack', handlers.next);
+    ms.setActionHandler('seekbackward', handlers.seekBackward);
+    ms.setActionHandler('seekforward', handlers.seekForward);
+  } catch {
+    // Ignore browsers with partial MediaSession support
+  }
+}
+
 export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
+  const bindMediaSession = (track: AudioTrackInput | null, lang: 'en' | 'km', playbackState: 'playing' | 'paused' | 'none') => {
+    updateMediaSession(track, lang, playbackState, {
+      play: () => get().resume(),
+      pause: () => get().pause(),
+      stop: () => get().stop(),
+      prev: () => get().prevSection(),
+      next: () => get().nextSection(),
+      seekBackward: () => get().skipBy(-15),
+      seekForward: () => get().skipBy(15),
+    });
+  };
+
   const speakSectionAt = (
     track: AudioTrackInput,
     lang: 'en' | 'km',
@@ -168,15 +276,14 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
   ) => {
     const sections =
       lang === 'km'
-        ? (track.sectionsKm && track.sectionsKm.length > 0
-            ? track.sectionsKm
-            : splitIntoSections(track.textKm))
-        : (track.sectionsEn && track.sectionsEn.length > 0
-            ? track.sectionsEn
-            : splitIntoSections(track.textEn));
+        ? track.sectionsKm && track.sectionsKm.length > 0
+          ? track.sectionsKm
+          : splitIntoSections(track.textKm)
+        : track.sectionsEn && track.sectionsEn.length > 0
+          ? track.sectionsEn
+          : splitIntoSections(track.textEn);
 
     if (sectionIdx < 0 || sectionIdx >= sections.length) {
-      // Advance queue if present
       const q = get().queue;
       if (q.length > 0) {
         const [nextTrack, ...rest] = q;
@@ -184,6 +291,7 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         get().playTrack(nextTrack, lang, 0);
       } else {
         set({ status: 'idle', activeSectionIndex: 0, playbackSource: 'none' });
+        bindMediaSession(null, lang, 'none');
       }
       return;
     }
@@ -213,6 +321,7 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         totalSections: sections.length,
         errorMessage: null,
       });
+      bindMediaSession(track, lang, 'playing');
     };
 
     utter.onend = () => {
@@ -227,6 +336,7 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
           get().playTrack(nextTrack, lang, 0);
         } else {
           set({ status: 'idle', activeSectionIndex: 0, playbackSource: 'none' });
+          bindMediaSession(null, lang, 'none');
         }
       }
     };
@@ -254,8 +364,13 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     hasKhmerVoice: false,
 
     currentTrack: null,
+    activePrerecordedAsset: null,
     queue: [],
     audioLang: 'en',
+    preferredVoices: loadJsonSafe(VOICE_PREFS_KEY, {
+      km: 'km-KH-SreymomNeural',
+      en: 'en-US-AriaNeural',
+    }),
     playbackSource: 'none',
     status: 'idle',
     errorMessage: null,
@@ -270,7 +385,10 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
 
     expanded: false,
     autoScroll: true,
-    recentlyListened: typeof window !== 'undefined' ? loadRecentAudio() : [],
+    recentlyListened: loadJsonSafe<RecentListeningEntry[]>(RECENT_AUDIO_KEY, []).slice(0, 20),
+    resumePositions: loadJsonSafe<Record<string, number>>(RESUME_AUDIO_KEY, {}),
+    savedAudioIds: loadJsonSafe<string[]>(SAVED_AUDIO_KEY, []),
+    activePronunciationId: null,
 
     init: () => {
       if (typeof window === 'undefined') return;
@@ -300,14 +418,69 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       }
     },
 
-    hasPrerecordedFor: (articleId, lang) => {
-      return get().prerecordedAssets.find((a) => a.articleId === articleId && a.lang === lang);
+    getPrerecordedVoicesFor: (articleId, lang) => {
+      return get().prerecordedAssets.filter((a) => a.articleId === articleId && a.lang === lang);
     },
 
-    playTrack: (track, requestedLang, startSection = 0) => {
+    hasPrerecordedFor: (articleId, lang, voiceId) => {
+      const matches = get().prerecordedAssets.filter(
+        (a) => a.articleId === articleId && a.lang === lang,
+      );
+      if (matches.length === 0) return undefined;
+      const targetVoice = voiceId ?? get().preferredVoices[lang];
+      return matches.find((m) => m.voiceId === targetVoice) ?? matches[0];
+    },
+
+    playPronunciation: (pronArticleId, fallbackKmText) => {
+      stopActiveEngines();
+      const mySession = sessionCounter;
+      const asset = get().hasPrerecordedFor(pronArticleId, 'km');
+      if (asset) {
+        const url = resolveAudioUrl(asset);
+        const audio = new Audio(url);
+        audio.volume = get().volume;
+        activePronEl = audio;
+        set({ activePronunciationId: pronArticleId });
+        audio.onended = () => {
+          if (mySession !== sessionCounter) return;
+          set({ activePronunciationId: null });
+        };
+        audio.onerror = () => {
+          if (mySession !== sessionCounter) return;
+          set({ activePronunciationId: null });
+        };
+        void audio.play().catch(() => {
+          if (mySession !== sessionCounter) return;
+          set({ activePronunciationId: null });
+        });
+        return;
+      }
+
+      // Honest fallback: only speak via Web Speech if an actual Khmer voice exists
+      if (
+        fallbackKmText &&
+        typeof window !== 'undefined' &&
+        'speechSynthesis' in window &&
+        get().hasKhmerVoice
+      ) {
+        const utter = new SpeechSynthesisUtterance(fallbackKmText);
+        utter.lang = 'km-KH';
+        const kmVoice = get().voices.find((v) => v.lang.toLowerCase().startsWith('km'));
+        if (kmVoice) utter.voice = kmVoice;
+        set({ activePronunciationId: pronArticleId });
+        utter.onend = () => set({ activePronunciationId: null });
+        utter.onerror = () => set({ activePronunciationId: null });
+        window.speechSynthesis.speak(utter);
+      }
+    },
+
+    playTrack: (track, requestedLang, startSection = 0, overrideVoiceId) => {
       stopActiveEngines();
       const mySession = sessionCounter;
       const lang = requestedLang ?? get().audioLang;
+      const resumeKey = `${track.articleId}:${lang}`;
+
+      const prerecorded = get().hasPrerecordedFor(track.articleId, lang, overrideVoiceId);
 
       // Record listening history
       const entry: RecentListeningEntry = {
@@ -317,52 +490,104 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         lang,
         listenedAt: new Date().toISOString(),
         routePath: track.routePath,
+        durationSec: prerecorded?.durationSec,
+        progressSec: get().resumePositions[resumeKey] ?? 0,
       };
       const nextRecent = [
         entry,
         ...get().recentlyListened.filter((r) => r.articleId !== track.articleId),
-      ].slice(0, 15);
-      saveRecentAudio(nextRecent);
+      ].slice(0, 20);
+      saveJsonSafe(RECENT_AUDIO_KEY, nextRecent);
 
-      // 1. Check verified prerecorded static audio asset first
-      const prerecorded = get().hasPrerecordedFor(track.articleId, lang);
+      // 1. Prefer verified prerecorded static audio asset
       if (prerecorded) {
-        const audio = new Audio(prerecorded.src);
+        const resolvedUrl = resolveAudioUrl(prerecorded);
+        const audio = new Audio(resolvedUrl);
         audio.playbackRate = get().rate;
         audio.volume = get().volume;
         activeAudioEl = audio;
 
+        const chapters = prerecorded.chapters ?? [];
+        const totalChapters = chapters.length > 0 ? chapters.length : 1;
+
+        let initialTime = 0;
+        if (startSection > 0 && chapters[startSection]) {
+          initialTime = chapters[startSection].startSec;
+        } else if (startSection === 0) {
+          const savedPos = get().resumePositions[resumeKey] ?? 0;
+          const dur = prerecorded.durationSec ?? 0;
+          if (savedPos > 4 && (dur === 0 || savedPos < dur - 5)) {
+            initialTime = savedPos;
+          }
+        }
+
         set({
           currentTrack: track,
+          activePrerecordedAsset: prerecorded,
+          activePronunciationId: null,
           audioLang: lang,
           playbackSource: 'prerecorded',
           status: 'playing',
           errorMessage: null,
-          activeSectionIndex: 0,
-          totalSections: 1,
-          currentTimeSec: 0,
+          activeSectionIndex: startSection,
+          totalSections: totalChapters,
+          currentTimeSec: initialTime,
           durationSec: prerecorded.durationSec ?? 0,
           recentlyListened: nextRecent,
         });
 
+        let lastSavedAt = 0;
+        audio.onloadedmetadata = () => {
+          if (mySession !== sessionCounter) return;
+          if (initialTime > 0 && Number.isFinite(audio.duration) && initialTime < audio.duration - 2) {
+            audio.currentTime = initialTime;
+          }
+          if (Number.isFinite(audio.duration)) {
+            set({ durationSec: audio.duration });
+          }
+        };
+
         audio.ontimeupdate = () => {
           if (mySession !== sessionCounter) return;
+          const t = audio.currentTime;
+          let chIdx = get().activeSectionIndex;
+          if (chapters.length > 0) {
+            const found = chapters.findIndex((c) => t >= c.startSec && t < c.endSec);
+            if (found >= 0) chIdx = found;
+          }
           set({
-            currentTimeSec: audio.currentTime,
+            currentTimeSec: t,
+            activeSectionIndex: chIdx,
             durationSec: Number.isFinite(audio.duration) ? audio.duration : get().durationSec,
           });
+          // Throttle resume persistence every 3 seconds
+          if (Math.abs(t - lastSavedAt) >= 3) {
+            lastSavedAt = t;
+            const nextPos = { ...get().resumePositions, [resumeKey]: Math.floor(t) };
+            set({ resumePositions: nextPos });
+            saveJsonSafe(RESUME_AUDIO_KEY, nextPos);
+          }
         };
+
         audio.onended = () => {
           if (mySession !== sessionCounter) return;
+          // Clear resume position on completion
+          const nextPos = { ...get().resumePositions };
+          delete nextPos[resumeKey];
+          set({ resumePositions: nextPos });
+          saveJsonSafe(RESUME_AUDIO_KEY, nextPos);
+
           const q = get().queue;
           if (q.length > 0) {
             const [nextTrack, ...rest] = q;
             set({ queue: rest });
             get().playTrack(nextTrack, lang, 0);
           } else {
-            set({ status: 'idle', currentTimeSec: 0 });
+            set({ status: 'idle', currentTimeSec: 0, activeSectionIndex: 0 });
+            bindMediaSession(null, lang, 'none');
           }
         };
+
         audio.onerror = () => {
           if (mySession !== sessionCounter) return;
           set({
@@ -372,7 +597,10 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
                 ? 'មិនអាចផ្ទុកឯកសារសំឡេងបានទេ។'
                 : 'Unable to load prerecorded audio file.',
           });
+          bindMediaSession(track, lang, 'none');
         };
+
+        bindMediaSession(track, lang, 'playing');
 
         void audio.play().catch(() => {
           if (mySession !== sessionCounter) return;
@@ -387,10 +615,11 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         return;
       }
 
-      // 2. Fallback to Browser Web Speech Synthesis (honest Khmer availability check — NEVER silently substitute English!)
+      // 2. Fallback to Browser Web Speech Synthesis (NEVER silently substitute English for Khmer!)
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         set({
           currentTrack: track,
+          activePrerecordedAsset: null,
           audioLang: lang,
           playbackSource: 'none',
           status: 'error',
@@ -403,11 +632,12 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       if (lang === 'km' && !get().hasKhmerVoice) {
         set({
           currentTrack: track,
+          activePrerecordedAsset: null,
           audioLang: lang,
           playbackSource: 'none',
           status: 'error',
           errorMessage:
-            'កម្មវិធីរុករក ឬប្រព័ន្ធប្រតិបត្តិការនេះមិនទាន់មានសំឡេងភាសាខ្មែរ (km-KH) និងមិនទាន់មានឯកសារសំឡេងថតទុកទេ។ សូមប្តូរទៅស្តាប់ជាភាសាអង់គ្លេស ឬដំឡើងសំឡេងខ្មែរក្នុងប្រព័ន្ធ។',
+            'អត្ថបទនេះមិនទាន់មានឯកសារសំឡេងខ្មែរថតទុក និងកម្មវិធីរុករកមិនមានសំឡេងប្រព័ន្ធ (km-KH) ទេ។ សូមប្តូរទៅស្តាប់ជាភាសាអង់គ្លេស។',
           recentlyListened: nextRecent,
         });
         return;
@@ -415,15 +645,17 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
 
       const sections =
         lang === 'km'
-          ? (track.sectionsKm && track.sectionsKm.length > 0
-              ? track.sectionsKm
-              : splitIntoSections(track.textKm))
-          : (track.sectionsEn && track.sectionsEn.length > 0
-              ? track.sectionsEn
-              : splitIntoSections(track.textEn));
+          ? track.sectionsKm && track.sectionsKm.length > 0
+            ? track.sectionsKm
+            : splitIntoSections(track.textKm)
+          : track.sectionsEn && track.sectionsEn.length > 0
+            ? track.sectionsEn
+            : splitIntoSections(track.textEn);
 
       set({
         currentTrack: track,
+        activePrerecordedAsset: null,
+        activePronunciationId: null,
         audioLang: lang,
         playbackSource: 'speech-synthesis',
         status: 'playing',
@@ -446,15 +678,19 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     removeFromQueue: (articleId) =>
       set((s) => ({ queue: s.queue.filter((q) => q.articleId !== articleId) })),
 
+    clearQueue: () => set({ queue: [] }),
+
     pause: () => {
-      const { playbackSource, status } = get();
+      const { playbackSource, status, currentTrack, audioLang } = get();
       if (status !== 'playing') return;
       if (playbackSource === 'prerecorded' && activeAudioEl) {
         activeAudioEl.pause();
         set({ status: 'paused' });
+        bindMediaSession(currentTrack, audioLang, 'paused');
       } else if (playbackSource === 'speech-synthesis' && 'speechSynthesis' in window) {
         window.speechSynthesis.pause();
         set({ status: 'paused' });
+        bindMediaSession(currentTrack, audioLang, 'paused');
       }
     },
 
@@ -464,9 +700,11 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       if (playbackSource === 'prerecorded' && activeAudioEl) {
         void activeAudioEl.play().catch(() => {});
         set({ status: 'playing' });
+        bindMediaSession(currentTrack, audioLang, 'playing');
       } else if (playbackSource === 'speech-synthesis' && 'speechSynthesis' in window) {
         window.speechSynthesis.resume();
         set({ status: 'playing' });
+        bindMediaSession(currentTrack, audioLang, 'playing');
       } else if (currentTrack) {
         get().playTrack(currentTrack, audioLang, activeSectionIndex);
       }
@@ -479,13 +717,32 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         playbackSource: 'none',
         activeSectionIndex: 0,
         currentTimeSec: 0,
+        activePronunciationId: null,
         errorMessage: null,
       });
+      bindMediaSession(null, get().audioLang, 'none');
+    },
+
+    jumpToChapter: (chapterIndex) => {
+      const { playbackSource, activePrerecordedAsset, currentTrack, audioLang } = get();
+      if (!currentTrack) return;
+      if (playbackSource === 'prerecorded' && activeAudioEl && activePrerecordedAsset?.chapters?.[chapterIndex]) {
+        const ch = activePrerecordedAsset.chapters[chapterIndex];
+        activeAudioEl.currentTime = ch.startSec;
+        set({ currentTimeSec: ch.startSec, activeSectionIndex: chapterIndex });
+        if (get().status === 'paused') get().resume();
+      } else {
+        get().playTrack(currentTrack, audioLang, chapterIndex);
+      }
     },
 
     nextSection: () => {
-      const { currentTrack, audioLang, activeSectionIndex, totalSections } = get();
+      const { currentTrack, audioLang, activeSectionIndex, totalSections, playbackSource, activePrerecordedAsset } = get();
       if (!currentTrack) return;
+      if (playbackSource === 'prerecorded' && activePrerecordedAsset?.chapters && activeSectionIndex + 1 < activePrerecordedAsset.chapters.length) {
+        get().jumpToChapter(activeSectionIndex + 1);
+        return;
+      }
       if (activeSectionIndex + 1 < totalSections) {
         get().playTrack(currentTrack, audioLang, activeSectionIndex + 1);
       } else {
@@ -499,16 +756,27 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     },
 
     prevSection: () => {
-      const { currentTrack, audioLang, activeSectionIndex } = get();
+      const { currentTrack, audioLang, activeSectionIndex, playbackSource, activePrerecordedAsset } = get();
       if (!currentTrack) return;
+      if (playbackSource === 'prerecorded' && activePrerecordedAsset?.chapters && activeSectionIndex > 0) {
+        get().jumpToChapter(activeSectionIndex - 1);
+        return;
+      }
       const target = Math.max(0, activeSectionIndex - 1);
       get().playTrack(currentTrack, audioLang, target);
     },
 
     seekTo: (seconds) => {
       if (activeAudioEl && Number.isFinite(seconds)) {
-        activeAudioEl.currentTime = Math.max(0, seconds);
-        set({ currentTimeSec: activeAudioEl.currentTime });
+        const clamped = Math.max(0, Math.min(seconds, Number.isFinite(activeAudioEl.duration) ? activeAudioEl.duration : seconds));
+        activeAudioEl.currentTime = clamped;
+        set({ currentTimeSec: clamped });
+      }
+    },
+
+    skipBy: (deltaSeconds) => {
+      if (activeAudioEl && Number.isFinite(activeAudioEl.currentTime)) {
+        get().seekTo(activeAudioEl.currentTime + deltaSeconds);
       }
     },
 
@@ -517,6 +785,16 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       set({ audioLang: lang, errorMessage: null });
       if (currentTrack && (status === 'playing' || status === 'paused' || status === 'error')) {
         get().playTrack(currentTrack, lang, 0);
+      }
+    },
+
+    setPreferredVoice: (lang, voiceId) => {
+      const next = { ...get().preferredVoices, [lang]: voiceId };
+      set({ preferredVoices: next });
+      saveJsonSafe(VOICE_PREFS_KEY, next);
+      const { currentTrack, audioLang, status } = get();
+      if (currentTrack && audioLang === lang && (status === 'playing' || status === 'paused')) {
+        get().playTrack(currentTrack, lang, 0, voiceId);
       }
     },
 
@@ -532,10 +810,20 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     setVolume: (volume) => {
       set({ volume });
       if (activeAudioEl) activeAudioEl.volume = volume;
+      if (activePronEl) activePronEl.volume = volume;
     },
 
     setSelectedVoiceURI: (uri) => set({ selectedVoiceURI: uri }),
     setExpanded: (expanded) => set({ expanded }),
     setAutoScroll: (autoScroll) => set({ autoScroll }),
+
+    toggleSavedAudio: (articleId) => {
+      const cur = get().savedAudioIds;
+      const next = cur.includes(articleId)
+        ? cur.filter((x) => x !== articleId)
+        : [articleId, ...cur];
+      set({ savedAudioIds: next });
+      saveJsonSafe(SAVED_AUDIO_KEY, next);
+    },
   };
 });
