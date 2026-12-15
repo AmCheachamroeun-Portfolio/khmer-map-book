@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bookmark,
@@ -13,20 +13,45 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
-import { HISTORICAL_EVENTS } from '@/data/historical-events';
-import { KHMER_INSCRIPTIONS } from '@/data/khmer-inscriptions';
-import { DIGITAL_LIBRARY_CATALOG, LIBRARY_COLLECTIONS } from '@/data/library/catalog';
+import {
+  DIGITAL_LIBRARY_CATALOG,
+  LIBRARY_COLLECTIONS,
+  LIBRARY_OVERVIEW_COUNTS,
+} from '@/data/library/catalog';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
-import { DATA_SOURCES_LIST } from '@/data/sources';
-import { HistoricalGraphExplorer } from '@/features/library/HistoricalGraphExplorer';
-import { InscriptionsExplorer } from '@/features/library/InscriptionsExplorer';
-import { ResearchSourceExplorer } from '@/features/library/ResearchSourceExplorer';
 import type { LibraryCollectionId } from '@/schemas/library.schema';
 import { loadLibraryState, toggleSavedBook } from '@/services/libraryStorage';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { tText } from '@/utils/format';
+
+const HistoricalGraphExplorer = lazy(() =>
+  import('@/features/library/HistoricalGraphExplorer').then((m) => ({
+    default: m.HistoricalGraphExplorer,
+  })),
+);
+const InscriptionsExplorer = lazy(() =>
+  import('@/features/library/InscriptionsExplorer').then((m) => ({
+    default: m.InscriptionsExplorer,
+  })),
+);
+const ResearchSourceExplorer = lazy(() =>
+  import('@/features/library/ResearchSourceExplorer').then((m) => ({
+    default: m.ResearchSourceExplorer,
+  })),
+);
+
+const TabLoader = () => (
+  <div
+    role="status"
+    aria-live="polite"
+    className="py-12 text-center text-xs text-[var(--text-muted)]"
+  >
+    Loading section…
+  </div>
+);
 
 type LibraryTab = 'books' | 'graph' | 'inscriptions' | 'sources';
 
@@ -157,7 +182,7 @@ export function DigitalLibraryPage() {
               </div>
               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
                 <div className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
-                  {KHMER_INSCRIPTIONS.length}
+                  {LIBRARY_OVERVIEW_COUNTS.khmerInscriptions}
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)]">
                   {language === 'km' ? 'សិលាចារឹក CIK' : 'CIK Inscriptions'}
@@ -165,7 +190,7 @@ export function DigitalLibraryPage() {
               </div>
               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
                 <div className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
-                  {DATA_SOURCES_LIST.length}
+                  {LIBRARY_OVERVIEW_COUNTS.verifiedSources}
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)]">
                   {language === 'km' ? 'ប្រភពផ្ទៀងផ្ទាត់' : 'Verified Sources'}
@@ -474,8 +499,8 @@ export function DigitalLibraryPage() {
                   </div>
                   <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
                     {language === 'km'
-                      ? `${HISTORICAL_EVENTS.length} ព្រឹត្តិការណ៍ប្រវត្តិសាស្ត្រផ្ទៀងផ្ទាត់ ពី ៧១.០០០ ឆ្នាំមុន ដល់ឆ្នាំ ២០២៥`
-                      : `${HISTORICAL_EVENTS.length} Verified Historical Events — From 71,000 BP to 2025`}
+                      ? `${LIBRARY_OVERVIEW_COUNTS.historicalEvents} ព្រឹត្តិការណ៍ប្រវត្តិសាស្ត្រផ្ទៀងផ្ទាត់ ពី ៧១.០០០ ឆ្នាំមុន ដល់ឆ្នាំ ២០២៥`
+                      : `${LIBRARY_OVERVIEW_COUNTS.historicalEvents} Verified Historical Events — From 71,000 BP to 2025`}
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)]">
                     {language === 'km'
@@ -495,13 +520,31 @@ export function DigitalLibraryPage() {
         )}
 
         {/* TAB 2: HISTORICAL RELATIONSHIP GRAPH */}
-        {activeTab === 'graph' && <HistoricalGraphExplorer />}
+        {activeTab === 'graph' && (
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoader />}>
+              <HistoricalGraphExplorer />
+            </Suspense>
+          </ErrorBoundary>
+        )}
 
         {/* TAB 3: ANCIENT KHMER INSCRIPTIONS */}
-        {activeTab === 'inscriptions' && <InscriptionsExplorer />}
+        {activeTab === 'inscriptions' && (
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoader />}>
+              <InscriptionsExplorer />
+            </Suspense>
+          </ErrorBoundary>
+        )}
 
         {/* TAB 4: RESEARCH SOURCES */}
-        {activeTab === 'sources' && <ResearchSourceExplorer />}
+        {activeTab === 'sources' && (
+          <ErrorBoundary>
+            <Suspense fallback={<TabLoader />}>
+              <ResearchSourceExplorer />
+            </Suspense>
+          </ErrorBoundary>
+        )}
       </main>
     </div>
   );

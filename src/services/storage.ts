@@ -1,4 +1,5 @@
-import Dexie, { type Table } from 'dexie';
+import type Dexie from 'dexie';
+import type { Table } from 'dexie';
 import { z } from 'zod';
 import { UserCollectionSchema, type UserCollection } from '@/schemas/atlas.schema';
 import { ExplorationPlanSchema, type ExplorationPlan } from '@/schemas/experiences.schema';
@@ -141,33 +142,56 @@ export function clearLocalAtlasData(): void {
   } catch {
     // Ignore
   }
-  void atlasDb.collections.clear().catch(() => {});
-  void atlasDb.plans.clear().catch(() => {});
+  void getAtlasDb()
+    .then(async (db) => {
+      await db.collections.clear();
+      await db.plans.clear();
+    })
+    .catch(() => {});
 }
 
-class KhmerMapBookDB extends Dexie {
-  collections!: Table<UserCollection, string>;
-  plans!: Table<ExplorationPlan, string>;
+interface KhmerMapBookDBInstance extends Dexie {
+  collections: Table<UserCollection, string>;
+  plans: Table<ExplorationPlan, string>;
+}
 
-  constructor() {
-    super('KhmerMapBookDB');
-    this.version(1).stores({
-      collections: 'id, name, createdAt',
-    });
-    this.version(2).stores({
-      collections: 'id, name, createdAt',
-      plans: 'id, name, createdAt',
-    });
+let atlasDbPromise: Promise<KhmerMapBookDBInstance> | null = null;
+
+function getAtlasDb(): Promise<KhmerMapBookDBInstance> {
+  if (!atlasDbPromise) {
+    atlasDbPromise = import('dexie')
+      .then(({ default: DexieCtor }) => {
+        class KhmerMapBookDB extends DexieCtor {
+          collections!: Table<UserCollection, string>;
+          plans!: Table<ExplorationPlan, string>;
+
+          constructor() {
+            super('KhmerMapBookDB');
+            this.version(1).stores({
+              collections: 'id, name, createdAt',
+            });
+            this.version(2).stores({
+              collections: 'id, name, createdAt',
+              plans: 'id, name, createdAt',
+            });
+          }
+        }
+        return new KhmerMapBookDB() as KhmerMapBookDBInstance;
+      })
+      .catch((err) => {
+        atlasDbPromise = null;
+        throw err;
+      });
   }
+  return atlasDbPromise;
 }
-
-export const atlasDb = new KhmerMapBookDB();
 
 export async function syncCollectionsToIndexedDB(collections: UserCollection[]): Promise<void> {
   try {
-    await atlasDb.transaction('rw', atlasDb.collections, async () => {
-      await atlasDb.collections.clear();
-      if (collections.length > 0) await atlasDb.collections.bulkPut(collections);
+    const db = await getAtlasDb();
+    await db.transaction('rw', db.collections, async () => {
+      await db.collections.clear();
+      if (collections.length > 0) await db.collections.bulkPut(collections);
     });
   } catch {
     // Fallback to localStorage
@@ -176,9 +200,10 @@ export async function syncCollectionsToIndexedDB(collections: UserCollection[]):
 
 export async function syncPlansToIndexedDB(plans: ExplorationPlan[]): Promise<void> {
   try {
-    await atlasDb.transaction('rw', atlasDb.plans, async () => {
-      await atlasDb.plans.clear();
-      if (plans.length > 0) await atlasDb.plans.bulkPut(plans);
+    const db = await getAtlasDb();
+    await db.transaction('rw', db.plans, async () => {
+      await db.plans.clear();
+      if (plans.length > 0) await db.plans.bulkPut(plans);
     });
   } catch {
     // Fallback to localStorage

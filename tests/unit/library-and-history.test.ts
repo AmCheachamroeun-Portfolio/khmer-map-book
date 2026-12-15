@@ -3,8 +3,12 @@ import { HISTORICAL_EVENTS } from '@/data/historical-events';
 import { HISTORICAL_GRAPH_EDGES, HISTORICAL_GRAPH_NODES } from '@/data/historical-graph';
 import { KHMER_INSCRIPTIONS } from '@/data/khmer-inscriptions';
 import { GUIDED_LEARNING_PATHS } from '@/data/learning-paths';
-import { DIGITAL_LIBRARY_CATALOG, loadAllDigitalBooks } from '@/data/library/catalog';
-import { DATA_SOURCES } from '@/data/sources';
+import {
+  DIGITAL_LIBRARY_CATALOG,
+  LIBRARY_OVERVIEW_COUNTS,
+  loadAllDigitalBooks,
+} from '@/data/library/catalog';
+import { DATA_SOURCES, DATA_SOURCES_LIST } from '@/data/sources';
 import {
   DigitalBookSchema,
   HistoricalEventSchema,
@@ -118,5 +122,11 @@ describe('Khmer Digital Library, History, Inscriptions & Knowledge Graph', () =>
     expect(st.notes['book-angkor-wat::aw-origins-and-suryavarman-ii']?.text).toBe('Study Vishnu orientation');
     expect(st.prefs.fontSize).toBe('lg');
     expect(st.prefs.theme).toBe('sepia');
+  });
+
+  it('keeps lightweight LIBRARY_OVERVIEW_COUNTS synchronized with authoritative datasets', () => {
+    expect(LIBRARY_OVERVIEW_COUNTS.historicalEvents).toBe(HISTORICAL_EVENTS.length);
+    expect(LIBRARY_OVERVIEW_COUNTS.khmerInscriptions).toBe(KHMER_INSCRIPTIONS.length);
+    expect(LIBRARY_OVERVIEW_COUNTS.verifiedSources).toBe(DATA_SOURCES_LIST.length);
   });
 });

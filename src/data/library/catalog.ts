@@ -572,6 +572,17 @@ export const DIGITAL_LIBRARY_CATALOG: DigitalBookCatalogEntry[] = [
   },
 ];
 
+/**
+ * Lightweight summary counts for DigitalLibraryPage hero/banner metrics
+ * so the default Books tab does not eagerly bundle full events, inscriptions, or sources datasets.
+ * Kept strictly in sync by tests/unit/library-and-history.test.ts.
+ */
+export const LIBRARY_OVERVIEW_COUNTS = {
+  historicalEvents: 39,
+  khmerInscriptions: 12,
+  verifiedSources: 36,
+} as const;
+
 export const DIGITAL_LIBRARY_BY_ID: Record<string, DigitalBookCatalogEntry> = Object.fromEntries(
   DIGITAL_LIBRARY_CATALOG.map((b) => [b.id, b]),
 );

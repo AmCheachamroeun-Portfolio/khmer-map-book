@@ -1,9 +1,13 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PersistentAudioPlayer } from '@/components/PersistentAudioPlayer';
 import i18n from '@/locales/i18n';
-import { AtlasLayout } from '@/layouts/AtlasLayout';
 import { useAtlasStore } from '@/stores/useAtlasStore';
+
+const AtlasLayout = lazy(() =>
+  import('@/layouts/AtlasLayout').then((m) => ({ default: m.AtlasLayout })),
+);
 
 const MapBookReader = lazy(() =>
   import('@/features/map-book/MapBookReader').then((m) => ({ default: m.MapBookReader })),
@@ -63,9 +67,27 @@ function ThemeAndLocaleSync() {
 }
 
 const PageLoader = ({ label }: { label: string }) => (
-  <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
+  <div
+    role="status"
+    aria-live="polite"
+    className="flex min-h-dvh items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]"
+  >
     {label}
   </div>
+);
+
+function LazyRoute({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoader label={label} />}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
+
+const atlasElement = (
+  <LazyRoute label="Opening Khmer Map Book Atlas…">
+    <AtlasLayout />
+  </LazyRoute>
 );
 
 export function App() {
@@ -73,93 +95,93 @@ export function App() {
     <BrowserRouter>
       <ThemeAndLocaleSync />
       <Routes>
-        <Route path="/" element={<AtlasLayout />} />
-        <Route path="/geography" element={<AtlasLayout />} />
-        <Route path="/history" element={<AtlasLayout />} />
-        <Route path="/province/:id" element={<AtlasLayout />} />
-        <Route path="/landmark/:id" element={<AtlasLayout />} />
-        <Route path="/stories" element={<AtlasLayout />} />
-        <Route path="/stories/:id" element={<AtlasLayout />} />
-        <Route path="/journeys" element={<AtlasLayout />} />
-        <Route path="/tours" element={<AtlasLayout />} />
-        <Route path="/discover" element={<AtlasLayout />} />
-        <Route path="/learn" element={<AtlasLayout />} />
-        <Route path="/quiz" element={<AtlasLayout />} />
-        <Route path="/compare" element={<AtlasLayout />} />
-        <Route path="/timeline" element={<AtlasLayout />} />
-        <Route path="/layers" element={<AtlasLayout />} />
-        <Route path="/tools" element={<AtlasLayout />} />
-        <Route path="/collections" element={<AtlasLayout />} />
+        <Route path="/" element={atlasElement} />
+        <Route path="/geography" element={atlasElement} />
+        <Route path="/history" element={atlasElement} />
+        <Route path="/province/:id" element={atlasElement} />
+        <Route path="/landmark/:id" element={atlasElement} />
+        <Route path="/stories" element={atlasElement} />
+        <Route path="/stories/:id" element={atlasElement} />
+        <Route path="/journeys" element={atlasElement} />
+        <Route path="/tours" element={atlasElement} />
+        <Route path="/discover" element={atlasElement} />
+        <Route path="/learn" element={atlasElement} />
+        <Route path="/quiz" element={atlasElement} />
+        <Route path="/compare" element={atlasElement} />
+        <Route path="/timeline" element={atlasElement} />
+        <Route path="/layers" element={atlasElement} />
+        <Route path="/tools" element={atlasElement} />
+        <Route path="/collections" element={atlasElement} />
         <Route
           path="/museum"
           element={
-            <Suspense fallback={<PageLoader label="Opening Digital Heritage Museum…" />}>
+            <LazyRoute label="Opening Digital Heritage Museum…">
               <DigitalMuseumPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/museum/:id"
           element={
-            <Suspense fallback={<PageLoader label="Opening Digital Heritage Museum…" />}>
+            <LazyRoute label="Opening Digital Heritage Museum…">
               <DigitalMuseumPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/glossary"
           element={
-            <Suspense fallback={<PageLoader label="Opening Cultural & Geographic Glossary…" />}>
+            <LazyRoute label="Opening Cultural & Geographic Glossary…">
               <GlossaryPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/listen"
           element={
-            <Suspense fallback={<PageLoader label="Opening Cambodia Audiobook Library…" />}>
+            <LazyRoute label="Opening Cambodia Audiobook Library…">
               <AudioEncyclopediaPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/library"
           element={
-            <Suspense fallback={<PageLoader label="Opening Khmer Digital Library…" />}>
+            <LazyRoute label="Opening Khmer Digital Library…">
               <DigitalLibraryPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/library/:bookId"
           element={
-            <Suspense fallback={<PageLoader label="Opening Digital Book…" />}>
+            <LazyRoute label="Opening Digital Book…">
               <DigitalBookReaderPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/library/:bookId/:chapterId"
           element={
-            <Suspense fallback={<PageLoader label="Opening Digital Book Chapter…" />}>
+            <LazyRoute label="Opening Digital Book Chapter…">
               <DigitalBookReaderPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/book/province/:id"
           element={
-            <Suspense fallback={<PageLoader label="Opening Khmer Map Book…" />}>
+            <LazyRoute label="Opening Khmer Map Book…">
               <MapBookReader mode="province" />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route
           path="/book/landmark/:id"
           element={
-            <Suspense fallback={<PageLoader label="Opening Khmer Map Book…" />}>
+            <LazyRoute label="Opening Khmer Map Book…">
               <MapBookReader mode="landmark" />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />

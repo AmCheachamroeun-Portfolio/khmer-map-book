@@ -390,38 +390,47 @@ test.describe('Stage D — Live Cloudinary Integration Verification', () => {
   });
 
   test('handles Cloudinary image failures gracefully with bounded fallback, zero local fallback, and zero infinite retries', async ({
-    page,
+    browser,
   }) => {
-    const failedAttempts: string[] = [];
-    const localFallbacks: string[] = [];
+    // Isolate from Service Worker pass-through so Playwright's simulated Cloudinary failure
+    // reliably aborts image requests even when fast lazy-loaded pages hydrate after window.load.
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await context.newPage();
+    try {
+      const failedAttempts: string[] = [];
+      const localFallbacks: string[] = [];
 
-    await page.route('https://res.cloudinary.com/**', (route) => {
-      failedAttempts.push(route.request().url());
-      return route.abort('failed');
-    });
-    page.on('request', (req) => {
-      if (req.url().includes('/images/') && !req.url().includes('res.cloudinary.com')) {
-        localFallbacks.push(req.url());
-      }
-    });
+      await page.route('https://res.cloudinary.com/**', (route) => {
+        failedAttempts.push(route.request().url());
+        return route.abort('failed');
+      });
+      page.on('request', (req) => {
+        if (req.url().includes('/images/') && !req.url().includes('res.cloudinary.com')) {
+          localFallbacks.push(req.url());
+        }
+      });
 
-    await page.goto('/province/kampot', { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1500);
+      await page.goto('/province/kampot', { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1500);
 
-    const fallback = page.locator('[data-image-fallback="true"]').first();
-    await expect(fallback).toBeVisible();
-    const box = await fallback.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThan(80);
+      const fallback = page.locator('[data-image-fallback="true"]').first();
+      await expect(fallback).toBeVisible();
+      const box = await fallback.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThan(80);
 
-    const attemptsBeforeWait = failedAttempts.length;
-    await page.waitForTimeout(1500);
-    // Ensure zero infinite retry loop
-    expect(failedAttempts.length).toBe(attemptsBeforeWait);
-    expect(localFallbacks).toEqual([]);
-    console.log(
-      '[STAGE_D_FAILURE_FALLBACK]',
-      JSON.stringify({ boundedAttempts: failedAttempts.length, fallbackHeight: Math.round(box?.height ?? 0) }),
-    );
+      const attemptsBeforeWait = failedAttempts.length;
+      await page.waitForTimeout(1500);
+      // Ensure zero infinite retry loop
+      expect(failedAttempts.length).toBe(attemptsBeforeWait);
+      expect(failedAttempts.length).toBeGreaterThan(0);
+      expect(localFallbacks).toEqual([]);
+      console.log(
+        '[STAGE_D_FAILURE_FALLBACK]',
+        JSON.stringify({ boundedAttempts: failedAttempts.length, fallbackHeight: Math.round(box?.height ?? 0) }),
+      );
+    } finally {
+      await context.close();
+    }
   });
 
   test('handles slow 3G network conditions cleanly with preserved layout and successful Cloudinary load', async ({

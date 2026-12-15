@@ -15,20 +15,26 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-map': ['maplibre-gl'],
-          'vendor-three': ['three', '@react-three/fiber', '@react-three/drei'],
-          'vendor-charts': ['recharts'],
-          'vendor-i18n': ['i18next', 'react-i18next'],
-          'vendor-geo': [
-            '@turf/area',
-            '@turf/bbox',
-            '@turf/center',
-            '@turf/distance',
-            '@turf/length',
-            '@turf/helpers',
-          ],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          // Only isolate core framework/i18n/map libraries that do not pull shared
+          // helpers (like zustand/clsx) into async-only Three.js or Recharts chunks.
+          if (
+            id.includes('/node_modules/react/') ||
+            id.includes('/node_modules/react-dom/') ||
+            id.includes('/node_modules/react-router/') ||
+            id.includes('/node_modules/react-router-dom/') ||
+            id.includes('/node_modules/scheduler/')
+          ) {
+            return 'vendor-react';
+          }
+          if (id.includes('/node_modules/i18next/') || id.includes('/node_modules/react-i18next/')) {
+            return 'vendor-i18n';
+          }
+          if (id.includes('/node_modules/maplibre-gl/')) {
+            return 'vendor-map';
+          }
+          return undefined;
         },
       },
     },

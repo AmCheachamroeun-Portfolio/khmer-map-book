@@ -27,17 +27,42 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { getLandmarkById } from '@/data/landmarks';
 import { getProvinceById } from '@/data/provinces';
-import { CollectionsPanel } from '@/features/collections/CollectionsPanel';
-import { HistoricalTimelinePanel } from '@/features/history/HistoricalTimelinePanel';
-import { LandmarkDetailPanel } from '@/features/landmarks/LandmarkDetailPanel';
 import { CambodiaMap } from '@/features/map/CambodiaMap';
-import { LayersPanel } from '@/features/map/LayersPanel';
 import { NationalOverviewPanel } from '@/features/provinces/NationalOverviewPanel';
-import { ProvinceDetailPanel } from '@/features/provinces/ProvinceDetailPanel';
 import { GlobalSearch } from '@/features/search/GlobalSearch';
-import { GeographicToolsPanel } from '@/features/tools/GeographicToolsPanel';
 import { useAtlasStore, type SidebarTabId } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
+
+const CollectionsPanel = lazy(() =>
+  import('@/features/collections/CollectionsPanel').then((m) => ({
+    default: m.CollectionsPanel,
+  })),
+);
+const HistoricalTimelinePanel = lazy(() =>
+  import('@/features/history/HistoricalTimelinePanel').then((m) => ({
+    default: m.HistoricalTimelinePanel,
+  })),
+);
+const LandmarkDetailPanel = lazy(() =>
+  import('@/features/landmarks/LandmarkDetailPanel').then((m) => ({
+    default: m.LandmarkDetailPanel,
+  })),
+);
+const LayersPanel = lazy(() =>
+  import('@/features/map/LayersPanel').then((m) => ({
+    default: m.LayersPanel,
+  })),
+);
+const ProvinceDetailPanel = lazy(() =>
+  import('@/features/provinces/ProvinceDetailPanel').then((m) => ({
+    default: m.ProvinceDetailPanel,
+  })),
+);
+const GeographicToolsPanel = lazy(() =>
+  import('@/features/tools/GeographicToolsPanel').then((m) => ({
+    default: m.GeographicToolsPanel,
+  })),
+);
 
 const ProvinceComparisonPanel = lazy(() =>
   import('@/features/comparison/ProvinceComparisonPanel').then((m) => ({
@@ -276,8 +301,20 @@ export function AtlasLayout() {
         </Suspense>
       );
     }
-    if (activeSidebarTab === 'layers') return <LayersPanel />;
-    if (activeSidebarTab === 'timeline') return <HistoricalTimelinePanel />;
+    if (activeSidebarTab === 'layers') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <LayersPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'timeline') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <HistoricalTimelinePanel />
+        </Suspense>
+      );
+    }
     if (activeSidebarTab === 'compare') {
       return (
         <Suspense fallback={panelFallback}>
@@ -285,11 +322,35 @@ export function AtlasLayout() {
         </Suspense>
       );
     }
-    if (activeSidebarTab === 'tools') return <GeographicToolsPanel />;
-    if (activeSidebarTab === 'collections') return <CollectionsPanel />;
+    if (activeSidebarTab === 'tools') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <GeographicToolsPanel />
+        </Suspense>
+      );
+    }
+    if (activeSidebarTab === 'collections') {
+      return (
+        <Suspense fallback={panelFallback}>
+          <CollectionsPanel />
+        </Suspense>
+      );
+    }
 
-    if (activeLandmark) return <LandmarkDetailPanel landmark={activeLandmark} />;
-    if (activeProvince) return <ProvinceDetailPanel province={activeProvince} />;
+    if (activeLandmark) {
+      return (
+        <Suspense fallback={panelFallback}>
+          <LandmarkDetailPanel landmark={activeLandmark} />
+        </Suspense>
+      );
+    }
+    if (activeProvince) {
+      return (
+        <Suspense fallback={panelFallback}>
+          <ProvinceDetailPanel province={activeProvince} />
+        </Suspense>
+      );
+    }
     return <NationalOverviewPanel />;
   };
 

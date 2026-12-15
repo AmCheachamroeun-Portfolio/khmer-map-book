@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
   BookMarked,
   Clock,
   Landmark,
+  Loader2,
   Map as MapIcon,
   MapPin,
   Mountain,
@@ -14,9 +15,41 @@ import {
   X,
 } from 'lucide-react';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
-import { searchAtlas, type SearchItem } from '@/services/search';
+import type { GroupedSearchResults, SearchItem } from '@/services/search';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
+
+type SearchEngine = typeof import('@/services/search');
+
+const EMPTY_RESULTS: GroupedSearchResults = {
+  provinces: [],
+  landmarks: [],
+  stories: [],
+  artifacts: [],
+  districts: [],
+  geography: [],
+  history: [],
+  total: 0,
+};
+
+let searchEngineModule: SearchEngine | null = null;
+let searchEnginePromise: Promise<SearchEngine> | null = null;
+
+function loadSearchEngine(): Promise<SearchEngine> {
+  if (searchEngineModule) return Promise.resolve(searchEngineModule);
+  if (!searchEnginePromise) {
+    searchEnginePromise = import('@/services/search')
+      .then((mod) => {
+        searchEngineModule = mod;
+        return mod;
+      })
+      .catch((err) => {
+        searchEnginePromise = null;
+        throw err;
+      });
+  }
+  return searchEnginePromise;
+}
 
 export function GlobalSearch() {
   const { t } = useTranslation();
@@ -24,8 +57,30 @@ export function GlobalSearch() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [engineReady, setEngineReady] = useState(() => Boolean(searchEngineModule));
+  const [engineLoading, setEngineLoading] = useState(false);
+  const [engineError, setEngineError] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const ensureSearchLoaded = useCallback(() => {
+    if (searchEngineModule) {
+      setEngineReady(true);
+      setEngineError(false);
+      return;
+    }
+    setEngineLoading(true);
+    setEngineError(false);
+    void loadSearchEngine()
+      .then(() => {
+        setEngineReady(true);
+        setEngineLoading(false);
+      })
+      .catch(() => {
+        setEngineError(true);
+        setEngineLoading(false);
+      });
+  }, []);
 
   const language = useAtlasStore((s) => s.language);
   const recentSearches = useAtlasStore((s) => s.recentSearches);
@@ -34,7 +89,10 @@ export function GlobalSearch() {
   const requestCamera = useAtlasStore((s) => s.requestCamera);
   const selectDistrict = useAtlasStore((s) => s.selectDistrict);
 
-  const grouped = useMemo(() => searchAtlas(query, 5), [query]);
+  const grouped = useMemo(
+    () => (engineReady && searchEngineModule ? searchEngineModule.searchAtlas(query, 5) : EMPTY_RESULTS),
+    [query, engineReady],
+  );
   const flatItems = useMemo<SearchItem[]>(
     () => [
       ...grouped.provinces,
@@ -62,13 +120,14 @@ export function GlobalSearch() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        ensureSearchLoaded();
         inputRef.current?.focus();
         setOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [ensureSearchLoaded]);
 
   const handleSelect = (item: SearchItem) => {
     addRecentSearch(language === 'km' ? item.titleKm : item.titleEn);
@@ -127,8 +186,12 @@ export function GlobalSearch() {
           ref={inputRef}
           type="text"
           value={query}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            ensureSearchLoaded();
+            setOpen(true);
+          }}
           onChange={(e) => {
+            ensureSearchLoaded();
             setQuery(e.target.value);
             setActiveIndex(-1);
             setOpen(true);
@@ -195,6 +258,32 @@ export function GlobalSearch() {
               ) : (
                 <p className="px-1 py-2 text-xs text-[var(--text-muted)]">{t('search.tryHint')}</p>
               )}
+            </div>
+          ) : engineError ? (
+            <div className="px-3 py-4 text-center">
+              <p className="text-xs font-medium text-[var(--text-primary)]">
+                {language === 'km'
+                  ? 'មិនអាចផ្ទុកសន្ទស្សន៍ស្វែងរកបានទេ។'
+                  : 'Unable to load search index.'}
+              </p>
+              <button
+                type="button"
+                onClick={ensureSearchLoaded}
+                className="mt-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-forest)] hover:bg-[var(--bg-subtle)]"
+              >
+                {language === 'km' ? 'ព្យាយាមម្តងទៀត' : 'Try again'}
+              </button>
+            </div>
+          ) : engineLoading || !engineReady ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center justify-center gap-2 px-3 py-5 text-xs text-[var(--text-muted)]"
+            >
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>
+                {language === 'km' ? 'កំពុងផ្ទុកសន្ទស្សន៍ស្វែងរក…' : 'Loading search index…'}
+              </span>
             </div>
           ) : grouped.total === 0 ? (
             <div className="px-3 py-5 text-center">

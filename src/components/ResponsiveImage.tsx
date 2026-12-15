@@ -1,4 +1,4 @@
-import { useEffect, useState, type ImgHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
 import { ImageOff } from 'lucide-react';
 import {
   resolveImageResponsiveProps,
@@ -51,11 +51,16 @@ export function ResponsiveImage({
   const resolved = resolveImageResponsiveProps(src, preset, sizes);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const prevSrcRef = useRef(resolved.src);
 
-  // Reset state cleanly if the resolved image URL changes (e.g. navigating between landmarks/slides)
+  // Reset state cleanly ONLY when the resolved image URL actually changes (not on initial mount,
+  // where a fast network failure during lazy mount could otherwise be wiped back to false).
   useEffect(() => {
-    setLoaded(false);
-    setFailed(false);
+    if (prevSrcRef.current !== resolved.src) {
+      prevSrcRef.current = resolved.src;
+      setLoaded(false);
+      setFailed(false);
+    }
   }, [resolved.src]);
 
   if (failed || !resolved.src) {
