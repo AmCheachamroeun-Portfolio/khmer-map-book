@@ -393,6 +393,11 @@ async function runUpload() {
                 photographer: sanitizeContextValue(entry.attribution),
                 source: sanitizeContextValue(entry.sourceOrganization),
                 source_url: sanitizeContextValue(entry.sourceUrl),
+                ...(entry.licenseUrl && { license_url: sanitizeContextValue(entry.licenseUrl) }),
+                ...(entry.photographerUrl && { photographer_url: sanitizeContextValue(entry.photographerUrl) }),
+                ...(entry.capturedDate && { captured_date: entry.capturedDate }),
+                ...(entry.publishedDate && { published_date: entry.publishedDate }),
+                ...(entry.originalSha256 && { original_sha256: entry.originalSha256 }),
               },
             };
 

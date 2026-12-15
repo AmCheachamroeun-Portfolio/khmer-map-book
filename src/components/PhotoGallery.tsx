@@ -104,7 +104,10 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
                 width={photo.thumbWidth}
                 height={photo.thumbHeight}
                 className={cn(
-                  'w-full object-cover transition duration-500 group-hover:scale-[1.03]',
+                  'w-full transition duration-500',
+                  photo.width / photo.height < 1 || photo.width / photo.height > 2
+                    ? 'object-contain'
+                    : 'object-cover group-hover:scale-[1.03]',
                   variant === 'editorial'
                     ? 'aspect-[16/10]'
                     : idx === 0
@@ -117,9 +120,13 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
               </span>
             </button>
             <figcaption className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[11px] text-[var(--text-muted)]">
-              <span className="truncate">{photo.photographer}</span>
+              {photo.photographerUrl ? (
+                <a className="min-w-0 truncate underline" href={photo.photographerUrl} target="_blank" rel="noopener noreferrer">
+                  {photo.photographer}
+                </a>
+              ) : <span className="truncate">{photo.photographer}</span>}
               <a
-                href={photo.sourceUrl}
+                href={photo.licenseUrl || photo.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 font-medium text-[var(--text-secondary)] underline decoration-dotted hover:text-[var(--accent-bronze)]"
@@ -205,15 +212,24 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
                 {language === 'km' ? activePhoto.captionKm : activePhoto.captionEn}
               </p>
               <div className="flex flex-wrap items-center gap-3 text-white/70">
-                <span>Photo: {activePhoto.photographer}</span>
-                <span>License: {activePhoto.license}</span>
+                {activePhoto.photographerUrl ? (
+                  <a href={activePhoto.photographerUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                    {activePhoto.photographer}
+                  </a>
+                ) : <span>{activePhoto.photographer}</span>}
+                <a href={activePhoto.licenseUrl || activePhoto.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  {activePhoto.license}
+                </a>
+                {activePhoto.modifications && (
+                  <span>{language === 'km' ? activePhoto.modificationsKm ?? activePhoto.modifications : activePhoto.modifications}</span>
+                )}
                 <a
                   href={activePhoto.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[#c6ad8b] hover:underline"
                 >
-                  Wikimedia Commons <ExternalLink className="h-3 w-3" />
+                  {activePhoto.sourceOrganization} <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
             </div>

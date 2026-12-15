@@ -18,14 +18,14 @@ import {
 import { isCacheableOfflineUrl } from '@/services/offline';
 
 describe('Cloudinary Media Resolver, Thumbnail Mapping & ResponsiveImage', () => {
-  it('maps 100% of all 191 canonical assets and 185 thumbnails to khmer-map-book/ on df3cyznc', () => {
+  it('maps 100% of all 208 canonical assets and 202 thumbnails to khmer-map-book/ on df3cyznc', () => {
     const stats = getCloudinaryRuntimeStats();
     expect(stats.cloudName).toBe('df3cyznc');
     expect(stats.namespace).toBe('khmer-map-book');
-    expect(stats.canonicalCount).toBe(191);
-    expect(stats.thumbnailMappingCount).toBe(185);
+    expect(stats.canonicalCount).toBe(208);
+    expect(stats.thumbnailMappingCount).toBe(202);
 
-    // Every atlas photo + paired thumbnail (173)
+    // Every atlas photo + paired thumbnail (186)
     for (const ph of PHOTO_MANIFEST.photos) {
       const fullLookup = lookupCloudinaryAsset(ph.src);
       const thumbLookup = lookupCloudinaryAsset(ph.thumbSrc);

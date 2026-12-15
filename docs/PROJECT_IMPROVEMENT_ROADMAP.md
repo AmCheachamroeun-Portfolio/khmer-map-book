@@ -89,7 +89,7 @@
 - **Risks:** CSP must explicitly whitelist `res.cloudinary.com`, `tiles.openfreemap.org`, `server.arcgisonline.com`, `s3.amazonaws.com`, `fonts.googleapis.com`, `fonts.gstatic.com`, and `blob:` (for MapLibre workers) and be E2E-tested before deployment.
 - **Priority / Order:** **P1 — Task #5**.
 
-### H3. Media Metadata Cleanup & Photo Coverage Expansion (38 Photo-less Landmarks) — **TEXT AND RESEARCH COMPLETE (Stage I3)**
+### H3. Media Metadata Cleanup & Photo Coverage Expansion (38 Photo-less Landmarks) — **TEXT AND RESEARCH COMPLETE; 13 PHOTOS STAGED, UPLOAD PENDING (Stage I3, 2026-12-15)**
 - **Classification:** Verified content completeness & attribution hygiene gap (`AGENTS.md` Section 6).
 - **Current Problem:** 38/117 landmarks (`32.5%`) have zero dedicated photos (including Angkor Borei, Phimeanakas, Thommanon, Chau Say Tevoda, West Mebon, Ta Nei, Spean Praptos, Longvek Citadel, Prasat Ta Moan Thom); 5 manifest entries contain raw URLs or boilerplate in `photographer`; `photo-manifest.json` lacks `capturedDate` fields for freshness auditing.
 - **Supporting Evidence:** Programmatic dataset audit (`audit-datasets.ts`).
@@ -164,7 +164,8 @@
 - **Proposed Solution:** Compress `khmer-garuda-finial-12c.glb` via glTF-Transform Meshopt/Draco (`~60–75%` smaller), and add 3–5 verified open-licensed 360° panoramas (e.g., Angkor Wat courtyard, Bayon, Royal Palace) and 2–3 additional CC0 museum 3D scans (Minneapolis Institute of Art / Smithsonian / Sketchfab CC0) via the `khmer-map-book/museum/` Cloudinary pipeline.
 - **Complexity / Effort:** Medium · ~2–3 days.
 
-### O3. Contemporary 2024–2026 Photography Refresh Audit
+### O3. Contemporary 2024–2026 Photography Refresh Audit — **PARTIAL (Stage I3, 2026-12-15)**
+- **Progress:** four existing images were replaced with documented 2024–2025 alternatives (Wat Phnom, Ta Prohm, Siem Reap, Battambang) and one added (Phnom Penh market). Remaining outdated contemporary images (for example the 2016 Phnom Penh courthouse hero and several 2010–2019 fallbacks listed in the [ledger](I3_MEDIA_LEDGER.md)) await cleared 2024–2026 replacements. Staged images need `pnpm cloudinary:upload` on a machine that can reach Cloudinary.
 - **Context:** Once `capturedDate` metadata is backfilled (H3), systematically review contemporary provincial/city/infrastructure photos older than 2023 and upgrade to verified 2024–2026 open-licensed photography where higher-quality authentic replacements exist, while strictly preserving all 1866–1900 historical archives.
 - **Complexity / Effort:** Medium · ~2 days.
 

@@ -25,7 +25,6 @@ import type {
   AssetInventoryReport,
   CloudinaryManifestEntry,
   CloudinaryMigrationManifest,
-  InventoryAssetRecord,
   MediaKind,
   StorageDestination,
 } from './types.ts';
@@ -307,6 +306,19 @@ async function runInventory() {
   const codeFiles = collectSourceFileText();
   const existingManifestMap = loadExistingManifest();
 
+  const diskPaths = new Set(diskFiles);
+  const retainedAssets = [...existingManifestMap.values()].filter((entry) =>
+    !diskPaths.has(entry.originalLocalPath) &&
+    (entry.migrationStatus === 'uploaded' || entry.migrationStatus === 'skipped-existing') &&
+    entry.cloudinaryAssetId && entry.secureUrl,
+  );
+  const retainedPaths = new Set(retainedAssets.flatMap((entry) =>
+    entry.pairedThumbLocalPath ? [entry.originalLocalPath, entry.pairedThumbLocalPath] : [entry.originalLocalPath],
+  ));
+  const previousInventory = fs.existsSync(INVENTORY_JSON_PATH)
+    ? JSON.parse(fs.readFileSync(INVENTORY_JSON_PATH, 'utf-8')) as AssetInventoryReport
+    : undefined;
+
   // Build authoritative lookup maps for all known media datasets
   const photoByFullWebPath = new Map<string, (typeof PHOTO_MANIFEST.photos)[number]>();
   const photoByThumbWebPath = new Map<string, (typeof PHOTO_MANIFEST.photos)[number]>();
@@ -372,7 +384,7 @@ async function runInventory() {
   }
 
   // First pass: compute SHA-256 and file sizes for every media file on disk
-  const shaToFirstPath = new Map<string, string>();
+  const shaToFirstPath = new Map(retainedAssets.map((entry) => [entry.sha256, entry.originalLocalPath]));
   const shaGroups = new Map<string, string[]>();
   const fileMeta = new Map<
     string,
@@ -402,14 +414,19 @@ async function runInventory() {
     shaGroups.set(sha256, grp);
   }
 
-  const inventoryRecords: InventoryAssetRecord[] = [];
-  const manifestEntries: CloudinaryManifestEntry[] = [];
-  const usedPublicIds = new Map<string, string>(); // publicId -> sha256
+  const inventoryRecords = (previousInventory?.assets ?? []).filter((record) =>
+    retainedPaths.has(record.originalLocalPath) && !diskPaths.has(record.originalLocalPath),
+  );
+  const manifestEntries: CloudinaryManifestEntry[] = [...retainedAssets];
+  for (const record of inventoryRecords) {
+    const retained = existingManifestMap.get(record.originalLocalPath);
+    if (retained) record.migrationStatus = retained.migrationStatus;
+  }
+  const usedPublicIds = new Map([...existingManifestMap.values()].map((entry) => [entry.cloudinaryPublicId, entry.sha256])); // publicId -> sha256
   const canonicalPathToPublicId = new Map<string, string>();
   const licenseDiscrepancyNotes: string[] = [
     'src/data/heritage-expansion.ts#doc-stele-k449-palhal lists rightsStatus "CC BY-SA (see museum manifest)" while src/data/generated/museum-media.json & src/data/museum-artifacts.ts record "Public domain" (1926 EFEO plate).',
-    'src/data/heritage-expansion.ts#doc-thomson-angkor-1866 and doc-thomson-elephants-1866 list rightsStatus "Public Domain" while src/data/generated/historical-media.json records Wellcome Collection digitization license "CC BY 4.0". Manifest preserves "CC BY 4.0" attribution requirement.',
-    'Four Wikimedia Commons extmetadata photographer strings contain raw URLs (landmarks-kbal-spean-2, museum:naga-enthroned-buddha-12c, hist:angkor-wat-1866-thomson, hist:terrace-elephants-1866-thomson); attribution is preserved and flagged for optional cleanup.',
+    'The app photo datasets contain the current display credits and license links. Historical Cloudinary records retain the attribution captured at upload time.',
     'All 236 neural MP3 narration/audiobook tracks indexed in public/audio/manifest.json are tagged distributionRightsStatus: "dev-evaluation-only-review-before-redistribution" (Edge TTS) and are strictly excluded from automatic Cloudinary uploads.',
   ];
 
@@ -533,6 +550,10 @@ async function runInventory() {
         sourceOrganization: photoFull.sourceOrganization,
         attribution: photoFull.photographer,
         sourceUrl: photoFull.sourceUrl,
+        photographerUrl: photoFull.photographerUrl,
+        capturedDate: photoFull.capturedDate,
+        publishedDate: photoFull.publishedDate,
+        originalSha256: photoFull.originalSha256,
         license: photoFull.license,
         licenseUrl: photoFull.licenseUrl || null,
         licenseApproved,
@@ -1164,9 +1185,9 @@ async function runInventory() {
   }
 
   // Compute summary metrics
-  const imageRecords = inventoryRecords.filter((r) => r.mediaKind === 'image');
-  const canonicalContentImages = imageRecords.filter((r) => r.recommendedDestination === 'cloudinary');
-  const thumbDerivativeImages = imageRecords.filter((r) => r.recommendedDestination === 'derivative-skip');
+  const onDiskInventory = inventoryRecords.filter((record) => diskPaths.has(record.originalLocalPath));
+  const imageRecords = onDiskInventory.filter((r) => r.mediaKind === 'image');
+  const thumbDerivativeImages = inventoryRecords.filter((r) => r.recommendedDestination === 'derivative-skip');
   const brandImages = imageRecords.filter((r) => r.category === 'branding');
   const audioOnDisk = inventoryRecords.filter((r) => r.mediaKind === 'audio');
   const videoOnDisk = inventoryRecords.filter((r) => r.mediaKind === 'video');
@@ -1175,7 +1196,7 @@ async function runInventory() {
   const rawModels = modelsOnDisk.filter((r) => r.subCategory === 'raw-pipeline-source');
   const pdfOnDisk = inventoryRecords.filter((r) => r.mediaKind === 'document');
 
-  const sumBytes = (arr: InventoryAssetRecord[]) => arr.reduce((s, r) => s + r.fileSizeBytes, 0);
+  const sumBytes = (arr: { fileSizeBytes: number }[]) => arr.reduce((s, r) => s + r.fileSizeBytes, 0);
 
   const byCategory: Record<string, { files: number; bytes: number }> = {};
   const byDestination: Record<string, { files: number; bytes: number }> = {};
@@ -1211,9 +1232,9 @@ async function runInventory() {
     0,
   );
 
-  const potentiallyUnused = inventoryRecords.filter((r) => r.usageStatus === 'unreferenced');
+  const potentiallyUnused = onDiskInventory.filter((r) => r.usageStatus === 'unreferenced');
 
-  const migratedCanonicalBytes = sumBytes(canonicalContentImages);
+  const migratedCanonicalBytes = sumBytes(manifestEntries);
   const eliminatedThumbBytes = sumBytes(thumbDerivativeImages);
   const totalStageEReductionBytes = migratedCanonicalBytes + eliminatedThumbBytes;
 
@@ -1261,12 +1282,12 @@ async function runInventory() {
     projectNamespace: PROJECT_NAMESPACE,
     reservedPortfolioNamespace: RESERVED_PORTFOLIO_NAMESPACE,
     summary: {
-      totalDiskMediaFiles: inventoryRecords.length,
-      totalDiskMediaBytes: sumBytes(inventoryRecords),
+      totalDiskMediaFiles: onDiskInventory.length,
+      totalDiskMediaBytes: sumBytes(onDiskInventory),
       images: {
         totalFiles: imageRecords.length,
         totalBytes: sumBytes(imageRecords),
-        canonicalContentFiles: canonicalContentImages.length,
+        canonicalContentFiles: manifestEntries.length,
         canonicalContentBytes: migratedCanonicalBytes,
         thumbnailDerivativeFiles: thumbDerivativeImages.length,
         thumbnailDerivativeBytes: eliminatedThumbBytes,
@@ -1321,12 +1342,11 @@ async function runInventory() {
         discrepancyNotes: licenseDiscrepancyNotes,
       },
       estimatedSavings: {
-        migratedCanonicalFiles: canonicalContentImages.length,
+        migratedCanonicalFiles: manifestEntries.length,
         migratedCanonicalBytes,
         eliminatedThumbnailFiles: thumbDerivativeImages.length,
         eliminatedThumbnailBytes: eliminatedThumbBytes,
-        totalLocalImageFilesRemovedInStageE:
-          canonicalContentImages.length + thumbDerivativeImages.length,
+        totalLocalImageFilesRemovedInStageE: retainedPaths.size,
         totalLocalStorageReductionBytes: totalStageEReductionBytes,
         estimatedProductionBuildReductionBytes: totalStageEReductionBytes,
       },
@@ -1350,7 +1370,7 @@ async function runInventory() {
   console.log('=== Khmer Map Book — Cloudinary Asset Inventory Complete ===');
   console.log(`Total media files on disk:       ${inventoryReport.summary.totalDiskMediaFiles} (${formatBytes(inventoryReport.summary.totalDiskMediaBytes)} / ${formatMbDecimal(inventoryReport.summary.totalDiskMediaBytes)})`);
   console.log(`  Images (all):                  ${imageRecords.length} (${formatBytes(sumBytes(imageRecords))})`);
-  console.log(`    Canonical for Cloudinary:    ${canonicalContentImages.length} (${formatBytes(migratedCanonicalBytes)})`);
+  console.log(`    Canonical for Cloudinary:    ${manifestEntries.length} (${formatBytes(migratedCanonicalBytes)})`);
   console.log(`    Pre-gen -thumb derivatives:  ${thumbDerivativeImages.length} (${formatBytes(eliminatedThumbBytes)})`);
   console.log(`    Local brand assets (keep):   ${brandImages.length} (${formatBytes(sumBytes(brandImages))})`);
   console.log(`  3D models on disk:             ${modelsOnDisk.length} (${formatBytes(sumBytes(modelsOnDisk))}) [1 runtime .glb + 1 raw .stl]`);
@@ -1358,7 +1378,7 @@ async function runInventory() {
   console.log(`  Video / PDF on disk:           ${videoOnDisk.length} video / ${pdfOnDisk.length} PDF`);
   console.log(`Exact SHA-256 duplicate groups:  ${exactDupGroups.length}`);
   console.log(`Potentially unused on disk:      ${potentiallyUnused.length} (${formatBytes(sumBytes(potentiallyUnused))})`);
-  console.log(`Stage E reclaimable images:      ${canonicalContentImages.length + thumbDerivativeImages.length} files (${formatBytes(totalStageEReductionBytes)} / ${formatMbDecimal(totalStageEReductionBytes)})`);
+  console.log(`Stage E reclaimable images:      ${manifestEntries.length + thumbDerivativeImages.length} files (${formatBytes(totalStageEReductionBytes)} / ${formatMbDecimal(totalStageEReductionBytes)})`);
   console.log('\nCloudinary Folder Distribution (8 active folders, 0 empty folders):');
   for (const [folder, stats] of Object.entries(manifest.summary.byFolder)) {
     console.log(`  ${folder.padEnd(56)} ${String(stats.count).padStart(3)} files  ${formatBytes(stats.bytes).padStart(10)}`);

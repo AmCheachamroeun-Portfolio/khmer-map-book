@@ -39,7 +39,7 @@ import { KHMER_INSCRIPTIONS } from '../../src/data/khmer-inscriptions.ts';
 import { LANDMARKS, LANDMARKS_BY_ID } from '../../src/data/landmarks.ts';
 import { GUIDED_LEARNING_PATHS } from '../../src/data/learning-paths.ts';
 import { loadAllDigitalBooks } from '../../src/data/library/catalog.ts';
-import { MODEL_MANIFEST, PANORAMA_MANIFEST, PHOTO_MANIFEST } from '../../src/data/media.ts';
+import { MODEL_MANIFEST, PANORAMA_MANIFEST, PHOTO_MANIFEST, getLandmarkPhotos } from '../../src/data/media.ts';
 import { lookupCloudinaryAsset } from '../../src/services/mediaResolver.ts';
 import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '../../src/data/museum-artifacts.ts';
 import { PHYSICAL_FEATURES } from '../../src/data/physical-geography.ts';
@@ -524,6 +524,8 @@ const report = {
       tentativeList: UNESCO_HERITAGE_ENTRIES.filter((u) => u.recognitionType === 'tentative-list').length,
     },
     verifiedPhotos: PHOTO_MANIFEST.photos.length,
+    landmarksWithPhotos: LANDMARKS.filter((l) => getLandmarkPhotos(l.id).length > 0).length,
+    landmarksTotal: LANDMARKS.length,
     licensed3dModels: MODEL_MANIFEST.models.length,
     museumArtifacts: MUSEUM_ARTIFACTS.length,
     storyMaps: STORY_MAPS.length,
@@ -607,6 +609,7 @@ Generated: **${report.generatedAt}**
 | 360° Panoramas | **${report.inventory.panoramas360}** |
 | Licensed 3D Heritage Models | **${report.inventory.licensed3dModels}** |
 | Verified Wikimedia Photographs | **${report.inventory.verifiedPhotos}** |
+| Landmarks with a dedicated photograph | **${report.inventory.landmarksWithPhotos}** / ${report.inventory.landmarksTotal} |
 | Bilingual Glossary Terms | **${report.inventory.glossaryTerms}** |
 | Digital Library Books / Chapters | **${report.inventory.digitalBooks}** books · **${report.inventory.digitalBookChapters}** chapters |
 | Verified Historical Events | **${report.inventory.historicalEvents}** chronological events |

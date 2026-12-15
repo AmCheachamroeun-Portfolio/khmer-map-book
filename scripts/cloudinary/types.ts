@@ -80,6 +80,10 @@ export interface CloudinaryManifestEntry {
   sourceOrganization: string | null;
   attribution: string | null;
   sourceUrl: string | null;
+  photographerUrl?: string;
+  capturedDate?: string;
+  publishedDate?: string;
+  originalSha256?: string;
   license: string;
   licenseUrl: string | null;
   licenseApproved: boolean;

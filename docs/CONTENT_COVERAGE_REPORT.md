@@ -35,7 +35,8 @@ Generated: **2026-12-15**
 | Historical Then & Now Comparisons | **3** |
 | 360° Panoramas | **1** |
 | Licensed 3D Heritage Models | **1** |
-| Verified Wikimedia Photographs | **173** |
+| Verified Wikimedia Photographs | **186** |
+| Landmarks with a dedicated photograph | **92** / 117 |
 | Bilingual Glossary Terms | **44** |
 | Digital Library Books / Chapters | **16** books · **40** chapters |
 | Verified Historical Events | **39** chronological events |

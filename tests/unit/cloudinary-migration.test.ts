@@ -108,7 +108,10 @@ describe('Khmer Map Book — Cloudinary Namespace Isolation & Manifest Integrity
     expect(manifest.projectNamespace).toBe('khmer-map-book');
     expect(manifest.reservedPortfolioNamespace).toBe('portfolio/khmer-map-book');
     expect(manifest.assetPrefix).toBe('kmb-');
-    expect(manifest.assets.length).toBe(191);
+    // 191 images were uploaded in Stage B; Stage I3 adds staged photographs (planned until uploaded).
+    const settled = manifest.assets.filter((a) => a.migrationStatus === 'uploaded' || a.migrationStatus === 'skipped-existing');
+    expect(settled.length).toBeGreaterThanOrEqual(191);
+    expect(manifest.assets.length).toBeGreaterThanOrEqual(191);
 
     const expectedFolders = [
       'khmer-map-book/geography/landscapes',

@@ -36,8 +36,20 @@ export function getProvincePhotos(provinceId: string): PhotoEntry[] {
   return photosByEntity.get(`provinces:${provinceId}`) ?? [];
 }
 
+/**
+ * Registry records that describe the same physical site as another record share that record's
+ * photographs instead of duplicating image files (the data validator forbids duplicate hashes).
+ * `prasat-ta-prohm-bati` and `tonle-bati` are two entries for Ta Prohm at Tonle Bati, Takeo.
+ */
+export const LANDMARK_PHOTO_ALIASES: Readonly<Record<string, string>> = {
+  'prasat-ta-prohm-bati': 'tonle-bati',
+};
+
 export function getLandmarkPhotos(landmarkId: string): PhotoEntry[] {
-  return photosByEntity.get(`landmarks:${landmarkId}`) ?? [];
+  const own = photosByEntity.get(`landmarks:${landmarkId}`);
+  if (own) return own;
+  const alias = LANDMARK_PHOTO_ALIASES[landmarkId];
+  return (alias && photosByEntity.get(`landmarks:${alias}`)) || [];
 }
 
 export function getLeadPhoto(landmarkId?: string, provinceId?: string): PhotoEntry | undefined {

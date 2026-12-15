@@ -39,21 +39,21 @@ function runReport() {
   lines.push('> No credentials are stored in this document or any generated JSON manifest.');
   lines.push('');
 
-  lines.push('## 1. Storage Summary (Measured from Disk)');
+  lines.push('## 1. Local Storage and Cloudinary Inventory');
   lines.push('');
-  lines.push('| Media Category | Files on Disk | Disk Size (MiB) | Disk Size (Decimal MB) | Disposition |');
+  lines.push('| Media Category | Files | Size | Decimal Size | Disposition |');
   lines.push('| --- | ---: | ---: | ---: | --- |');
   lines.push(
-    `| **Canonical Content Images (Cloudinary Candidates)** | **${s.images.canonicalContentFiles}** | **${formatBytes(s.images.canonicalContentBytes)}** | **${formatMbDecimal(s.images.canonicalContentBytes)}** | Migrate to Cloudinary (Stage B) |`,
+    `| **Canonical Content Images (Cloudinary Manifest)** | **${s.images.canonicalContentFiles}** | **${formatBytes(s.images.canonicalContentBytes)}** | **${formatMbDecimal(s.images.canonicalContentBytes)}** | Includes uploaded images and any staged candidates |`,
   );
   lines.push(
-    `| Pre-generated \`-thumb.webp\` Derivatives | ${s.images.thumbnailDerivativeFiles} | ${formatBytes(s.images.thumbnailDerivativeBytes)} | ${formatMbDecimal(s.images.thumbnailDerivativeBytes)} | Skip upload; use Cloudinary transforms; remove in Stage E |`,
+    `| Pre-generated \`-thumb.webp\` Derivatives | ${s.images.thumbnailDerivativeFiles} | ${formatBytes(s.images.thumbnailDerivativeBytes)} | ${formatMbDecimal(s.images.thumbnailDerivativeBytes)} | Historical local derivatives represented by Cloudinary transforms |`,
   );
   lines.push(
     `| Local Brand / Favicon / PWA / OG Assets (\`public/brand/\`) | ${s.images.brandFiles} | ${formatBytes(s.images.brandBytes)} | ${formatMbDecimal(s.images.brandBytes)} | **Keep Local** |`,
   );
   lines.push(
-    `| **Subtotal — All Local Images** | **${s.images.totalFiles}** | **${formatBytes(s.images.totalBytes)}** | **${formatMbDecimal(s.images.totalBytes)}** | 191 migrate / 185 transform-replaced / 11 keep local |`,
+    `| **Subtotal — All Local Images** | **${s.images.totalFiles}** | **${formatBytes(s.images.totalBytes)}** | **${formatMbDecimal(s.images.totalBytes)}** | Measured from disk |`,
   );
   lines.push(
     `| 3D Runtime Model (\`public/models/*.glb\`) | ${s.models3d.runtimeFiles} | ${formatBytes(s.models3d.runtimeBytes)} | ${formatMbDecimal(s.models3d.runtimeBytes)} | Separate evaluation (recommend keep local) |`,
@@ -71,7 +71,7 @@ function runReport() {
     `| PDF Documents | ${s.documentsPdf.totalFiles} | ${formatBytes(s.documentsPdf.totalBytes)} | ${formatMbDecimal(s.documentsPdf.totalBytes)} | None present |`,
   );
   lines.push(
-    `| **Grand Total (All Media Files on Disk)** | **${s.totalDiskMediaFiles}** | **${formatBytes(s.totalDiskMediaBytes)}** | **${formatMbDecimal(s.totalDiskMediaBytes)}** | Stage E frees **${s.estimatedSavings.totalLocalImageFilesRemovedInStageE} files (${formatBytes(s.estimatedSavings.totalLocalStorageReductionBytes)})** |`,
+    `| **Grand Total (All Media Files on Disk)** | **${s.totalDiskMediaFiles}** | **${formatBytes(s.totalDiskMediaBytes)}** | **${formatMbDecimal(s.totalDiskMediaBytes)}** | Measured from disk |`,
   );
   lines.push('');
 
@@ -116,7 +116,7 @@ function runReport() {
   }
   lines.push('');
 
-  lines.push('## 4. Licensing Summary (191 Canonical Images)');
+  lines.push(`## 4. Licensing Summary (${manifest.assets.length} Canonical Images)`);
   lines.push('');
   lines.push('| License | Canonical Images | Approved for Automated Upload |');
   lines.push('| --- | ---: | --- |');
@@ -131,7 +131,7 @@ function runReport() {
   }
   lines.push('');
 
-  lines.push('## 5. Complete Local-to-Cloudinary Public ID Mapping (191 Canonical Assets)');
+  lines.push(`## 5. Complete Local-to-Cloudinary Public ID Mapping (${manifest.assets.length} Canonical Assets)`);
   lines.push('');
   lines.push(
     '| # | Original Local Path | Cloudinary Public ID | Dimensions | Size | License | Status |',
