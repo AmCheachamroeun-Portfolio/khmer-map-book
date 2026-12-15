@@ -1,0 +1,134 @@
+# Khmer Map Book — Cloudinary Asset Migration Plan
+
+Last updated: **2026-12-15**  
+Branch: `main` (Baseline commit: `f24d527`)  
+Cloudinary Cloud Name: `df3cyznc` (`Free` plan, `dynamic` folder mode)  
+Project Namespace: `portfolio/khmer-map-book/`
+
+---
+
+## 1. Objectives & Scope
+
+Migrate Khmer Map Book's verified open-licensed content photography, museum plates, historical archival photographs, and 360° cubemap faces from `public/images/` to Cloudinary while preserving every existing feature, layout, attribution link, bilingual experience (`en` / `km`), and offline capability.
+
+### Migration Scope Decision
+
+| Asset Group | Files on Disk | Size on Disk | Decision | Rationale |
+| --- | ---: | ---: | --- | --- |
+| **Canonical Atlas Photos** (25 provinces + 131 landmarks) | 173 | 56.11 MiB | **Migrate to Cloudinary** | Open-licensed Wikimedia Commons photography (`CC0` / `PD` / `CC BY` / `CC BY-SA`). |
+| **Canonical Museum Plates & Epigraphy** (`public/images/museum/`) | 8 | 2.16 MiB | **Migrate to Cloudinary** | Open-access museum plates & EFEO inscription rubbing (`CC0` / `PD` / `CC BY-SA`). |
+| **Canonical Historical Archives** (`public/images/historical/`) | 4 | 831.9 KiB | **Migrate to Cloudinary** | Authentic 1866–1900 archival prints (`CC0` / `PD` / `CC BY 4.0`). |
+| **360° Cubemap Panorama Faces** (`public/images/panoramas/`) | 6 | 1.04 MiB | **Migrate to Cloudinary** | 6× 1024×1024 CC0 cubemap faces; delivered uncropped with CORS for Three.js. |
+| **Pre-generated `-thumb.webp` Derivatives** | 185 | 10.81 MiB | **Skip Upload; Remove in Stage E** | Replaced dynamically by Cloudinary width transformations (`w_480`/`w_640,c_limit,f_auto,q_auto`). |
+| **Brand / Favicon / PWA / OG Assets** (`public/brand/`) | 11 | 105.6 KiB | **Keep Local** | Tiny shell/favicon/manifest/OG assets precached by `public/sw.js`. |
+| **GeoJSON & JSON Datasets** (`public/geo/`, `src/data/`) | — | ~1.0 MiB | **Keep Local** | Required for map rendering, Zod validation, and offline app operation. |
+| **3D Heritage Model** (`public/models/khmer-garuda-finial-12c.glb`) | 1 | 1.47 MiB | **Separate Evaluation (Recommend Keep Local)** | Lazy-loaded only on 3D tab; binary `.glb` on Cloudinary requires `raw` resource type and adds bandwidth credit cost for minimal local savings. |
+| **Raw 3D Pipeline Source** (`scripts/collect-data/raw/*.stl`) | 1 | 3.05 MiB | **Keep Out of Cloudinary** | Offline build input only; never copied to `dist/`. |
+| **Neural Audio MP3s** (`public/audio/manifest.json`) | 0 on disk (236 indexed) | 59.74 MiB when generated | **Exclude (Licensing + Free Plan)** | All 236 Edge TTS tracks are tagged `dev-evaluation-only-review-before-redistribution` and already gitignored (`public/audio/**/*.mp3`). |
+
+---
+
+## 2. Cloudinary Folder Structure & Naming Convention
+
+### Verified Account Folder Mode
+
+Queried live via `cloudinary.api.config({ settings: true })`:
+- **`folder_mode: "dynamic"`**
+- Existing sibling projects under `portfolio/`: `cashcompass`, `resumecraft`, `school-management-system`, `stack-board` (untouched).
+- Existing resources under `portfolio/khmer-map-book/`: **0**.
+
+Because the account uses **Dynamic Folder Mode**, every upload passes BOTH:
+- `asset_folder`: places the asset in the Media Library hierarchy under `portfolio/khmer-map-book/<subfolder>`
+- `public_id`: `portfolio/khmer-map-book/<subfolder>/kmb-<category>-<subject>-<variant>` (isolates delivery URLs)
+- `display_name`: `kmb-<category>-<subject>-<variant>`
+- `overwrite: false`, `unique_filename: false`, `use_filename: false`
+
+### Active Subfolders (8 Folders — Zero Empty Folders)
+
+```text
+portfolio/
+└── khmer-map-book/
+    ├── geography/
+    │   ├── provinces/          (42 assets, 7.94 MiB)   kmb-province-{id}-{nn}
+    │   └── landscapes/         (37 assets, 10.28 MiB)  kmb-landscape-{id}-{nn}
+    ├── heritage/
+    │   ├── temples/            (60 assets, 26.75 MiB)  kmb-temple-{id}-{variant}
+    │   ├── landmarks/          (34 assets, 10.14 MiB)  kmb-landmark-{id}-{nn}
+    │   └── inscriptions/       (1 asset,   1.14 MiB)   kmb-inscription-{slug}
+    ├── history/
+    │   └── archive/            (4 assets,  831.9 KiB)  kmb-history-{slug}
+    └── museum/
+        ├── artifacts/          (7 assets,  1.02 MiB)   kmb-museum-{slug}
+        └── panoramas/          (6 assets,  1.04 MiB)   kmb-panorama-{site}-{face}
+```
+
+Future namespace `portfolio/khmer-map-book/showcase/` is reserved for portfolio presentation media only and is NOT created during this migration.
+
+---
+
+## 3. Free Plan Capacity & Resource Budget
+
+Measured live from `cloudinary.api.usage()` (last updated `2026-12-14`):
+- **Plan:** Free (`25.00` monthly credits; 1 credit = 1 GB storage, 1 GB bandwidth, or 1,000 transformations)
+- **Current Usage:** `1.67 / 25.00` credits (`6.68%`), `61.13 MiB` storage, `81.46 MiB` bandwidth, `1,530` transformations, `110` original + `404` derived objects
+- **Upload Limits:** Image max `10.00 MiB` (`25 MP`), Raw max `10.00 MiB`, Video max `100.00 MiB`
+- **Khmer Map Book Upload Footprint:** `191` canonical WebP images = **`59.12 MiB` (`61.99 MB`)**
+  - Largest single image: `1.14 MiB` (`public/images/museum/palhal-old-khmer-stele-k449.webp`) — **11.4%** of the 10 MiB limit
+  - Highest pixel count: `3.48 MP` — **13.9%** of the 25 MP limit
+  - Projected account storage after Stage B: `~120.25 MiB` (`~0.12` storage credits/month; `+0.06` delta)
+  - Estimated transformation warm-up (controlled width ladder): `~573` initial derived variants (`~0.57` credits once)
+- **Verdict:** All 191 canonical images fit comfortably inside the Free plan with ~23+ monthly credits remaining; no phased subsetting or paid upgrade is required.
+
+---
+
+## 4. Stage C — Image Delivery Architecture (Planned)
+
+### Centralized Delivery (`src/services/mediaResolver.ts`)
+
+Extend the existing `src/services/mediaResolver.ts` (zero backend, zero upload credentials at runtime) with:
+- Manifest-backed lookup from `src/data/generated/cloudinary-manifest.json` keyed by `publicWebPath` (covering both full `src` and legacy `thumbSrc` lookups).
+- Deterministic Cloudinary delivery URL builder:
+  `https://res.cloudinary.com/df3cyznc/image/upload/f_auto,q_auto,c_limit,w_{width}/v{version}/{public_id}`
+- **Controlled Width Ladder** (minimizes transformation credits):
+  | Usage Preset | Target Width | Transform Mode |
+  | --- | ---: | --- |
+  | `thumbnail` (map popup, search result) | `200px` | `c_limit,w_200,f_auto,q_auto` |
+  | `book-cover` (library & audiobook cards) | `400px` | `c_limit,w_400,f_auto,q_auto` |
+  | `landmark-card` (panel cards, gallery grid) | `480px` | `c_limit,w_480,f_auto,q_auto` |
+  | `province-card` (overview cards, quiz, journey) | `640px` | `c_limit,w_640,f_auto,q_auto` |
+  | `detail` (editorial view, lightbox, museum, history) | `1200px` | `c_limit,w_1200,f_auto,q_auto` |
+  | `hero` (large hero banners) | `1920px` (capped at original width via `c_limit`) | `c_limit,w_1920,f_auto,q_auto` |
+  | `panorama-face` (360° cubemap faces) | Original `1024×1024` | `f_auto,q_auto` (no resize/crop) |
+- **No Destructive Cropping:** Always use `c_limit` (never `c_fill`/`c_crop`) for historical archival photos, ancient inscriptions, museum artifacts, and cubemap faces so original proportions and edges are 100% preserved.
+- **Responsive Attributes & Fallbacks:** Reusable `<CloudinaryImage />` (or helper consumed by `PhotoGallery`, `DigitalMuseumPage`, `ThenAndNowSlider`, `HistoryHeritagePanel`, `MapBookReader`, `ProvinceDetailPanel`, `LandmarkDetailPanel`, `NationalOverviewPanel`, `DigitalLibraryPage`, `DigitalBookReaderPage`, `AudioEncyclopediaPage`, `StoryMapsPanel`, `GuidedToursPanel`, `DiscoverPanel`, `VirtualJourneyPanel`, `CambodiaQuizPanel`, `ArchitectureExplorer`, `DailyDiscoveryCard`, `GlobalSearch`, and `CambodiaMap` popup HTML) supporting `srcSet`, `sizes`, `loading="lazy"` / `eager`, explicit `width`/`height` aspect ratios, dark/light-aware loading placeholder, and graceful fallback on error.
+
+### Offline & Service Worker Updates (Stage C)
+
+Currently:
+- `src/services/offline.ts` line 44 filters `item.urls.filter((u) => u.startsWith('/'))`, which would skip `https://res.cloudinary.com/df3cyznc/...` URLs!
+- `public/sw.js` line 46 ignores all cross-origin requests (`if (url.origin !== self.location.origin) return;`), so saved offline chapters could not serve cached Cloudinary images while offline!
+- `src/features/panorama/PanoramaViewer.tsx` uses `THREE.CubeTextureLoader` — must set `loader.setCrossOrigin('anonymous')` so WebGL textures load cleanly from `res.cloudinary.com`!
+
+In Stage C, we will:
+1. Allow `https://res.cloudinary.com/df3cyznc/image/upload/` URLs in `saveChapterForOffline()` using CORS-enabled `fetch(url, { mode: 'cors' })` into `READING_CACHE`.
+2. Update `public/sw.js` fetch handler to check `READING_CACHE` ONLY for verified `https://res.cloudinary.com/df3cyznc/` image requests (still never intercepting or bulk-caching map tiles or external APIs).
+3. Update `src/schemas/atlas.schema.ts` and `scripts/validate-data/validate-all.ts` to accept either local `/images/...` paths or verified `https://res.cloudinary.com/df3cyznc/...` URLs.
+
+---
+
+## 5. Staged Execution & Rollback Strategy
+
+| Stage | Scope | Status | Gate |
+| --- | --- | --- | --- |
+| **Stage A** | Context recovery, full inventory, Cloudinary verification, scripts, dry-run, docs | **Completed** | Awaiting user approval |
+| **Stage B** | Batch upload 191 canonical images, create 8 folders, verify every upload | Pending | Requires Stage A approval |
+| **Stage C** | Integrate `mediaResolver.ts`, responsive delivery, CORS panorama, offline/SW updates | Pending | Requires Stage B verification |
+| **Stage D** | Full validation (`validate:data`, `typecheck`, `lint`, `test`, `build`, desktop/mobile EN & KM live browser check) | Pending | Requires Stage C completion |
+| **Stage E** | External verified backup, remove 376 migrated local WebPs, verify clean build & actual savings | Pending | Requires explicit Stage E approval |
+
+### Rollback Procedure
+
+1. **Before Stage E (Local Files Still Present):** Set `DEFAULT_PROVIDER_MODE = 'local'` in `src/services/mediaResolver.ts` (or `VITE_MEDIA_PROVIDER_MODE=local`). Local `/images/*` resumes immediately with zero asset loss.
+2. **After Stage E (Local Files Removed from Working Tree):** Restore `public/images/` from the external verified backup created in Stage E (or `git checkout <pre-stage-e-commit> -- public/images`) and switch `mediaResolver.ts` back to `'local'`.
+3. **Git History Note:** Removing files in Stage E only reduces the current working tree and production deployment (`dist/`). Historical Git commits still retain prior blobs; we will **never** rewrite Git history or force-push.
+4. **Cloudinary Cleanup (If Ever Needed):** Only remove assets strictly matching prefix `portfolio/khmer-map-book/` — never touch other `portfolio/*` folders.

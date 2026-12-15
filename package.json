@@ -16,7 +16,13 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate:data": "tsx --tsconfig tsconfig.app.json scripts/validate-data/validate-all.ts",
-    "generate:manifests": "tsx --tsconfig tsconfig.app.json scripts/generate-manifests/generate.ts"
+    "generate:manifests": "tsx --tsconfig tsconfig.app.json scripts/generate-manifests/generate.ts",
+    "cloudinary:inventory": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/inventory.ts",
+    "cloudinary:usage": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/usage.ts",
+    "cloudinary:upload:dry-run": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/upload.ts --dry-run",
+    "cloudinary:upload": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/upload.ts",
+    "cloudinary:verify": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/verify.ts",
+    "cloudinary:report": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/report.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.8",
@@ -25,8 +31,8 @@
     "@turf/bbox": "^7.2.0",
     "@turf/center": "^7.2.0",
     "@turf/distance": "^7.2.0",
-    "@turf/length": "^7.2.0",
     "@turf/helpers": "^7.2.0",
+    "@turf/length": "^7.2.0",
     "clsx": "^2.1.1",
     "dexie": "^4.0.11",
     "fuse.js": "^7.1.0",
@@ -59,6 +65,7 @@
     "@types/three": "^0.175.0",
     "@vitejs/plugin-react": "^4.3.4",
     "axe-core": "^4.10.3",
+    "cloudinary": "^2.11.0",
     "eslint": "^9.24.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",

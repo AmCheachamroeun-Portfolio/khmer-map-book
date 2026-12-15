@@ -1,9 +1,50 @@
 # Khmer Map Book — Persistent Implementation Progress
 
-Last updated: **2026-12-08**  
+Last updated: **2026-12-15**  
 Branch: `main`  
-Previous Phase Baseline Commit: `ed1412e`  
-Current Phase Baseline Commit: `9391382`
+Previous Phase Baseline Commit: `9391382`  
+Current Phase Baseline Commit: `f24d527`
+
+---
+
+## Phase 3 — Automated Cloudinary Media Asset Migration
+
+### Stage Summary
+
+| Stage | Scope | Status | Verified Output |
+| --- | --- | --- | --- |
+| **Stage A** | Context Recovery, Full Inventory, Cloudinary Verification, Reusable Scripts, Dry-Run & Documentation | **Completed (Awaiting User Approval)** | Audited **389 local media files on disk (74.55 MiB / 78.17 MB)** + **236 gitignored neural MP3s (59.74 MiB, 173.86 min)** in `public/audio/manifest.json`; verified Cloudinary account `df3cyznc` (`Free` plan, `dynamic` folder mode, `1.67 / 25` credits used, 0 existing KMB objects, 4 untouched sibling `portfolio/*` projects); implemented `scripts/cloudinary/*` (`config.ts`, `types.ts`, `inventory.ts`, `usage.ts`, `upload.ts`, `verify.ts`, `report.ts`) and 6 `pnpm cloudinary:*` scripts; generated `docs/CLOUDINARY_ASSET_INVENTORY.json`, `docs/CLOUDINARY_ASSET_INVENTORY.md`, and `src/data/generated/cloudinary-manifest.json` mapping **191 canonical images (59.12 MiB)** across 8 active folders under `portfolio/khmer-map-book/` with mandatory `kmb-` prefix; dry-run passed **191/191 (0 errors, 0 remote writes)**; `pnpm typecheck`, `pnpm lint`, `pnpm test` (**25/25**), and `pnpm build` (**dist = 89M on disk, 80M images**) all pass cleanly. |
+| **Stage B** | Automated Batch Upload to Cloudinary (`portfolio/khmer-map-book/`) & Verification | **Pending Stage A Approval** | Will upload 191 canonical images (59.12 MiB), auto-create 8 folders, persist asset IDs/versions/URLs, and verify every upload. |
+| **Stage C** | Application Integration (`mediaResolver.ts`, Responsive Image Delivery, CORS Panorama, Offline/SW Support) | **Pending Stage B** | Will switch delivery to Cloudinary `f_auto,q_auto,c_limit` with controlled width ladder (`200/400/480/640/1200/1920`), preserve uncropped archives/museum/inscriptions/panoramas, and enable CORS offline caching for verified Cloudinary URLs. |
+| **Stage D** | Complete Automated & Live Browser Verification (EN & KM, Desktop/Tablet/Mobile) | **Pending Stage C** | `validate:data`, `typecheck`, `lint`, `test`, `build`, E2E / live browser inspection. |
+| **Stage E** | External Verified Backup & Local Image Cleanup (376 WebP files, 69.93 MiB) | **Pending Explicit Stage E Approval** | External backup outside Git repo, remove migrated local WebPs, verify clean checkout build & measure actual savings. |
+
+### Stage A — Technical Decisions, Changed Files & Resume Commands
+
+- **Technical Decisions:**
+  - Confirmed `df3cyznc` uses **Dynamic Folder Mode** (`folder_mode: "dynamic"`), so Stage B uploads will pass `asset_folder`, `public_id`, and `display_name` together to keep Media Library folders and delivery URLs isolated from sibling portfolio projects (`cashcompass`, `resumecraft`, `school-management-system`, `stack-board`).
+  - Only **191 canonical images (59.12 MiB)** are uploaded to Cloudinary; **185 pre-generated `-thumb.webp` derivatives (10.81 MiB)** are skipped during upload (replaced by Cloudinary dynamic width transforms) and removed together in Stage E (**376 files / 69.93 MiB / ~88.7% of `dist/`** reclaimed).
+  - **Keep Local:** `public/brand/*` (11 files, 105.6 KiB), `public/geo/*`, JSON datasets, `public/sw.js`, `public/manifest.webmanifest`, and `public/models/khmer-garuda-finial-12c.glb` (1.47 MiB, separate evaluation).
+  - **Excluded by Licensing Gate:** All 236 Edge TTS neural MP3s in `public/audio/manifest.json` (`distributionRightsStatus: "dev-evaluation-only-review-before-redistribution"`, currently 0 bytes on disk).
+  - **Reserved Namespace:** `portfolio/khmer-map-book/showcase/` reserved for future portfolio presentation media; not created now.
+- **Changed / Added Files (Stage A):**
+  - Scripts: `scripts/cloudinary/config.ts`, `scripts/cloudinary/types.ts`, `scripts/cloudinary/inventory.ts`, `scripts/cloudinary/usage.ts`, `scripts/cloudinary/upload.ts`, `scripts/cloudinary/verify.ts`, `scripts/cloudinary/report.ts`
+  - Manifests & Inventory: `src/data/generated/cloudinary-manifest.json`, `docs/CLOUDINARY_ASSET_INVENTORY.json`, `docs/CLOUDINARY_ASSET_INVENTORY.md`
+  - Docs & Agent Context: `AGENTS.md`, `GEMINI.md`, `docs/CLOUDINARY_MIGRATION_PLAN.md`, `docs/CLOUDINARY_WORKFLOW.md`, `docs/IMPLEMENTATION_PROGRESS.md`
+  - Config: `package.json` (`cloudinary` devDependency + 6 `cloudinary:*` scripts), `pnpm-lock.yaml`, `.env.example`, `.gitignore`
+- **Known Stage A Notes / Follow-Ups for Stage C:**
+  - `src/services/offline.ts` currently filters only `/` relative URLs and `public/sw.js` ignores cross-origin fetches — both must be updated in Stage C to cache verified `https://res.cloudinary.com/df3cyznc/` images for offline Map Book reading.
+  - `src/features/panorama/PanoramaViewer.tsx` must set `loader.setCrossOrigin('anonymous')` for Cloudinary cubemap faces.
+  - `src/schemas/atlas.schema.ts` and `scripts/validate-data/validate-all.ts` currently require `/images/` prefix and local file existence — must be updated in Stage C/E to support verified Cloudinary URLs.
+  - `pnpm validate:data` currently checks local `public/audio/**/*.mp3` presence on disk (which are gitignored and absent in a fresh clone).
+- **Exact Commands to Resume at Stage B (Only After User Approval):**
+  ```bash
+  pnpm cloudinary:usage
+  pnpm cloudinary:upload:dry-run
+  pnpm cloudinary:upload
+  pnpm cloudinary:verify -- --check-http
+  pnpm cloudinary:report
+  ```
 
 ---
 

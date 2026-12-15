@@ -31,3 +31,6 @@ tmp/
 # Large generated audio assets (regenerate via scripts/generate-audio/generate_edge_tts.py)
 public/audio/**/*.mp3
 !public/audio/manifest.json
+
+# Transient Cloudinary upload checkpoint (manifest in src/data/generated/cloudinary-manifest.json is tracked)
+scripts/cloudinary/.upload-checkpoint.json
