@@ -15,6 +15,7 @@ export const PROVINCES: ProvinceProfile[] = [...PROVINCES_PART_1, ...PROVINCES_P
     return {
       ...p,
       isoCode: auth.isoCode,
+      districtCount: auth.gazetteer2024DistrictCount,
       name: {
         en: auth.nameEn,
         // Keep short geographic name for display & full admin title via AUTHORITATIVE_PROVINCES
@@ -45,8 +46,8 @@ export const NATIONAL_STATS = {
   totalPopulation2024: PROVINCES.reduce((sum, p) => sum + p.population.total, 0),
   totalPopulation2019: PROVINCES.reduce((sum, p) => sum + p.population.census2019, 0),
   totalLandAreaKm2: PROVINCES.reduce((sum, p) => sum + p.areaKm2, 0),
-  totalDistricts: ADMIN_DATASET_METADATA.gazetteer2023DistrictCount, // 208 (Oct 2023 Gazetteer)
-  totalDistricts2024: ADMIN_DATASET_METADATA.gazetteer2024DistrictCount, // 209 (Jan 2024)
+  totalDistricts: ADMIN_DATASET_METADATA.gazetteer2024DistrictCount, // 210 after August 2024
+  totalDistricts2024: ADMIN_DATASET_METADATA.gazetteer2024DistrictCount, // 210 after August 2024
   totalDistrictPolygons2014: ADMIN_DATASET_METADATA.geoBoundaries2014PolygonCount, // 197 (2014 geoBoundaries)
   totalCommunes2023: ADMIN_DATASET_METADATA.gazetteer2023CommuneCount, // 1,652
   totalVillages2023: ADMIN_DATASET_METADATA.gazetteer2023VillageCount, // 14,595

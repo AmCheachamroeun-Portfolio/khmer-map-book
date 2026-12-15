@@ -12,6 +12,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
+import { GlobalSearch } from '@/features/search/GlobalSearch';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
@@ -77,13 +78,13 @@ export function EditorialNavHeader() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5">
         <div className="flex items-center gap-4">
           <Link to="/" className="shrink-0 focus-visible:rounded-md">
-            <BrandLogo compact className="sm:hidden" />
-            <BrandLogo className="hidden sm:flex" />
+            <BrandLogo compact className="sm:hidden lg:flex xl:hidden" />
+            <BrandLogo className="hidden sm:flex lg:hidden xl:flex" />
           </Link>
 
           <nav
             aria-label="Primary experiences"
-            className="hidden items-center gap-1 border-l border-[var(--border-subtle)] pl-4 md:flex"
+            className="hidden items-center gap-1 border-l border-[var(--border-subtle)] pl-4 lg:flex"
           >
             {navItems.map(({ to, labelEn, labelKm, Icon, active }) => (
               <Link
@@ -103,7 +104,11 @@ export function EditorialNavHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex min-w-0 max-w-md flex-1">
+          <GlobalSearch />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Language Switch */}
           <div
             role="group"
@@ -161,7 +166,8 @@ export function EditorialNavHeader() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] md:hidden"
+            aria-controls="editorial-navigation-menu"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:hidden"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -171,8 +177,9 @@ export function EditorialNavHeader() {
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <nav
+          id="editorial-navigation-menu"
           aria-label="Mobile navigation drawer"
-          className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 md:hidden"
+          className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
             {navItems.map(({ to, labelEn, labelKm, Icon, active }) => (

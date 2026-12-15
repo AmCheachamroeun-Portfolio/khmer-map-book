@@ -1,3 +1,5 @@
+import { ReadingProgressBar } from '@/components/ReadingProgressBar';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -20,6 +22,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { DigitalBookOfflineButton } from '@/components/DigitalBookOfflineButton';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { GLOSSARY_TERMS } from '@/data/discover-glossary-quiz';
@@ -174,9 +177,6 @@ export function DigitalBookReaderPage() {
       if (cancelled) return;
       setBook(loaded);
       setLoading(false);
-      if (loaded) {
-        document.title = `${loaded.title.en} — Khmer Digital Library`;
-      }
     });
     return () => {
       cancelled = true;
@@ -191,6 +191,11 @@ export function DigitalBookReaderPage() {
   }, [book, chapterId]);
 
   const activeChapter = book?.chapters[activeChapterIndex] ?? null;
+  useDocumentMeta(book
+    ? chapterId && activeChapter
+      ? { title: activeChapter.title, description: activeChapter.quickOverview, type: 'Chapter' }
+      : { title: book.title, description: book.subtitle, type: 'Book' }
+    : undefined);
 
   // Save reading progress on chapter open
   useEffect(() => {
@@ -327,7 +332,7 @@ export function DigitalBookReaderPage() {
         routePath: `/library/${book.id}/${activeChapter.id}`,
         category: 'books',
       },
-      language,
+      undefined,
       startChapterIdx,
     );
   };
@@ -347,6 +352,8 @@ export function DigitalBookReaderPage() {
       }
     }
   };
+
+  const ChapterHeading = activeChapterIndex === 0 && coverSrc ? 'h2' : 'h1';
 
   const relatedBooks = DIGITAL_LIBRARY_CATALOG.filter(
     (b) => b.id !== book.id && b.collectionId === book.collectionId,
@@ -383,6 +390,8 @@ export function DigitalBookReaderPage() {
               </span>
             </button>
           </div>
+
+          <DigitalBookOfflineButton key={book.id} bookId={book.id} coverSrc={coverSrc} />
 
           {/* Reading Appearance Controls */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -510,19 +519,14 @@ export function DigitalBookReaderPage() {
           </div>
         </div>
 
-        {/* Reading Progress Bar */}
-        <div className="h-0.5 w-full bg-[var(--border-subtle)]">
-          <div
-            className="h-full bg-[var(--accent-forest)] transition-all"
-            style={{
-              width: `${Math.round(((activeChapterIndex + 1) / book.chapters.length) * 100)}%`,
-            }}
-          />
-        </div>
+        <ReadingProgressBar
+          label={language === 'km' ? 'វឌ្ឍនភាពនៃការអាន' : 'Reading progress'}
+          percent={Math.round(((activeChapterIndex + 1) / book.chapters.length) * 100)}
+        />
       </div>
 
       {/* Main Reader Body */}
-      <div className="mx-auto flex max-w-6xl gap-6 px-4 pt-6 pb-28 sm:px-6">
+      <main className="mx-auto flex max-w-6xl gap-6 px-4 pt-6 pb-28 sm:px-6">
         {/* Table of Contents & In-Book Search Sidebar */}
         <aside
           className={cn(
@@ -690,9 +694,9 @@ export function DigitalBookReaderPage() {
               )}
             </div>
 
-            <h2 className="font-editorial text-2xl font-semibold leading-snug sm:text-3xl">
+            <ChapterHeading className="font-editorial text-2xl font-semibold leading-snug sm:text-3xl">
               {tText(activeChapter.title, language)}
-            </h2>
+            </ChapterHeading>
             {activeChapter.subtitle && (
               <p className="text-sm opacity-80">{tText(activeChapter.subtitle, language)}</p>
             )}
@@ -975,7 +979,7 @@ export function DigitalBookReaderPage() {
             )}
           </section>
         </article>
-      </div>
+      </main>
 
       {/* Personal Notes & Highlights Drawer */}
       {notesOpen && (

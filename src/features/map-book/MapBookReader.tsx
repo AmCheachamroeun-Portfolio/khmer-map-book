@@ -1,3 +1,5 @@
+import { ReadingProgressBar } from '@/components/ReadingProgressBar';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -12,6 +14,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
+import { GlobalSearch } from '@/features/search/GlobalSearch';
 import { BrandLogo } from '@/components/BrandLogo';
 import { PhotoGallery } from '@/components/PhotoGallery';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
@@ -49,6 +52,10 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
   const landmark = mode === 'landmark' && id ? getLandmarkById(id) : undefined;
   const parentProvince = landmark ? getProvinceById(landmark.provinceId) : undefined;
 
+  useDocumentMeta(province
+    ? { title: province.name, description: province.overview, type: 'Place' }
+    : landmark && { title: landmark.name, description: landmark.summary, type: 'Place' });
+
   const [readProgress, setReadProgress] = useState(0);
   const [savedOffline, setSavedOffline] = useState<boolean>(() =>
     id ? isSavedOffline(mode, id) : false,
@@ -57,12 +64,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setSavedOffline(id ? isSavedOffline(mode, id) : false);
-    const title = province
-      ? `${province.name.en} — Khmer Map Book`
-      : landmark
-        ? `${landmark.name.en} — Khmer Map Book`
-        : 'Khmer Map Book';
-    document.title = title;
+
   }, [province, landmark, id, mode]);
 
   useEffect(() => {
@@ -128,9 +130,11 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
           <Link to="/" className="hover:opacity-90">
-            <BrandLogo />
+            <BrandLogo compact className="sm:hidden" />
+            <BrandLogo className="hidden sm:flex" />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1"><GlobalSearch /></div>
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/glossary"
               className="hidden items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] sm:inline-flex"
@@ -178,20 +182,18 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
             <button
               type="button"
               onClick={() => navigate(returnPath)}
+              aria-label={t('nav.backToMap')}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {t('nav.backToMap')}
+              <span className="hidden sm:inline">{t('nav.backToMap')}</span>
             </button>
           </div>
         </div>
-        {/* Reading Progress Bar */}
-        <div className="h-0.5 w-full bg-transparent">
-          <div
-            className="h-full bg-[var(--accent-forest)] transition-[width] duration-150"
-            style={{ width: `${readProgress}%` }}
-          />
-        </div>
+        <ReadingProgressBar
+          label={language === 'km' ? 'វឌ្ឍនភាពនៃការអាន' : 'Reading progress'}
+          percent={readProgress}
+        />
       </header>
 
       <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">

@@ -40,6 +40,12 @@ export function getLandmarkPhotos(landmarkId: string): PhotoEntry[] {
   return photosByEntity.get(`landmarks:${landmarkId}`) ?? [];
 }
 
+export function getLeadPhoto(landmarkId?: string, provinceId?: string): PhotoEntry | undefined {
+  if (landmarkId) return getLandmarkPhotos(landmarkId)[0];
+  if (provinceId) return getProvincePhotos(provinceId)[0];
+  return undefined;
+}
+
 export function hasLandmarkPhotos(landmarkId: string): boolean {
   return getLandmarkPhotos(landmarkId).length > 0;
 }

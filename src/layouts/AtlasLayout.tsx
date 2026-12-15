@@ -1,3 +1,4 @@
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -26,6 +27,7 @@ import {
 import { BrandLogo } from '@/components/BrandLogo';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { getLandmarkById } from '@/data/landmarks';
+import { STORY_MAPS } from '@/data/stories';
 import { getProvinceById } from '@/data/provinces';
 import { CambodiaMap } from '@/features/map/CambodiaMap';
 import { NationalOverviewPanel } from '@/features/provinces/NationalOverviewPanel';
@@ -128,6 +130,7 @@ export function AtlasLayout() {
   const selectNational = useAtlasStore((s) => s.selectNational);
   const requestCamera = useAtlasStore((s) => s.requestCamera);
 
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [mobileSnap, setMobileSnap] = useState<SheetSnap>('peek');
   const dragStartY = useRef<number | null>(null);
   const desktopScrollRef = useRef<HTMLDivElement | null>(null);
@@ -141,20 +144,32 @@ export function AtlasLayout() {
   const activeProvince = isProvinceRoute && id ? getProvinceById(id) : undefined;
   const activeLandmark = isLandmarkRoute && id ? getLandmarkById(id) : undefined;
 
+  const activeStory = isStoriesRoute && id ? STORY_MAPS.find((story) => story.id === id) : undefined;
+  useDocumentMeta(activeProvince
+    ? { title: activeProvince.name, description: activeProvince.overview, type: 'Place' }
+    : activeLandmark
+      ? { title: activeLandmark.name, description: activeLandmark.summary, type: 'Place' }
+      : activeStory && { title: activeStory.title, description: activeStory.summary, type: 'Article' });
+
+  useEffect(() => {
+    if (window.location.pathname === '/' && window.matchMedia('(768px <= width < 1024px)').matches) {
+      setSidebarOpen(false);
+    }
+  }, [setSidebarOpen]);
+
   // Reset sidebar scroll position cleanly on route / tab changes
   useEffect(() => {
     desktopScrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
     mobileScrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname, id, activeSidebarTab]);
 
-  // Synchronize URL routes & deep links with Zustand selection & document title
+  // Synchronize URL routes & deep links with Zustand selection
   useEffect(() => {
     if (isLandmarkRoute && activeLandmark) {
       selectLandmark(activeLandmark.id, activeLandmark.provinceId);
       setSidebarTab('explore');
       setMobileSnap('half');
       requestCamera({ center: activeLandmark.coordinates, zoom: 12.2 });
-      document.title = `${activeLandmark.name.en} (${activeLandmark.name.km}) — Khmer Map Book`;
     } else if (isProvinceRoute && activeProvince) {
       const distParam = searchParams.get('district');
       if (distParam) {
@@ -164,58 +179,44 @@ export function AtlasLayout() {
       }
       setSidebarTab('explore');
       setMobileSnap('half');
-      document.title = `${activeProvince.name.en} (${activeProvince.name.km}) — Khmer Map Book`;
     } else if (isGeographyRoute) {
       setSidebarTab('geography');
       setMobileSnap('half');
-      document.title = 'Physical Geography, Rivers & Parks — Khmer Map Book';
     } else if (isHistoryRoute) {
       setSidebarTab('history');
       setMobileSnap('half');
-      document.title = 'History, Kings, Capitals & Culture — Khmer Map Book';
     } else if (isStoriesRoute) {
       setSidebarTab('stories');
       setMobileSnap('half');
-      document.title = 'Interactive Story Maps — Khmer Map Book';
     } else if (location.pathname === '/journeys') {
       setSidebarTab('journeys');
       setMobileSnap('half');
-      document.title = 'Virtual Cambodia Journeys — Khmer Map Book';
     } else if (location.pathname === '/tours') {
       setSidebarTab('tours');
       setMobileSnap('half');
-      document.title = 'Guided Geographic Tours — Khmer Map Book';
     } else if (location.pathname === '/discover') {
       setSidebarTab('discover');
       setMobileSnap('half');
-      document.title = 'Curated Collections & Discover — Khmer Map Book';
     } else if (location.pathname === '/quiz' || location.pathname === '/learn') {
       setSidebarTab('quiz');
       setMobileSnap('half');
-      document.title = 'Interactive Learning, Puzzle & Quizzes — Khmer Map Book';
     } else if (location.pathname === '/compare') {
       setSidebarTab('compare');
       setMobileSnap('half');
-      document.title = 'Compare Provinces — Khmer Map Book';
     } else if (location.pathname === '/timeline') {
       setSidebarTab('timeline');
       setMobileSnap('half');
-      document.title = 'Historical Timeline — Khmer Map Book';
     } else if (location.pathname === '/collections') {
       setSidebarTab('collections');
       setMobileSnap('half');
-      document.title = 'Saved Places & Collections — Khmer Map Book';
     } else if (location.pathname === '/layers') {
       setSidebarTab('layers');
       setMobileSnap('half');
-      document.title = 'Map Layers — Khmer Map Book';
     } else if (location.pathname === '/tools') {
       setSidebarTab('tools');
       setMobileSnap('half');
-      document.title = 'Geographic Tools & Route Planner — Khmer Map Book';
     } else {
       selectProvince(null);
-      document.title = 'Khmer Map Book — សៀវភៅផែនទីខ្មែរ | Every Place. Every Story.';
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, id, searchParams.toString()]);
@@ -426,7 +427,7 @@ export function AtlasLayout() {
           </nav>
         </div>
 
-        <div className="flex flex-1 justify-center px-1 sm:px-3">
+        <div className="flex min-w-0 flex-1 justify-center px-1 sm:px-3">
           <GlobalSearch />
         </div>
 
@@ -528,9 +529,10 @@ export function AtlasLayout() {
         {/* Desktop Collapsible Exploration Sidebar */}
         <aside
           aria-label="Atlas exploration panel"
+          inert={!sidebarOpen}
           className={cn(
             'relative z-20 hidden h-full shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-[width] duration-300 md:flex md:flex-col',
-            sidebarOpen ? 'w-[390px] lg:w-[420px]' : 'w-0 overflow-hidden border-r-0',
+            sidebarOpen ? 'w-[320px] lg:w-[420px]' : 'w-0 overflow-hidden border-r-0',
           )}
         >
           <div ref={desktopScrollRef} className="h-full overflow-y-auto px-4 pt-4">
@@ -545,7 +547,7 @@ export function AtlasLayout() {
           aria-label={sidebarOpen ? 'Collapse exploration panel' : 'Expand exploration panel'}
           className={cn(
             'absolute top-1/2 z-20 hidden h-12 w-5 -translate-y-1/2 items-center justify-center rounded-r-md border border-l-0 border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-sm transition hover:bg-[var(--bg-subtle)] md:flex',
-            sidebarOpen ? 'left-[462px] lg:left-[492px]' : 'left-[72px]',
+            sidebarOpen ? 'left-[392px] lg:left-[492px]' : 'left-[72px]',
           )}
         >
           {sidebarOpen ? (
@@ -570,47 +572,92 @@ export function AtlasLayout() {
             mobileSnap === 'peek' ? 'h-12' : mobileSnap === 'half' ? 'h-[54dvh]' : 'h-[82dvh]',
           )}
         >
-          <button
-            type="button"
-            onClick={cycleMobileSnap}
-            onTouchStart={(e) => {
-              dragStartY.current = e.touches[0]?.clientY ?? null;
-            }}
-            onTouchEnd={(e) => {
-              if (dragStartY.current === null) return;
-              const dy = (e.changedTouches[0]?.clientY ?? 0) - dragStartY.current;
-              dragStartY.current = null;
-              if (dy < -30) {
-                setMobileSnap((s) => (s === 'peek' ? 'half' : 'full'));
-              } else if (dy > 30) {
-                setMobileSnap((s) => (s === 'full' ? 'half' : 'peek'));
-              }
-            }}
-            aria-label="Resize information sheet"
-            className="flex h-12 shrink-0 flex-col items-center justify-center gap-1 px-4"
-          >
-            <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
-            <span className="max-w-full truncate text-[11px] font-medium text-[var(--text-muted)]">
-              {mobileSnap === 'peek'
-                ? activeLandmark
-                  ? language === 'km'
-                    ? activeLandmark.name.km
-                    : activeLandmark.name.en
-                  : activeProvince
+          <div className="flex shrink-0 items-center pr-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileToolsOpen(false);
+                cycleMobileSnap();
+              }}
+              onTouchStart={(e) => {
+                dragStartY.current = e.touches[0]?.clientY ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (dragStartY.current === null) return;
+                const dy = (e.changedTouches[0]?.clientY ?? 0) - dragStartY.current;
+                dragStartY.current = null;
+                setMobileToolsOpen(false);
+                if (dy < -30) {
+                  setMobileSnap((s) => (s === 'peek' ? 'half' : 'full'));
+                } else if (dy > 30) {
+                  setMobileSnap((s) => (s === 'full' ? 'half' : 'peek'));
+                }
+              }}
+              aria-label="Resize information sheet"
+              className="flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-4"
+            >
+              <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
+              <span className="max-w-full truncate text-[11px] font-medium text-[var(--text-muted)]">
+                {mobileSnap === 'peek'
+                  ? activeLandmark
                     ? language === 'km'
-                      ? activeProvince.name.km
-                      : activeProvince.name.en
-                    : t('overview.nationalTitle')
-                : language === 'km'
-                  ? 'អូស ឬចុចដើម្បីប្ដូរទំហំ'
-                  : 'Tap or drag to resize panel'}
-            </span>
-          </button>
+                      ? activeLandmark.name.km
+                      : activeLandmark.name.en
+                    : activeProvince
+                      ? language === 'km'
+                        ? activeProvince.name.km
+                        : activeProvince.name.en
+                      : t('overview.nationalTitle')
+                  : language === 'km'
+                    ? 'អូស ឬចុចដើម្បីប្ដូរទំហំ'
+                    : 'Tap or drag to resize panel'}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={mobileToolsOpen}
+              aria-controls="mobile-atlas-tools"
+              onClick={() => {
+                setMobileToolsOpen(!mobileToolsOpen);
+                if (!mobileToolsOpen && mobileSnap === 'peek') setMobileSnap('half');
+              }}
+              className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[var(--accent-forest)] hover:bg-[var(--bg-subtle)]"
+            >
+              <Layers className="h-4 w-4" />
+              {language === 'km' ? 'ឧបករណ៍ផែនទី' : 'Atlas tools'}
+            </button>
+          </div>
+          <nav
+            id="mobile-atlas-tools"
+            aria-label={language === 'km' ? 'ឧបករណ៍ផែនទី' : 'Atlas tools'}
+            hidden={!mobileToolsOpen}
+            className="min-h-0 flex-1 overflow-y-auto px-3 pb-4"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              {navTabs.map(({ id: tabId, label, Icon, path }) => (
+                <button
+                  key={tabId}
+                  type="button"
+                  aria-pressed={activeSidebarTab === tabId}
+                  onClick={() => {
+                    setMobileToolsOpen(false);
+                    setSidebarTab(tabId);
+                    setMobileSnap('half');
+                    if (tabId !== 'explore' || (!isProvinceRoute && !isLandmarkRoute)) navigate(path);
+                  }}
+                  className="flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] px-2 text-left text-xs hover:bg-[var(--bg-subtle)] aria-pressed:border-[var(--accent-forest)]"
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </nav>
           <div
             ref={mobileScrollRef}
             className={cn(
               'min-h-0 flex-1 overflow-y-auto px-4 pb-6',
-              mobileSnap === 'peek' && 'hidden',
+              (mobileSnap === 'peek' || mobileToolsOpen) && 'hidden',
             )}
           >
             <ErrorBoundary>{renderPanelContent()}</ErrorBoundary>
@@ -621,11 +668,12 @@ export function AtlasLayout() {
       {/* Mobile Bottom Navigation Bar — All 5 Major Experiences Accessible */}
       <nav
         aria-label="Mobile navigation"
-        className="pb-safe z-30 flex h-14 shrink-0 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 md:hidden"
+        className="pb-safe z-30 flex h-14 shrink-0 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 lg:hidden"
       >
         <button
           type="button"
           onClick={() => {
+            setMobileToolsOpen(false);
             setSidebarTab('explore');
             setMobileSnap((s) => (s === 'peek' ? 'half' : 'peek'));
             if (!isProvinceRoute && !isLandmarkRoute) navigate('/');
@@ -662,6 +710,7 @@ export function AtlasLayout() {
         <button
           type="button"
           onClick={() => {
+            setMobileToolsOpen(false);
             setSidebarTab('quiz');
             setMobileSnap('half');
             navigate('/learn');

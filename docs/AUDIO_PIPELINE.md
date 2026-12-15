@@ -111,3 +111,7 @@ Large generated `.mp3` binaries are ignored in `.gitignore` (`public/audio/**/*.
 ## 8. Future Cloudinary / CDN Migration Path
 
 All media URLs (audio, photos, models, panoramas) resolve through `src/services/mediaResolver.ts` (`resolveAudioUrl` / `resolveMediaUrl`). Every manifest entry carries both `localPath` and `remoteUrl: null`. Migrating media to Cloudinary or another CDN later requires only populating `remoteUrl` in the manifest and toggling the resolver mode — zero component or article rewrites required.
+
+## Production playback
+
+The production build contains the audio manifest. Local Edge TTS evaluation MP3s are excluded from the build. A recording is offered in production when the manifest provides an HTTPS remote URL and the recording is outside the development-only restriction. When a file is missing or unplayable, narration can use a browser voice for the selected language. Khmer narration requires a Khmer system voice. Audiobook cards can speak the book summary, and the reader can speak the chapter text. Eligible recordings can be saved for offline playback when the host supports a readable CORS response with an audio content type.

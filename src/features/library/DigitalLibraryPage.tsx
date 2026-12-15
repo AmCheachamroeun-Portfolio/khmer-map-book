@@ -1,3 +1,4 @@
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -12,6 +13,7 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import { DigitalBookOfflineButton } from '@/components/DigitalBookOfflineButton';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
@@ -68,6 +70,7 @@ function getBookCoverSrc(
 }
 
 export function DigitalLibraryPage() {
+  useDocumentMeta();
   const language = useAtlasStore((s) => s.language);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get('tab') as LibraryTab) || 'books';
@@ -81,7 +84,6 @@ export function DigitalLibraryPage() {
   const [libState, setLibState] = useState(() => loadLibraryState());
 
   useEffect(() => {
-    document.title = 'Khmer Digital Library & Historical Research — Khmer Map Book';
   }, []);
 
   useEffect(() => {
@@ -246,7 +248,7 @@ export function DigitalLibraryPage() {
                 <h2 className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
                   {language === 'km' ? 'បន្តការអានរបស់អ្នក' : 'Continue Reading'}
                 </h2>
-                <div className="grid gap-3 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {recentBooks.map(({ book, prog }) => {
                     const doneCount = prog.completedChapterIds.length;
                     const pct = Math.min(100, Math.round((doneCount / book.chapterCount) * 100));
@@ -254,7 +256,7 @@ export function DigitalLibraryPage() {
                       <Link
                         key={book.id}
                         to={`/library/${book.id}/${prog.chapterId}`}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 transition hover:border-[var(--accent-forest)]"
+                        className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 transition hover:border-[var(--accent-forest)]"
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-bronze)]">
@@ -446,6 +448,8 @@ export function DigitalLibraryPage() {
                           </span>
                         </div>
                       </div>
+
+                      <DigitalBookOfflineButton bookId={book.id} coverSrc={coverSrc} />
 
                       <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
                         <Link

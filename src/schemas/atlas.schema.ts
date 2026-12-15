@@ -153,6 +153,7 @@ export const DistrictRecordSchema = z.object({
     .default('verified-2014-polygon'),
   establishedYear: z.number().int().optional(),
   subDecreeNote: z.string().optional(),
+  subDecreeNoteKm: z.string().optional(),
   splitFromDistrictIds: z.array(z.string()).optional(),
 });
 export type DistrictRecord = z.infer<typeof DistrictRecordSchema>;
@@ -243,6 +244,9 @@ export const PhotoEntrySchema = z.object({
   modifications: z.string(),
   sha256: z.string().min(10),
   retrievedAt: z.string().min(8),
+  capturedDate: z.string().date().optional(),
+  publishedDate: z.string().date().optional(),
+  verifiedAt: z.string().date().optional(),
 });
 export type PhotoEntry = z.infer<typeof PhotoEntrySchema>;
 

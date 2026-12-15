@@ -16,7 +16,7 @@ import {
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { getLandmarkById } from '@/data/landmarks';
-import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
+import { getLeadPhoto } from '@/data/media';
 import { DATA_SOURCES } from '@/data/sources';
 import { STORY_MAPS } from '@/data/stories';
 import { isSavedOffline, saveChapterForOffline } from '@/services/offline';
@@ -113,11 +113,7 @@ export function StoryMapsPanel() {
 
         <div className="space-y-3.5">
           {STORY_MAPS.map((story) => {
-            const cover = story.coverLandmarkId
-              ? getLandmarkPhotos(story.coverLandmarkId)[0]
-              : story.coverProvinceId
-                ? getProvincePhotos(story.coverProvinceId)[0]
-                : undefined;
+            const cover = getLeadPhoto(story.coverLandmarkId, story.coverProvinceId);
             return (
               <button
                 key={story.id}
@@ -161,11 +157,7 @@ export function StoryMapsPanel() {
 
   const handleSaveOffline = async () => {
     const rawPaths = activeStory.chapters.flatMap((c) => {
-      const ph = c.photoLandmarkId
-        ? getLandmarkPhotos(c.photoLandmarkId)[0]
-        : c.photoProvinceId
-          ? getProvincePhotos(c.photoProvinceId)[0]
-          : undefined;
+      const ph = getLeadPhoto(c.photoLandmarkId, c.photoProvinceId);
       return ph ? [ph.src] : [];
     });
     const urls = resolveOfflineImageUrls(rawPaths);
@@ -291,11 +283,7 @@ export function StoryMapsPanel() {
       <div className="space-y-5">
         {activeStory.chapters.map((ch, idx) => {
           const isCurrent = idx === chapterIdx;
-          const photo = ch.photoLandmarkId
-            ? getLandmarkPhotos(ch.photoLandmarkId)[0]
-            : ch.photoProvinceId
-              ? getProvincePhotos(ch.photoProvinceId)[0]
-              : undefined;
+          const photo = getLeadPhoto(ch.photoLandmarkId, ch.photoProvinceId);
           return (
             <section
               key={ch.id}

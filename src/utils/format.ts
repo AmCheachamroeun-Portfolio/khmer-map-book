@@ -21,3 +21,10 @@ export function formatCoords(coords: [number, number]): string {
   const lngDir = lng >= 0 ? 'E' : 'W';
   return `${Math.abs(lat).toFixed(4)}°${latDir}, ${Math.abs(lng).toFixed(4)}°${lngDir}`;
 }
+
+export function formatAudioDuration(seconds?: number, empty = '—'): string {
+  if (seconds === undefined || !Number.isFinite(seconds) || seconds <= 0) return empty;
+  const rounded = Math.round(seconds);
+  const minutes = Math.floor(rounded / 60);
+  return `${minutes}:${String(rounded % 60).padStart(2, '0')}`;
+}

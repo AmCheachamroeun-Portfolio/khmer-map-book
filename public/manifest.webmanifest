@@ -2,6 +2,8 @@
   "name": "Khmer Map Book — សៀវភៅផែនទីខ្មែរ",
   "short_name": "Khmer Map Book",
   "description": "Every Place. Every Story. Interactive 3D digital atlas, cultural museum, and Map Book of Cambodia.",
+  "id": "/",
+  "scope": "/",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7F5EF",
@@ -11,6 +13,12 @@
       "src": "/brand/favicon-192.png",
       "sizes": "192x192",
       "type": "image/png"
+    },
+    {
+      "src": "/brand/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/brand/apple-touch-icon.png",

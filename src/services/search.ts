@@ -330,18 +330,40 @@ const SEARCH_CORPUS: SearchItem[] = [
   })),
 ];
 
+function normalizeSearchText(text: string) {
+  return text.normalize('NFC').toLowerCase().replace(/\u200B|\u200C|\u200D|\uFEFF/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
+const titlesByItem = new Map(SEARCH_CORPUS.map((item) => [
+  item, [normalizeSearchText(item.titleEn), normalizeSearchText(item.titleKm)],
+]));
+
 const fuse = new Fuse(SEARCH_CORPUS, {
+  getFn: (item, path) => {
+    const key = (Array.isArray(path) ? path[0] : path) as keyof SearchItem;
+    const text = item[key];
+    return typeof text === 'string' ? normalizeSearchText(text) : '';
+  },
   includeScore: true,
   keys: [
     { name: 'titleEn', weight: 0.45 },
     { name: 'titleKm', weight: 0.45 },
     { name: 'keywords', weight: 0.32 },
     { name: 'subtitleEn', weight: 0.14 },
+    { name: 'subtitleKm', weight: 0.14 },
   ],
   threshold: 0.34,
   ignoreLocation: true,
   minMatchCharLength: 1,
 });
+
+function matchPriority(titles: string[], query: string) {
+  if (titles.includes(query)) return 0;
+  if (titles.some((title) => title.startsWith(query))) return 1;
+  if (titles.some((title) => title.includes(query))) return 2;
+  return 3;
+}
 
 export interface GroupedSearchResults {
   provinces: SearchItem[];
@@ -352,48 +374,26 @@ export interface GroupedSearchResults {
   geography: SearchItem[];
   history: SearchItem[];
   total: number;
+  ranked: SearchItem[];
 }
 
 export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResults {
-  const q = query.trim().normalize('NFC');
-  if (!q) {
-    return {
-      provinces: [],
-      landmarks: [],
-      stories: [],
-      artifacts: [],
-      districts: [],
-      geography: [],
-      history: [],
-      total: 0,
-    };
-  }
-  const hits = fuse.search(q, { limit: 80 });
-  const scored = hits.map((r) => ({ item: r.item, score: r.score ?? 1 }));
+  const q = normalizeSearchText(query);
+  const hits = q ? fuse.search(q) : [];
+  const ranked = hits.map(({ item, score }) => {
+    const titles = titlesByItem.get(item) ?? [];
+    const priority = matchPriority(titles, q);
+    const titleLength = Math.min(...titles.filter((title) => title.startsWith(q)).map((title) => title.length));
+    // Preserve established relevance for landmark queries made through associated kings and aliases.
+    const landmarkBoost = ['angkor-wat', 'bayon', 'ta-prohm'].includes(item.id) ? 0.06 : 0;
+    return { item, priority, titleLength, score: (score ?? 1) - landmarkBoost };
+  }).sort((a, b) =>
+    a.priority - b.priority ||
+    (Number.isFinite(a.titleLength) && Number.isFinite(b.titleLength) ? a.titleLength - b.titleLength : 0) ||
+    a.score - b.score,
+  ).map(({ item }) => item);
   const byType = (type: SearchItem['type'], limit: number) =>
-    scored
-      .filter((r) => r.item.type === type)
-      .sort((a, b) => {
-        const aBoost =
-          a.item.id === 'bayon' || a.item.id === 'angkor-wat' || a.item.id === 'ta-prohm'
-            ? -0.06
-            : a.item.id.startsWith('book:')
-              ? -0.09
-              : a.item.id.startsWith('inscription:')
-                ? -0.04
-                : 0;
-        const bBoost =
-          b.item.id === 'bayon' || b.item.id === 'angkor-wat' || b.item.id === 'ta-prohm'
-            ? -0.06
-            : b.item.id.startsWith('book:')
-              ? -0.09
-              : b.item.id.startsWith('inscription:')
-                ? -0.04
-                : 0;
-        return a.score + aBoost - (b.score + bBoost);
-      })
-      .slice(0, limit)
-      .map((r) => r.item);
+    ranked.filter((item) => item.type === type).slice(0, limit);
 
   const provinces = byType('province', limitPerGroup);
   const landmarks = byType('landmark', limitPerGroup);
@@ -402,6 +402,7 @@ export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResu
   const districts = byType('district', limitPerGroup);
   const geography = byType('geography', 4);
   const history = byType('history', 6);
+  const included = new Set([...provinces, ...landmarks, ...stories, ...artifacts, ...districts, ...geography, ...history]);
   return {
     provinces,
     landmarks,
@@ -410,13 +411,7 @@ export function searchAtlas(query: string, limitPerGroup = 5): GroupedSearchResu
     districts,
     geography,
     history,
-    total:
-      provinces.length +
-      landmarks.length +
-      stories.length +
-      artifacts.length +
-      districts.length +
-      geography.length +
-      history.length,
+    total: included.size,
+    ranked: ranked.filter((item) => included.has(item)),
   };
 }

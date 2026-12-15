@@ -9,7 +9,7 @@ export const CAMBODIA_OVERVIEW = {
     km: 'ភ្នំពេញ',
   },
   officialAreaKm2: 181035,
-  population2024: 17300000, // Sum of provincial CIPS 2024 figures computed dynamically from provinces dataset
+  population2024: 17280543, // NIS CIPS 2024 final report, survey reference date 5 May 2024
   census2019Total: 15552211,
   highestPeak: {
     nameEn: 'Phnom Aural',
@@ -95,8 +95,8 @@ export const CAMBODIA_OVERVIEW = {
     [107.63, 14.7],
   ] as [[number, number], [number, number]],
   overview: {
-    en: 'Situated in the lower Mekong basin of mainland Southeast Asia, Cambodia spans fertile alluvial plains, the seasonally reversing Tonle Sap lake system, ancient sandstone plateaus, dense Cardamom rainforests, and Gulf of Thailand archipelagos. Across 24 provinces and the capital municipality of Phnom Penh, over two millennia of Khmer urbanism, hydraulic engineering, temple architecture, and living cultural traditions remain woven into the landscape.',
-    km: 'ស្ថិតនៅអាងទន្លេមេគង្គក្រោមនៃអាស៊ីអាគ្នេយ៍ ប្រទេសកម្ពុជាគ្របដណ្តប់លើវាលទំនាបល្បាប់ដ៏មានជីជាតិ ប្រព័ន្ធបឹងទន្លេសាប ខ្ពង់រាបថ្មភក់បុរាណ ព្រៃត្រូពិកជួរភ្នំក្រវាញ និងប្រជុំកោះឈូងសមុទ្រថៃ។ នៅទូទាំងខេត្តទាំង ២៤ និងរាជធានីភ្នំពេញ អរិយធម៌ ស្ថាបត្យកម្មប្រាសាទ និងប្រពៃណីវប្បធម៌ខ្មែររាប់ពាន់ឆ្នាំនៅតែរស់រវើកជាមួយភូមិសាស្ត្រជាតិ។',
+    en: 'Situated in the lower Mekong basin of mainland Southeast Asia, Cambodia spans fertile alluvial plains, the seasonally reversing Tonle Sap lake system, ancient sandstone plateaus, dense Cardamom rainforests, and Gulf of Thailand archipelagos. Across 24 provinces and the capital municipality of Phnom Penh, over two millennia of Khmer urbanism, hydraulic engineering, temple architecture, and living cultural traditions remain woven into the landscape. Cambodia recorded 5.57 million international tourist arrivals in 2025, according to the Ministry of Tourism.',
+    km: 'ស្ថិតនៅអាងទន្លេមេគង្គក្រោមនៃអាស៊ីអាគ្នេយ៍ ប្រទេសកម្ពុជាគ្របដណ្តប់លើវាលទំនាបល្បាប់ដ៏មានជីជាតិ ប្រព័ន្ធបឹងទន្លេសាប ខ្ពង់រាបថ្មភក់បុរាណ ព្រៃត្រូពិកជួរភ្នំក្រវាញ និងប្រជុំកោះឈូងសមុទ្រថៃ។ នៅទូទាំងខេត្តទាំង ២៤ និងរាជធានីភ្នំពេញ អរិយធម៌ ស្ថាបត្យកម្មប្រាសាទ និងប្រពៃណីវប្បធម៌ខ្មែររាប់ពាន់ឆ្នាំនៅតែរស់រវើកជាមួយភូមិសាស្ត្រជាតិ។ តាមរបាយការណ៍ក្រសួងទេសចរណ៍ កម្ពុជាទទួលបានភ្ញៀវទេសចរអន្តរជាតិប្រមាណ ៥.៥៧ លាននាក់ក្នុងឆ្នាំ ២០២៥។',
   },
-  sourceIds: ['nis-cips-2024', 'nis-census-2019', 'geoboundaries-khm', 'odc-cambodia'],
+  sourceIds: ['mot-tourism-statistics-2025', 'nis-cips-2024', 'nis-census-2019', 'geoboundaries-khm', 'odc-cambodia'],
 };

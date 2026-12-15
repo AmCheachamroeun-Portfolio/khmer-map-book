@@ -17,12 +17,11 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { AUDIO_OFFLINE_CACHE, cacheAudioForOffline } from '@/services/audioCache';
 import { resolveAudioUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { useAudioGuideStore } from '@/stores/useAudioGuideStore';
 import { cn } from '@/utils/cn';
-
-const AUDIO_OFFLINE_CACHE = 'khmer-map-book-audio-v1';
 
 function formatTime(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '0:00';
@@ -131,8 +130,7 @@ export function PersistentAudioPlayer() {
   const handleSaveOffline = async () => {
     if (!activePrerecordedAsset || typeof caches === 'undefined') return;
     try {
-      const cache = await caches.open(AUDIO_OFFLINE_CACHE);
-      await cache.add(resolveAudioUrl(activePrerecordedAsset));
+      await cacheAudioForOffline(resolveAudioUrl(activePrerecordedAsset));
       setOfflineSaved(true);
     } catch {
       // Ignore offline cache errors

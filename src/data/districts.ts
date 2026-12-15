@@ -35,8 +35,8 @@ export const DISTRICTS: DistrictRecord[] = (districtsRaw as RawDistrict[]).map((
 });
 
 /**
- * 12 post-2014 officially established ADM2 units (11 included in the Oct 2023 Cambodia Gazetteer
- * bringing the total from 197 -> 208, plus Krong Run Ta Aek Techo Sen established Jan 2024 -> 209).
+ * 13 post-2014 officially established ADM2 units (11 included in the Oct 2023 Cambodia Gazetteer
+ * bringing the total from 197 -> 208, plus Run Ta Aek Techo Sen and Kampong Soam in 2024 -> 210).
  * No polygon geometries are fabricated; each references its parent 2014 polygon(s).
  */
 export const POST_2014_DISTRICT_RECORDS: DistrictRecord[] = POST_2014_ADMIN_UNITS.map((u) => {
@@ -57,12 +57,13 @@ export const POST_2014_DISTRICT_RECORDS: DistrictRecord[] = POST_2014_ADMIN_UNIT
     boundaryStatus: 'post-2014-no-polygon',
     establishedYear: u.establishedYear,
     subDecreeNote: u.subDecreeNote,
+    subDecreeNoteKm: u.subDecreeNoteKm,
     splitFromDistrictIds: u.splitFromDistrictIds,
   };
 });
 
 /**
- * Complete official ADM2 inventory (209 as of Jan 2024; 208 in Oct 2023 Gazetteer).
+ * Complete official ADM2 inventory (210 after the August 2024 sub-decree; 208 in Oct 2023 Gazetteer).
  * Distinguishes polygon-backed 2014 records from post-2014 administrative additions.
  */
 export const ALL_OFFICIAL_DISTRICTS: DistrictRecord[] = [

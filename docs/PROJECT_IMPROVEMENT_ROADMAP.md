@@ -28,7 +28,7 @@
 - **Risks:** Chunk-loading spinner flash on first search focus (mitigated with instant input + lightweight loading state).
 - **Priority / Order:** **P0 — Task #1 (Recommended First Implementation Task for Stage H)**.
 
-### C2. Repair Production Audio Delivery, Fallback, Manifest Deduplication & SW Cache
+### C2. Repair Production Audio Delivery, Fallback, Manifest Deduplication & SW Cache — **COMPLETED (Stage H2)**
 - **Classification:** Verified functional & licensing defect.
 - **Current Problem:** 236 gitignored MP3s listed in `public/audio/manifest.json` do not exist in Git/`dist/`. Missing `/audio/*.mp3` requests return HTTP `200 index.html` on Vercel/Vite; `useAudioGuideStore` mislabels decode failure as browser autoplay block, uses wrong error language, and never falls back to Web Speech Synthesis. `sw.js` deletes `khmer-map-book-audio-v1` on activate; `/audio/manifest.json` (`243.9 KiB`) is fetched 3× on `/` startup; Book VII displays `6:60`.
 - **Supporting Evidence:** Verified live on `/listen`, `vercel.json:8`, `public/sw.js:72`, `src/stores/useAudioGuideStore.ts:431-442,615-638`, and `pnpm validate:data` (`236` errors).
@@ -44,7 +44,7 @@
 - **Risks:** Must keep `pnpm validate:data` transparent about missing local MP3s rather than hiding errors silently (separate `--strict-audio` or explicit warning/status distinction).
 - **Priority / Order:** **P0 — Task #2**.
 
-### C3. Fix Tablet (`768px`) Navigation Black Hole, Mobile Tool Reachability & `/library` Overflow
+### C3. Fix Tablet (`768px`) Navigation Black Hole, Mobile Tool Reachability & `/library` Overflow — **COMPLETED (Stage H3)**
 - **Classification:** Verified responsive UI/UX defects.
 - **Current Problem:** (1) At `768–1023px`, `/` hides both desktop header nav (`lg:flex`) and mobile bottom nav (`md:hidden`), leaving zero route links to Library/Audiobooks/Museum/Learn, while the `390px` sidebar squeezes the map to `306px` and collides bottom controls; (2) `/library` header nav overlaps the `EN` language button at `768px`; (3) Mobile `390px` leaves 11/13 atlas rail tools unreachable; (4) Mobile `/library` `Continue Reading` card overflows horizontally by `~150px`.
 - **Supporting Evidence:** Live multi-viewport browser audit screenshots & exact box measurements (`768×1024` and `390×844`).
@@ -62,7 +62,7 @@
 
 ## Tier 2 — High-Priority Improvements
 
-### H1. Fix Global Search Coverage, Ranking & Keyboard Accessibility
+### H1. Fix Global Search Coverage, Ranking & Keyboard Accessibility — **COMPLETED (Stage I1)**
 - **Classification:** Verified UX & accessibility defects.
 - **Current Problem:** Global Search is absent on `/library`, `/listen`, `/museum`, and `/glossary`; searching `Angkor` ranks `Ratanakiri` #1 ahead of `Angkor Wat` #2; pressing `ArrowDown` leaves `aria-activedescendant: null` with no visible keyboard focus ring.
 - **Supporting Evidence:** Live desktop browser inspection (`screenshots/step_10_shot_1.png`) + `src/components/EditorialNavHeader.tsx` + `src/services/search.ts`.
@@ -73,7 +73,7 @@
 - **Risks:** Low.
 - **Priority / Order:** **P1 — Task #4**.
 
-### H2. SEO, Metadata, Sitemap & Security Headers Modernization
+### H2. SEO, Metadata, Sitemap & Security Headers Modernization — **IMPLEMENTED LOCALLY (Stage I2)**
 - **Classification:** Verified SEO & security gaps.
 - **Current Problem:** `public/sitemap.xml` is frozen at Phase 1 (266 URLs; missing `/library`, 16 books, 37 chapters, `/listen`, `/learn`, `/geography`, `/history`, `/journeys`, 4 stories, 22 landmarks); `/museum` & `/glossary` leave `document.title` stale; `index.html` uses relative `/brand/og-card.png`, lacks `canonical`/`og:url`, and says `"197 districts"`; `DigitalBookReaderPage` lacks `<main>`; `manifest.webmanifest` lacks a `512×512` icon; `vercel.json` has zero security headers.
 - **Supporting Evidence:** Direct inspection of `public/sitemap.xml`, `index.html`, `vercel.json`, `public/manifest.webmanifest`, and live browser `document.title` checks.
@@ -89,7 +89,7 @@
 - **Risks:** CSP must explicitly whitelist `res.cloudinary.com`, `tiles.openfreemap.org`, `server.arcgisonline.com`, `s3.amazonaws.com`, `fonts.googleapis.com`, `fonts.gstatic.com`, and `blob:` (for MapLibre workers) and be E2E-tested before deployment.
 - **Priority / Order:** **P1 — Task #5**.
 
-### H3. Media Metadata Cleanup & Photo Coverage Expansion (38 Photo-less Landmarks)
+### H3. Media Metadata Cleanup & Photo Coverage Expansion (38 Photo-less Landmarks) — **TEXT AND RESEARCH COMPLETE (Stage I3)**
 - **Classification:** Verified content completeness & attribution hygiene gap (`AGENTS.md` Section 6).
 - **Current Problem:** 38/117 landmarks (`32.5%`) have zero dedicated photos (including Angkor Borei, Phimeanakas, Thommanon, Chau Say Tevoda, West Mebon, Ta Nei, Spean Praptos, Longvek Citadel, Prasat Ta Moan Thom); 5 manifest entries contain raw URLs or boilerplate in `photographer`; `photo-manifest.json` lacks `capturedDate` fields for freshness auditing.
 - **Supporting Evidence:** Programmatic dataset audit (`audit-datasets.ts`).
@@ -102,7 +102,7 @@
 - **Risks:** Strict license & historical authenticity verification required before any upload (skip any landmark lacking an open-licensed authentic photo rather than substituting unrelated images).
 - **Priority / Order:** **P1 — Task #6**.
 
-### H4. Sustainable, Legally Compliant Khmer & English Audio Hosting (Cloudflare R2)
+### H4. Sustainable, Legally Compliant Khmer & English Audio Hosting (Cloudflare R2) — **RESEARCH COMPLETE (Stage I4)**
 - **Classification:** Strategic resolution of the 236 missing / `dev-evaluation-only` MP3s.
 - **Current Problem:** Unofficial `edge-tts` files cannot be legally redistributed publicly, and 13/16 Khmer audiobooks were never generated.
 - **Supporting Evidence:** Audio pipeline & licensing audit (Section 4 of `COMPREHENSIVE_PROJECT_AUDIT.md`).
@@ -192,12 +192,14 @@
 
 ---
 
+The [implementation progress log](IMPLEMENTATION_PROGRESS.md) records current outcomes and gates. The [content and narration research](CONTENT_AND_NARRATION_RESEARCH.md) records current facts, candidate sources and provider terms. The sections above preserve the original audit proposals.
+
 ## Recommended Implementation Sequence
 
 | Order | ID | Milestone | Estimated Effort | Gate / Success Metric |
 | :---: | :---: | --- | --- | --- |
 | **1** | **C1** | **Bundle Splitting & Lazy Loading Fix** *(Stage H1 — **COMPLETED**)* | 1–2 days | **Done:** `0` Three.js/Recharts/MapLibre preloads; `/library` `211 KiB` gz (`-83.1%`); `/` `653 KiB` gz (`-46.9%`); `motion` removed; 11/11 E2E pass. |
-| **2** | **C2** | **Production Audio Reliability & SW Cache Fix** *(Recommended Stage H2 start)* | 1–1.5 days | `0` false autoplay errors on missing MP3s; working Web Speech fallback; `1×` `manifest.json` fetch; `6:60` fixed; `vercel.json` excludes `audio`; `sw.js` preserves audio cache. |
+| **2** | **C2** | **Production Audio Reliability & SW Cache Fix** *(Stage H2 completed)* | 1–1.5 days | `0` false autoplay errors on missing MP3s; working Web Speech fallback; `1×` `manifest.json` fetch; `6:60` fixed; `vercel.json` excludes `audio`; `sw.js` preserves audio cache. |
 | **3** | **C3** | **Tablet `768px` & Mobile `390px` Navigation/Overflow Fixes** | 1.5 days | `0` horizontal overflow on `/library` mobile; full pillar nav at `768px`; all atlas tools reachable on mobile; Playwright multi-viewport tests green. |
 | **4** | **H1** | **Global Search Unification, Ranking & ARIA Keyboard Fix** | 1 day | Search present on all 5 pillars; `Angkor` returns `Angkor Wat` #1; `ArrowDown`/`Enter` + `aria-activedescendant` verified. |
 | **5** | **H2** | **SEO, Dynamic Meta, Sitemap Generator & `vercel.json` Security Headers** | 1.5 days | `~360+` sitemap URLs; dynamic bilingual `<title>`/`meta`/canonical on all routes; CSP & security headers verified; `512×512` PWA icon. |

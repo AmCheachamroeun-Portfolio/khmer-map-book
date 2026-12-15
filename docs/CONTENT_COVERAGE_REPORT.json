@@ -1,14 +1,14 @@
 {
   "generatedAt": "2026-12-15",
   "datasetVersions": {
-    "namingDataset": "MLMUPC / NCDD Gazetteer of Cambodia (October 2023) + Jan 2024 Sub-Decree No. 07",
+    "namingDataset": "MLMUPC / NCDD Gazetteer of Cambodia (October 2023) and 2024 Sub-Decrees No. 07 and 201",
     "namingDatasetYear": "2023–2024",
     "boundaryGeometryDataset": "geoBoundaries KHM ADM0 (2017), ADM1 (2017), ADM2 (2014 / ODC)",
     "boundaryGeometryYearAdm1": "2017",
     "boundaryGeometryYearAdm2": "2014",
     "officialProvincesCount": 25,
     "gazetteer2023DistrictCount": 208,
-    "gazetteer2024DistrictCount": 209,
+    "gazetteer2024DistrictCount": 210,
     "geoBoundaries2014PolygonCount": 197,
     "gazetteer2023CommuneCount": 1652,
     "gazetteer2023VillageCount": 14595
@@ -16,8 +16,8 @@
   "inventory": {
     "provinces": 25,
     "districtsPolygons2014": 197,
-    "districtsPost2014Documented": 12,
-    "districtsOfficialTotal": 209,
+    "districtsPost2014Documented": 13,
+    "districtsOfficialTotal": 210,
     "verifiedCommunes": 29,
     "verifiedVillages": 14,
     "landmarks": 117,
@@ -71,7 +71,7 @@
     "historicalGraphNodes": 29,
     "historicalGraphEdges": 21,
     "guidedLearningPaths": 8,
-    "verifiedDataSources": 36,
+    "verifiedDataSources": 40,
     "translationKeysEn": 199,
     "translationKeysKm": 199
   },

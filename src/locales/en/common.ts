@@ -94,7 +94,7 @@ export const enCommon = {
     fallback: {
       webglTitle: 'Interactive WebGL Map Unavailable',
       webglBody:
-        'Your device or browser does not currently support WebGL rendering. You can still explore all 25 provinces, 197 districts, 95 verified landmarks, statistics, and the full Map Book reading edition below.',
+        'Your device or browser does not currently support WebGL rendering. You can still explore all 25 provincial-level divisions, 210 districts, municipalities and khans, and 117 landmarks, statistics, and the full Map Book reading edition below.',
       tileWarning: 'External map tiles are temporarily unreachable — local Cambodia geographic boundaries and landmarks remain fully interactive.',
     },
   },

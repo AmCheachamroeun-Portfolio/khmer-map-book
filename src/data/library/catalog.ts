@@ -580,7 +580,7 @@ export const DIGITAL_LIBRARY_CATALOG: DigitalBookCatalogEntry[] = [
 export const LIBRARY_OVERVIEW_COUNTS = {
   historicalEvents: 39,
   khmerInscriptions: 12,
-  verifiedSources: 36,
+  verifiedSources: 40,
 } as const;
 
 export const DIGITAL_LIBRARY_BY_ID: Record<string, DigitalBookCatalogEntry> = Object.fromEntries(

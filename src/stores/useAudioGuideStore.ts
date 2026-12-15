@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18n from '@/locales/i18n';
 import { resolveAudioUrl } from '@/services/mediaResolver';
 
 export interface AudioTrackSection {
@@ -72,6 +73,7 @@ interface AudioGuideState {
   activePrerecordedAsset: PrerecordedAudioAsset | null;
   queue: AudioTrackInput[];
   audioLang: 'en' | 'km';
+  narrationPreference: 'en' | 'km' | null;
   preferredVoices: { km: string; en: string };
   playbackSource: 'none' | 'prerecorded' | 'speech-synthesis';
   status: 'idle' | 'playing' | 'paused' | 'error';
@@ -115,6 +117,7 @@ interface AudioGuideState {
   jumpToChapter: (chapterIndex: number) => void;
   seekTo: (seconds: number) => void;
   skipBy: (deltaSeconds: number) => void;
+  setNarrationPreference: (lang: 'en' | 'km') => void;
   setAudioLang: (lang: 'en' | 'km') => void;
   setPreferredVoice: (lang: 'en' | 'km', voiceId: string) => void;
   setRate: (rate: number) => void;
@@ -134,6 +137,7 @@ interface AudioGuideState {
 const RECENT_AUDIO_KEY = 'khmer-map-book:recent-audio:v1';
 const RESUME_AUDIO_KEY = 'khmer-map-book:audio-resume:v1';
 const SAVED_AUDIO_KEY = 'khmer-map-book:saved-audio:v1';
+const NARRATION_LANG_KEY = 'khmer-map-book:narration-language:v1';
 const VOICE_PREFS_KEY = 'khmer-map-book:audio-voices:v1';
 
 function loadJsonSafe<T>(key: string, fallback: T): T {
@@ -189,6 +193,21 @@ let activeAudioEl: HTMLAudioElement | null = null;
 let activePronEl: HTMLAudioElement | null = null;
 let sleepTimerHandle: ReturnType<typeof setTimeout> | null = null;
 let sessionCounter = 0;
+let manifestRequest: Promise<void> | undefined;
+let voicesInitialized = false;
+
+function sectionsFor(track: AudioTrackInput, lang: 'en' | 'km') {
+  const sections = lang === 'km' ? track.sectionsKm : track.sectionsEn;
+  return sections?.length ? sections : splitIntoSections(lang === 'km' ? track.textKm : track.textEn);
+}
+
+function audioError(en: string, km: string) {
+  return i18n.language === 'km' ? km : en;
+}
+
+function isPlaybackBlocked(error: unknown) {
+  return typeof error === 'object' && error !== null && 'name' in error && error.name === 'NotAllowedError';
+}
 
 function stopActiveEngines() {
   sessionCounter++;
@@ -277,15 +296,9 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     lang: 'en' | 'km',
     sectionIdx: number,
     mySession: number,
+    chunkIndex = 0,
   ) => {
-    const sections =
-      lang === 'km'
-        ? track.sectionsKm && track.sectionsKm.length > 0
-          ? track.sectionsKm
-          : splitIntoSections(track.textKm)
-        : track.sectionsEn && track.sectionsEn.length > 0
-          ? track.sectionsEn
-          : splitIntoSections(track.textEn);
+    const sections = sectionsFor(track, lang);
 
     if (sectionIdx < 0 || sectionIdx >= sections.length) {
       const q = get().queue;
@@ -301,7 +314,12 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     }
 
     const { voices, selectedVoiceURI, rate, volume } = get();
-    const utter = new SpeechSynthesisUtterance(sections[sectionIdx].text);
+    const chunks = splitIntoSections(sections[sectionIdx].text);
+    if (chunks.length === 0) {
+      speakSectionAt(track, lang, sectionIdx + 1, mySession);
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(chunks[chunkIndex].text);
     utter.lang = lang === 'km' ? 'km-KH' : 'en-US';
     utter.rate = rate;
     utter.volume = volume;
@@ -330,7 +348,9 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
 
     utter.onend = () => {
       if (mySession !== sessionCounter) return;
-      if (sectionIdx + 1 < sections.length) {
+      if (chunkIndex + 1 < chunks.length) {
+        speakSectionAt(track, lang, sectionIdx, mySession, chunkIndex + 1);
+      } else if (sectionIdx + 1 < sections.length) {
         speakSectionAt(track, lang, sectionIdx + 1, mySession);
       } else {
         const q = get().queue;
@@ -348,16 +368,60 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     utter.onerror = (ev) => {
       if (mySession !== sessionCounter) return;
       if (ev.error === 'canceled' || ev.error === 'interrupted') return;
-      set({
-        status: 'error',
-        errorMessage:
-          lang === 'km'
-            ? 'មិនអាចចាក់សំឡេងអានភាសាខ្មែរបានទេ។ សូមពិនិត្យសំឡេងប្រព័ន្ធ ឬប្តូរទៅភាសាអង់គ្លេស។'
-            : `Speech synthesis error (${ev.error || 'unavailable'}).`,
-      });
+      showPlaybackError(track, lang, ev.error === 'not-allowed'
+        ? blockedMessage()
+        : audioError('Browser narration could not play. Check your device’s speech voices.', 'មិនអាចអានអត្ថបទបានទេ។ សូមពិនិត្យសំឡេងក្នុងឧបករណ៍របស់អ្នក។'));
     };
 
-    window.speechSynthesis.speak(utter);
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (error) {
+      showPlaybackError(track, lang, isPlaybackBlocked(error) ? blockedMessage() : unavailableMessage());
+    }
+  };
+
+  const blockedMessage = () => audioError(
+    'Playback was blocked by the browser. Select Play to try again.',
+    'កម្មវិធីរុករកបានទប់ស្កាត់ការចាក់សំឡេង។ សូមចុចចាក់ម្តងទៀត។',
+  );
+  const unavailableMessage = () => audioError(
+    'Narration is unavailable in this browser.',
+    'កម្មវិធីរុករកនេះមិនអាចអានអត្ថបទបានទេ។',
+  );
+  const showPlaybackError = (track: AudioTrackInput, lang: 'en' | 'km', errorMessage: string) => {
+    set({ status: 'error', playbackSource: 'none', activePrerecordedAsset: null, errorMessage });
+    bindMediaSession(track, lang, 'none');
+  };
+
+  const startSpeech = (track: AudioTrackInput, lang: 'en' | 'km', section: number, session: number) => {
+    const sections = sectionsFor(track, lang);
+    set({
+      currentTrack: track,
+      audioLang: lang,
+      activePrerecordedAsset: null,
+      activePronunciationId: null,
+      currentTimeSec: 0,
+      durationSec: 0,
+      totalSections: sections.length,
+      activeSectionIndex: section,
+    });
+    if (typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      showPlaybackError(track, lang, unavailableMessage());
+      return;
+    }
+    if (lang === 'km' && !get().hasKhmerVoice) {
+      showPlaybackError(track, lang, audioError(
+        'Khmer narration requires a Khmer voice on this device. You can choose English narration instead.',
+        'ការអានជាភាសាខ្មែរត្រូវការសំឡេងខ្មែរលើឧបករណ៍នេះ។ អ្នកអាចជ្រើសរើសស្តាប់ជាភាសាអង់គ្លេស។',
+      ));
+      return;
+    }
+    if (sections.length === 0) {
+      showPlaybackError(track, lang, unavailableMessage());
+      return;
+    }
+    set({ playbackSource: 'speech-synthesis', status: 'playing', errorMessage: null });
+    speakSectionAt(track, lang, Math.min(section, sections.length - 1), session);
   };
 
   return {
@@ -371,6 +435,7 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
     activePrerecordedAsset: null,
     queue: [],
     audioLang: 'en',
+    narrationPreference: loadJsonSafe(NARRATION_LANG_KEY, null),
     preferredVoices: loadJsonSafe(VOICE_PREFS_KEY, {
       km: 'km-KH-SreymomNeural',
       en: 'en-US-AriaNeural',
@@ -416,11 +481,12 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
 
     init: () => {
       if (typeof window === 'undefined') return;
-      if ('speechSynthesis' in window) {
+      if (window.speechSynthesis && !voicesInitialized) {
+        voicesInitialized = true;
         const refreshVoices = () => {
           const list = window.speechSynthesis.getVoices();
           const hasKm = list.some(
-            (v) => v.lang.toLowerCase().startsWith('km') || v.name.toLowerCase().includes('khmer'),
+            (v) => v.lang.toLowerCase().startsWith('km'),
           );
           set({ voices: list, hasKhmerVoice: hasKm });
         };
@@ -428,17 +494,30 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
       }
 
-      if (!get().manifestLoaded) {
-        fetch('/audio/manifest.json')
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data) => {
-            if (data && Array.isArray(data.assets)) {
-              set({ prerecordedAssets: data.assets, manifestLoaded: true });
-            } else {
-              set({ manifestLoaded: true });
+      if (!get().manifestLoaded && !manifestRequest) {
+        manifestRequest = fetch('/audio/manifest.json')
+          .then((response) => {
+            if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+              throw new Error('Audio manifest unavailable');
             }
+            return response.json();
           })
-          .catch(() => set({ manifestLoaded: true }));
+          .then((data: { assets?: PrerecordedAudioAsset[] }) => {
+            const assets = Array.isArray(data.assets) ? data.assets : [];
+            set({
+              prerecordedAssets: assets.filter((asset) =>
+                import.meta.env.DEV || (
+                  asset.remoteUrl?.startsWith('https://') &&
+                  asset.distributionRightsStatus !== 'dev-evaluation-only-review-before-redistribution'
+                ),
+              ),
+              manifestLoaded: true,
+            });
+          })
+          .catch(() => {})
+          .finally(() => {
+            manifestRequest = undefined;
+          });
       }
     },
 
@@ -459,49 +538,60 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       stopActiveEngines();
       const mySession = sessionCounter;
       const asset = get().hasPrerecordedFor(pronArticleId, 'km');
-      if (asset) {
-        const url = resolveAudioUrl(asset);
-        const audio = new Audio(url);
-        audio.volume = get().volume;
-        activePronEl = audio;
-        set({ activePronunciationId: pronArticleId });
-        audio.onended = () => {
-          if (mySession !== sessionCounter) return;
+      set({ playbackSource: 'none', status: 'idle', activePronunciationId: pronArticleId });
+      bindMediaSession(null, 'km', 'none');
+      const finish = () => {
+        if (mySession === sessionCounter) set({ activePronunciationId: null });
+      };
+      const speak = () => {
+        if (mySession !== sessionCounter) return;
+        // Cancel any pending media callback before starting speech.
+        const speechSession = ++sessionCounter;
+        const audio = activePronEl;
+        activePronEl = null;
+        if (audio) {
+          audio.pause();
+          audio.removeAttribute('src');
+        }
+        const voice = get().voices.find((v) => v.lang.toLowerCase().startsWith('km'));
+        if (!fallbackKmText || !window.speechSynthesis || !window.SpeechSynthesisUtterance || !voice) {
           set({ activePronunciationId: null });
-        };
-        audio.onerror = () => {
-          if (mySession !== sessionCounter) return;
-          set({ activePronunciationId: null });
-        };
-        void audio.play().catch(() => {
-          if (mySession !== sessionCounter) return;
-          set({ activePronunciationId: null });
-        });
-        return;
-      }
-
-      // Honest fallback: only speak via Web Speech if an actual Khmer voice exists
-      if (
-        fallbackKmText &&
-        typeof window !== 'undefined' &&
-        'speechSynthesis' in window &&
-        get().hasKhmerVoice
-      ) {
+          return;
+        }
         const utter = new SpeechSynthesisUtterance(fallbackKmText);
         utter.lang = 'km-KH';
-        const kmVoice = get().voices.find((v) => v.lang.toLowerCase().startsWith('km'));
-        if (kmVoice) utter.voice = kmVoice;
-        set({ activePronunciationId: pronArticleId });
-        utter.onend = () => set({ activePronunciationId: null });
-        utter.onerror = () => set({ activePronunciationId: null });
-        window.speechSynthesis.speak(utter);
+        utter.voice = voice;
+        utter.volume = get().volume;
+        const finishSpeech = () => {
+          if (speechSession === sessionCounter) set({ activePronunciationId: null });
+        };
+        utter.onend = finishSpeech;
+        utter.onerror = finishSpeech;
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch {
+          finishSpeech();
+        }
+      };
+      if (!asset) {
+        speak();
+        return;
       }
+      const audio = new Audio(resolveAudioUrl(asset));
+      audio.volume = get().volume;
+      activePronEl = audio;
+      audio.onended = finish;
+      audio.onerror = speak;
+      void audio.play().catch((error: unknown) => {
+        if (isPlaybackBlocked(error)) finish();
+        else speak();
+      });
     },
 
     playTrack: (track, requestedLang, startSection = 0, overrideVoiceId) => {
       stopActiveEngines();
       const mySession = sessionCounter;
-      const lang = requestedLang ?? get().audioLang;
+      const lang = requestedLang ?? get().narrationPreference ?? (i18n.language === 'km' ? 'km' : 'en');
       const resumeKey = `${track.articleId}:${lang}`;
 
       const prerecorded = get().hasPrerecordedFor(track.articleId, lang, overrideVoiceId);
@@ -612,86 +702,28 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
           }
         };
 
-        audio.onerror = () => {
+        const handleFailure = (error?: unknown) => {
           if (mySession !== sessionCounter) return;
-          set({
-            status: 'error',
-            errorMessage:
-              lang === 'km'
-                ? 'មិនអាចផ្ទុកឯកសារសំឡេងបានទេ។'
-                : 'Unable to load prerecorded audio file.',
-          });
-          bindMediaSession(track, lang, 'none');
+          stopActiveEngines();
+          if (isPlaybackBlocked(error)) {
+            showPlaybackError(track, lang, blockedMessage());
+            return;
+          }
+          startSpeech(track, lang, get().activeSectionIndex, sessionCounter);
+        };
+        audio.onerror = () => handleFailure();
+        audio.onplaying = () => {
+          if (mySession !== sessionCounter) return;
+          set({ status: 'playing' });
+          bindMediaSession(track, lang, 'playing');
         };
 
-        bindMediaSession(track, lang, 'playing');
-
-        void audio.play().catch(() => {
-          if (mySession !== sessionCounter) return;
-          set({
-            status: 'error',
-            errorMessage:
-              lang === 'km'
-                ? 'កម្មវិធីរុករកបានទប់ស្កាត់ការចាក់សំឡេង។ សូមចុចម្តងទៀត។'
-                : 'Playback was blocked by browser audio policy. Click Play again.',
-          });
-        });
+        void audio.play().catch(handleFailure);
         return;
       }
 
-      // 2. Fallback to Browser Web Speech Synthesis (NEVER silently substitute English for Khmer!)
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-        set({
-          currentTrack: track,
-          activePrerecordedAsset: null,
-          audioLang: lang,
-          playbackSource: 'none',
-          status: 'error',
-          errorMessage: 'Web Speech Synthesis is not supported in this browser.',
-          recentlyListened: nextRecent,
-        });
-        return;
-      }
-
-      if (lang === 'km' && !get().hasKhmerVoice) {
-        set({
-          currentTrack: track,
-          activePrerecordedAsset: null,
-          audioLang: lang,
-          playbackSource: 'none',
-          status: 'error',
-          errorMessage:
-            'អត្ថបទនេះមិនទាន់មានឯកសារសំឡេងខ្មែរថតទុក និងកម្មវិធីរុករកមិនមានសំឡេងប្រព័ន្ធ (km-KH) ទេ។ សូមប្តូរទៅស្តាប់ជាភាសាអង់គ្លេស។',
-          recentlyListened: nextRecent,
-        });
-        return;
-      }
-
-      const sections =
-        lang === 'km'
-          ? track.sectionsKm && track.sectionsKm.length > 0
-            ? track.sectionsKm
-            : splitIntoSections(track.textKm)
-          : track.sectionsEn && track.sectionsEn.length > 0
-            ? track.sectionsEn
-            : splitIntoSections(track.textEn);
-
-      set({
-        currentTrack: track,
-        activePrerecordedAsset: null,
-        activePronunciationId: null,
-        audioLang: lang,
-        playbackSource: 'speech-synthesis',
-        status: 'playing',
-        errorMessage: null,
-        activeSectionIndex: startSection,
-        totalSections: sections.length,
-        currentTimeSec: 0,
-        durationSec: 0,
-        recentlyListened: nextRecent,
-      });
-
-      speakSectionAt(track, lang, startSection, mySession);
+      set({ recentlyListened: nextRecent });
+      startSpeech(track, lang, startSection, mySession);
     },
 
     enqueueTrack: (track) =>
@@ -722,9 +754,13 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       const { playbackSource, status, currentTrack, audioLang, activeSectionIndex } = get();
       if (status !== 'paused') return;
       if (playbackSource === 'prerecorded' && activeAudioEl) {
-        void activeAudioEl.play().catch(() => {});
-        set({ status: 'playing' });
-        bindMediaSession(currentTrack, audioLang, 'playing');
+        const audio = activeAudioEl;
+        void audio.play().catch((error: unknown) => {
+          if (audio !== activeAudioEl || !currentTrack) return;
+          stopActiveEngines();
+          if (isPlaybackBlocked(error)) showPlaybackError(currentTrack, audioLang, blockedMessage());
+          else startSpeech(currentTrack, audioLang, activeSectionIndex, sessionCounter);
+        });
       } else if (playbackSource === 'speech-synthesis' && 'speechSynthesis' in window) {
         window.speechSynthesis.resume();
         set({ status: 'playing' });
@@ -768,7 +804,12 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         return;
       }
       if (activeSectionIndex + 1 < totalSections) {
-        get().playTrack(currentTrack, audioLang, activeSectionIndex + 1);
+        if (playbackSource === 'speech-synthesis') {
+          stopActiveEngines();
+          startSpeech(currentTrack, audioLang, activeSectionIndex + 1, sessionCounter);
+        } else {
+          get().playTrack(currentTrack, audioLang, activeSectionIndex + 1);
+        }
       } else {
         const q = get().queue;
         if (q.length > 0) {
@@ -787,7 +828,12 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
         return;
       }
       const target = Math.max(0, activeSectionIndex - 1);
-      get().playTrack(currentTrack, audioLang, target);
+      if (playbackSource === 'speech-synthesis') {
+        stopActiveEngines();
+        startSpeech(currentTrack, audioLang, target, sessionCounter);
+      } else {
+        get().playTrack(currentTrack, audioLang, target);
+      }
     },
 
     seekTo: (seconds) => {
@@ -804,7 +850,13 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       }
     },
 
+    setNarrationPreference: (lang) => {
+      set({ narrationPreference: lang });
+      saveJsonSafe(NARRATION_LANG_KEY, lang);
+    },
+
     setAudioLang: (lang) => {
+      get().setNarrationPreference(lang);
       const { currentTrack, status } = get();
       set({ audioLang: lang, errorMessage: null });
       if (currentTrack && (status === 'playing' || status === 'paused' || status === 'error')) {
@@ -827,7 +879,8 @@ export const useAudioGuideStore = create<AudioGuideState>((set, get) => {
       if (activeAudioEl) activeAudioEl.playbackRate = rate;
       const { currentTrack, audioLang, activeSectionIndex, status, playbackSource } = get();
       if (currentTrack && status === 'playing' && playbackSource === 'speech-synthesis') {
-        get().playTrack(currentTrack, audioLang, activeSectionIndex);
+        stopActiveEngines();
+        startSpeech(currentTrack, audioLang, activeSectionIndex, sessionCounter);
       }
     },
 

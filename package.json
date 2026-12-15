@@ -6,7 +6,7 @@
   "description": "Khmer Map Book (សៀវភៅផែនទីខ្មែរ) — Interactive 3D Digital Atlas & Cultural Explorer of Cambodia",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && pnpm generate:sitemap dist/sitemap.xml",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate:data": "tsx --tsconfig tsconfig.app.json scripts/validate-data/validate-all.ts",
+    "generate:sitemap": "TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx scripts/generate-manifests/generate-sitemap.ts",
     "generate:manifests": "tsx --tsconfig tsconfig.app.json scripts/generate-manifests/generate.ts",
     "cloudinary:inventory": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/inventory.ts",
     "cloudinary:usage": "tsx --tsconfig tsconfig.app.json scripts/cloudinary/usage.ts",

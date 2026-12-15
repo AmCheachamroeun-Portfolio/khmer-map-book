@@ -1,3 +1,4 @@
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Box, ExternalLink, Landmark, Search } from 'lucide-react';
@@ -36,6 +37,12 @@ export function DigitalMuseumPage() {
   const [query, setQuery] = useState('');
 
   const activeArtifact = id ? MUSEUM_ARTIFACTS.find((a) => a.id === id) : undefined;
+
+  useDocumentMeta(activeArtifact && {
+    title: activeArtifact.title,
+    description: activeArtifact.summary,
+    type: 'VisualArtwork',
+  });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -1,3 +1,4 @@
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Search } from 'lucide-react';
@@ -9,6 +10,7 @@ import { cn } from '@/utils/cn';
 import { tText } from '@/utils/format';
 
 export function GlossaryPage() {
+  useDocumentMeta();
   const language = useAtlasStore((s) => s.language);
   const [cat, setCat] = useState<GlossaryTerm['category'] | 'all'>('all');
   const [q, setQ] = useState('');

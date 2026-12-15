@@ -335,7 +335,7 @@ export const useAtlasStore = create<AtlasState>((set, get) => ({
       document.documentElement.lang = language;
     }
     void i18n.changeLanguage(language);
-    set({ language });
+    set({ language, mapLabelMode: language });
     persistFromState(get());
   },
   setMapLabelMode: (mapLabelMode) => {

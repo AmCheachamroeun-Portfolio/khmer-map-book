@@ -304,7 +304,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
               </div>
               {activeDistrict.subDecreeNote && (
                 <p className="mt-1 text-[10px] text-[var(--text-muted)]">
-                  {activeDistrict.subDecreeNote}
+                  {language === 'km' ? activeDistrict.subDecreeNoteKm ?? activeDistrict.subDecreeNote : activeDistrict.subDecreeNote}
                 </p>
               )}
             </div>
@@ -381,13 +381,10 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
                 {language === 'km' ? '(វិទ្យាស្ថានជាតិស្ថិតិ)' : '(NIS)'}
               </div>
               <div className="text-[var(--text-muted)]">
-                {language === 'km' ? 'ស្រុក-ក្រុង-ខណ្ឌ (២០២៣)' : 'ADM2 Units (2023)'}
+                {language === 'km' ? 'ស្រុក-ក្រុង-ខណ្ឌ (២០២៤)' : 'ADM2 Units (2024)'}
               </div>
               <div className="font-medium text-[var(--text-primary)] tabular-nums">
-                {authName?.gazetteer2023DistrictCount ?? districts.length}
-                {authName && authName.gazetteer2024DistrictCount > authName.gazetteer2023DistrictCount
-                  ? ` (${authName.gazetteer2024DistrictCount} in 2024)`
-                  : ''}
+                {authName?.gazetteer2024DistrictCount ?? districts.length}
               </div>
               <div className="text-[var(--text-muted)]">
                 {language === 'km' ? 'កូអរដោនេ' : 'Coordinates'}

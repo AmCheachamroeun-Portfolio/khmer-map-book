@@ -17,6 +17,8 @@ describe('Search, Turf.js Geography, State & Local Persistence', () => {
   });
 
   it('searches accurately in English by province, temple, king, and district', () => {
+    expect(searchAtlas('Angkor').ranked[0]?.id).toBe('angkor-wat');
+    expect(searchAtlas('អង្គរ​វត្ត').ranked[0]?.id).toBe('angkor-wat');
     const angkor = searchAtlas('Angkor Wat');
     expect(angkor.landmarks[0]?.id).toBe('angkor-wat');
 

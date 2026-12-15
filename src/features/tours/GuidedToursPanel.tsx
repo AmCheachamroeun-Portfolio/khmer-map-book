@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { getLandmarkById } from '@/data/landmarks';
-import { getLandmarkPhotos } from '@/data/media';
+import { getLeadPhoto } from '@/data/media';
 import { GUIDED_TOURS } from '@/data/tours';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
@@ -100,7 +100,7 @@ export function GuidedToursPanel() {
       {activeTour && (() => {
         const stop = activeTour.stops[tourStopIndex];
         const lm = stop ? getLandmarkById(stop.landmarkId) : undefined;
-        const photo = lm ? getLandmarkPhotos(lm.id)[0] : undefined;
+        const photo = getLeadPhoto(lm?.id);
         return (
           <section className="space-y-3 rounded-xl border border-[var(--accent-forest)] bg-[var(--bg-surface)] p-3.5 shadow-sm">
             <div className="flex items-center justify-between gap-2">

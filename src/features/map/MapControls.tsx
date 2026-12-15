@@ -84,7 +84,7 @@ export function MapControls({ mapRef, bearing, zoomLevel, onOpenCompare }: MapCo
   return (
     <>
       {/* Top-left coordinate readout, zoom level & independent Map Label Language selector */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+      <div className="pointer-events-none absolute top-3 right-16 left-3 z-10 flex flex-wrap items-center gap-1.5">
         <CoordinateReadout />
         <div className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] tabular-nums backdrop-blur-md sm:block">
           Z {zoomLevel.toFixed(1)}
@@ -233,7 +233,7 @@ export function MapControls({ mapRef, bearing, zoomLevel, onOpenCompare }: MapCo
       </div>
 
       {/* Bottom-left compact style switcher & legend — sits above peek mobile bottom sheet */}
-      <div className="pointer-events-none absolute bottom-40 left-3 z-10 flex flex-col items-start gap-2 md:bottom-4">
+      <div className="pointer-events-none absolute bottom-28 left-3 z-10 flex flex-col items-start gap-2 md:bottom-16">
         {styleMenuOpen && (
           <div className="pointer-events-auto w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-[var(--shadow-panel)]">
             <div className="grid grid-cols-1 gap-1">
@@ -307,7 +307,7 @@ export function MapControls({ mapRef, bearing, zoomLevel, onOpenCompare }: MapCo
           </div>
         )}
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => {

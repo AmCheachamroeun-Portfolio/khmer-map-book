@@ -129,7 +129,7 @@ html[lang='km'] *,
 /* Keep MapLibre scale & attribution unobstructed above mobile peek bottom sheet */
 @media (max-width: 767px) {
   .maplibregl-ctrl-bottom-right {
-    bottom: 102px !important;
+    bottom: 48px !important;
   }
 }
 .maplibregl-popup-content {

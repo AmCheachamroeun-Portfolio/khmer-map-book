@@ -441,15 +441,15 @@ export const TEMPLE_LANDMARKS: Landmark[] = [
       },
       heritageRecognition: { en: 'UNESCO World Heritage Site (Angkor, 1992)', km: 'បេតិកភណ្ឌពិភពលោក UNESCO (១៩៩២)' },
       conservation: {
-        en: 'Visitor capacity capped at 300 at a time on the upper terrace by APSARA and World Monuments Fund.',
-        km: 'អាជ្ញាធរជាតិអប្សរាកំណត់ចំនួនអ្នកទស្សនាអតិបរមា ៣០០ នាក់ក្នុងពេលតែមួយដើម្បីអភិរក្សប្រាសាទ។',
+        en: 'APSARA and World Monuments Fund continued western-section conservation in 2026, with completion planned for 2029.',
+        km: 'អាជ្ញាធរជាតិអប្សរា និងមូលនិធិប្រាសាទពិភពលោកបន្តការអភិរក្សផ្នែកខាងលិចក្នុងឆ្នាំ ២០២៦ ដោយគ្រោងបញ្ចប់នៅឆ្នាំ ២០២៩។',
       },
       visitorInfo: {
         en: '20-minute uphill walk from the south base; arrive early for sunset passes.',
         km: 'ដើរឡើងភ្នំប្រហែល ២០ នាទី គួរទៅដល់មុនម៉ោងសម្រាប់ទស្សនាថ្ងៃលិច។',
       },
     },
-    sourceIds: ['unesco-angkor', 'apsara-authority'],
+    sourceIds: ['unesco-angkor', 'apsara-authority', 'apsara-phnom-bakheng-2026'],
   },
   {
     id: 'banteay-kdei',

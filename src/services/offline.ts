@@ -42,7 +42,7 @@ export function isSavedOffline(type: OfflineReadingItem['type'], id: string): bo
  * Never caches third-party map tiles or arbitrary external hosts.
  */
 export function isCacheableOfflineUrl(url: string): boolean {
-  return url.startsWith('/') || isTrustedCloudinaryImageUrl(url);
+  return /^\/(?![/\\])/.test(url) || isTrustedCloudinaryImageUrl(url);
 }
 
 async function trimReadingCache(cache: Cache): Promise<void> {

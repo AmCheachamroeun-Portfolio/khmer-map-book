@@ -8,7 +8,7 @@
  * - geoBoundaries ADM0 (2017), ADM1 (2017, 25 divisions), ADM2 (2014, 197 polygon geometries)
  *
  * IMPORTANT DATA DISTINCTION:
- * - Administrative Naming Dataset: 2023–2024 NCDD/MLMUPC Gazetteer (25 ADM1, 208/209 ADM2, 1,652 ADM3, 14,595 ADM4 nationally).
+ * - Administrative Naming Dataset: 2023–2024 NCDD/MLMUPC Gazetteer (25 ADM1, 208 ADM2 in Oct 2023 and 210 after the 2024 sub-decrees, 1,652 ADM3, 14,595 ADM4 nationally).
  * - Boundary Geometry Dataset: geoBoundaries ADM1 (2017, 25 polygons) & ADM2 (2014, 197 polygons).
  * - Post-2014 newly established municipalities/districts/khans are documented honestly with their parent 2014 geometry
  *   reference and `boundaryStatus: 'post-2014-no-polygon'` rather than fabricating polygon boundaries.
@@ -48,7 +48,7 @@ export interface AuthoritativeProvinceName {
   adminType: 'capital' | 'province';
   parentId: 'cambodia';
   gazetteer2023DistrictCount: number; // Official Oct 2023 Gazetteer ADM2 count (sums to 208)
-  gazetteer2024DistrictCount: number; // Including Jan 2024 Run Ta Aek Techo Sen (sums to 209)
+  gazetteer2024DistrictCount: number; // Including Jan and Aug 2024 additions (sums to 210)
   geoBoundaries2014Count: number; // Verified 2014 ADM2 polygon count (sums to 197)
   datasetVersion: string;
   lastReviewed: string;
@@ -458,12 +458,12 @@ export const AUTHORITATIVE_PROVINCES: Record<string, AuthoritativeProvinceName> 
     adminType: 'province',
     parentId: 'cambodia',
     gazetteer2023DistrictCount: 5,
-    gazetteer2024DistrictCount: 5,
+    gazetteer2024DistrictCount: 6,
     geoBoundaries2014Count: 4,
-    datasetVersion: 'NCDD-2023',
-    lastReviewed: '2026-12-08',
+    datasetVersion: 'NCDD-2024',
+    lastReviewed: '2026-12-15',
     verificationStatus: 'verified',
-    sourceIds: ['ncdd-gazetteer-2023', 'nis-cips-2024', 'geoboundaries-khm'],
+    sourceIds: ['ncdd-kampong-soam', 'ncdd-gazetteer-2023', 'nis-cips-2024', 'geoboundaries-khm'],
   },
   'stung-treng': {
     id: 'stung-treng',
@@ -885,6 +885,7 @@ export interface Post2014AdminUnit {
   adminType: 'district' | 'municipality' | 'khan';
   establishedYear: number;
   subDecreeNote: string;
+  subDecreeNoteKm?: string;
   splitFromDistrictIds: string[];
   approximateCenter: [number, number];
   includedIn2023Gazetteer: boolean;
@@ -894,7 +895,7 @@ export interface Post2014AdminUnit {
 /**
  * Reconciles the 2014 geoBoundaries ADM2 geometry dataset (197 polygons)
  * with the Oct 2023 Cambodia Gazetteer (208 ADM2 units: 197 + 11)
- * and the Jan 2024 Sub-Decree No. 07 update (209 ADM2 units).
+ * and Sub-Decrees No. 07 and 201 in 2024 (210 ADM2 units).
  *
  * No polygon geometries are fabricated for these units; map focus uses
  * their documented approximate center / parent 2014 boundary reference.
@@ -1056,17 +1057,32 @@ export const POST_2014_ADMIN_UNITS: Post2014AdminUnit[] = [
     includedIn2023Gazetteer: false,
     boundaryStatus: 'post-2014-no-polygon',
   },
+  {
+    id: 'preah-sihanouk--kampong-soam',
+    nameEn: 'Kampong Soam',
+    nameKm: 'កំពង់សោម',
+    provinceId: 'preah-sihanouk',
+    adminType: 'municipality',
+    establishedYear: 2024,
+    subDecreeNote: 'Sub-Decree No. 201 (28 Aug 2024). Prey Nob transferred Ream, Bet Trang, Ou Oknha Heng, Boeng Ta Prum and Ou Chrov.',
+    subDecreeNoteKm: 'អនុក្រឹត្យលេខ ២០១ ចុះថ្ងៃទី ២៨ ខែសីហា ឆ្នាំ ២០២៤។ ក្រុងកំពង់សោមត្រូវបានបង្កើតដោយកាត់យកឃុំរាម បិតត្រាង អូរឧកញ៉ាហេង បឹងតាព្រហ្ម និងអូរជ្រៅពីស្រុកព្រៃនប់។',
+    splitFromDistrictIds: ['preah-sihanouk--prey-nob'],
+    // Existing Ream National Park map point, used as a navigation anchor.
+    approximateCenter: [103.67917, 10.525],
+    includedIn2023Gazetteer: false,
+    boundaryStatus: 'post-2014-no-polygon',
+  },
 ];
 
 export const ADMIN_DATASET_METADATA = {
-  namingDataset: 'MLMUPC / NCDD Gazetteer of Cambodia (October 2023) + Jan 2024 Sub-Decree No. 07',
+  namingDataset: 'MLMUPC / NCDD Gazetteer of Cambodia (October 2023) and 2024 Sub-Decrees No. 07 and 201',
   namingDatasetYear: '2023–2024',
   boundaryGeometryDataset: 'geoBoundaries KHM ADM0 (2017), ADM1 (2017), ADM2 (2014 / ODC)',
   boundaryGeometryYearAdm1: '2017',
   boundaryGeometryYearAdm2: '2014',
   officialProvincesCount: 25,
   gazetteer2023DistrictCount: 208,
-  gazetteer2024DistrictCount: 209,
+  gazetteer2024DistrictCount: 210,
   geoBoundaries2014PolygonCount: 197,
   gazetteer2023CommuneCount: 1652,
   gazetteer2023VillageCount: 14595,

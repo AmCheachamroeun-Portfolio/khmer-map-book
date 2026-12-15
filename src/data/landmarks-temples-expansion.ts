@@ -187,10 +187,10 @@ export const TEMPLES_EXPANSION_LANDMARKS: Landmark[] = [
       architecturalFeatures: { en: '100-meter square sandstone enclosure framing an inner basin and central sanctuary platform', km: 'កំពែងថ្មភក់ ១០០ ម៉ែត្រជ្រុង ហ៊ុមព័ទ្ធស្រះទឹក និងខឿនកណ្ដាល' },
       archaeologicalSignificance: { en: 'Site of the largest ancient cast-bronze sculpture found in Southeast Asia', km: 'ទីតាំងរកឃើញបដិមាសំរឹទ្ធធំជាងគេបំផុតក្នុងអាស៊ីអាគ្នេយ៍បុរាណ' },
       heritageRecognition: { en: 'UNESCO World Heritage (Angkor, Ref. 668)', km: 'បេតិកភណ្ឌពិភពលោក UNESCO (អង្គរ)' },
-      conservation: { en: 'Major APSARA–EFEO hydraulic restoration completed 2012–2018', km: 'ជួសជុលដោយអាជ្ញាធរជាតិអប្សរា និង EFEO' },
+      conservation: { en: 'The Cambodian–French restoration was inaugurated on 16 November 2026 after 14 years of work.', km: 'ការដ្ឋានជួសជុលដោយកិច្ចសហប្រតិបត្តិការកម្ពុជា-បារាំងត្រូវបានសម្ពោធនៅថ្ងៃទី ១៦ ខែវិច្ឆិកា ឆ្នាំ ២០២៦ បន្ទាប់ពីការងាររយៈពេល ១៤ ឆ្នាំ។' },
       visitorInfo: { en: 'Reached by local boat from the southern dike of the West Baray', km: 'ធ្វើដំណើរតាមទូកពីទំនប់ខាងត្បូងបារាយណ៍ខាងលិច' },
     },
-    sourceIds: ['unesco-angkor', 'apsara-authority', 'national-museum-kh'],
+    sourceIds: ['unesco-angkor', 'apsara-west-mebon-restoration', 'national-museum-kh'],
   },
   {
     id: 'ta-nei',

@@ -262,10 +262,14 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
       expect(auth.fullAdminNameKm).toBe(auth.fullAdminNameKm.normalize('NFC'));
     }
 
-    // 197 (2014 polygons) + 12 post-2014 = 209 (208 in Oct 2023 Gazetteer)
+    // 197 (2014 polygons) + 13 post-2014 = 210 (208 in Oct 2023 Gazetteer)
     expect(DISTRICTS).toHaveLength(197);
-    expect(POST_2014_DISTRICT_RECORDS).toHaveLength(12);
-    expect(ALL_OFFICIAL_DISTRICTS).toHaveLength(209);
+    expect(POST_2014_DISTRICT_RECORDS).toHaveLength(13);
+    expect(ALL_OFFICIAL_DISTRICTS).toHaveLength(210);
+    expect(POST_2014_DISTRICT_RECORDS.find((district) => district.id === 'preah-sihanouk--kampong-soam')).toMatchObject({
+      boundaryStatus: 'post-2014-no-polygon',
+      splitFromDistrictIds: ['preah-sihanouk--prey-nob'],
+    });
     expect(ALL_OFFICIAL_DISTRICTS.every((d) => Boolean(d.nameKm && d.nameKm !== d.nameEn))).toBe(true);
 
     expect(PHYSICAL_FEATURES.length).toBeGreaterThanOrEqual(20);

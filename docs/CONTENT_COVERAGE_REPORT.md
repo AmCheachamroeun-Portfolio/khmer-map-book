@@ -8,7 +8,7 @@ Generated: **2026-12-15**
 | --- | ---: | --- |
 | Provincial-level divisions (ADM1) | **25** / 25 | 24 Provinces + Phnom Penh Capital (100% polygon + Khmer NFC verified) |
 | ADM2 Polygon Geometries (geoBoundaries) | **197** | 2014 ODC / geoBoundaries geometry dataset (100% Khmer names verified) |
-| Post-2014 ADM2 Administrative Additions | **12** | 11 in Oct 2023 Gazetteer (→ 208) + 1 in Jan 2024 Sub-Decree No. 07 (→ 209); documented without fabricated polygons |
+| Post-2014 ADM2 Administrative Additions | **13** | 11 in the Oct 2023 Gazetteer, followed by additions in Jan and Aug 2024 under Sub-Decrees No. 07 and 201 |
 | Verified Communes / Sangkats (ADM3) | **29** | Curated flagship ADM3 records (national Gazetteer total: 1,652; bulk ADM3 GIS pending) |
 | Verified Villages (ADM4) | **14** | Curated flagship point locations (national Gazetteer total: 14,595; no fabricated polygons) |
 | Physical Geography Features | **24** | Rivers, lakes, mountains, islands, Ramsar wetlands, national parks & sanctuaries |
@@ -45,7 +45,7 @@ Generated: **2026-12-15**
 | Verified Discovery Quiz Questions | **60** |
 | Audio-Guide Enabled Articles | **258** |
 | Prerecorded Neural MP3 Files (Total) | **236** (135 KM narration · 74 KM pronunciation · 27 EN narration) |
-| Authoritative Data Sources | **36** |
+| Authoritative Data Sources | **40** |
 | UI Translation Key Parity (EN / KM) | **199** / **199** |
 
 ## Validation Status

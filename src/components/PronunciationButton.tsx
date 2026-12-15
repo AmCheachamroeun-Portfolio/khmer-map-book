@@ -27,7 +27,7 @@ export function PronunciationButton({
   const init = useAudioGuideStore((s) => s.init);
   const manifestLoaded = useAudioGuideStore((s) => s.manifestLoaded);
   const hasKhmerVoice = useAudioGuideStore((s) => s.hasKhmerVoice);
-  const hasPrerecordedFor = useAudioGuideStore((s) => s.hasPrerecordedFor);
+  const asset = useAudioGuideStore((s) => s.hasPrerecordedFor(pronunciationId, 'km'));
   const activePronunciationId = useAudioGuideStore((s) => s.activePronunciationId);
   const playPronunciation = useAudioGuideStore((s) => s.playPronunciation);
 
@@ -35,7 +35,7 @@ export function PronunciationButton({
     init();
   }, [init]);
 
-  const hasAudio = Boolean(hasPrerecordedFor(pronunciationId, 'km')) || hasKhmerVoice;
+  const hasAudio = Boolean(asset) || hasKhmerVoice;
   if (!manifestLoaded && !hasKhmerVoice) return null;
   if (!hasAudio) return null;
 

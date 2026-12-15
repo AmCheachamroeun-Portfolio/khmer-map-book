@@ -9,7 +9,7 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react';
-import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
+import { getLeadPhoto } from '@/data/media';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { VIRTUAL_JOURNEYS, type VirtualJourney } from '@/data/virtual-journeys';
 import { useAtlasStore } from '@/stores/useAtlasStore';
@@ -112,11 +112,7 @@ export function VirtualJourneyPanel() {
   }, [autoAdvance, activeJourney?.id, chapterIdx, intervalSec]);
 
   if (activeJourney && activeChapter) {
-    const photo = activeChapter.landmarkId
-      ? getLandmarkPhotos(activeChapter.landmarkId)[0]
-      : activeChapter.provinceId
-        ? getProvincePhotos(activeChapter.provinceId)[0]
-        : undefined;
+    const photo = getLeadPhoto(activeChapter.landmarkId, activeChapter.provinceId);
 
     return (
       <div className="space-y-4 pb-8">
@@ -302,7 +298,7 @@ export function VirtualJourneyPanel() {
 
       <div className="space-y-3">
         {VIRTUAL_JOURNEYS.map((j) => {
-          const cover = j.coverLandmarkId ? getLandmarkPhotos(j.coverLandmarkId)[0] : undefined;
+          const cover = getLeadPhoto(j.coverLandmarkId);
           const resumeIdx = savedProgress[j.id] ?? 0;
           return (
             <article

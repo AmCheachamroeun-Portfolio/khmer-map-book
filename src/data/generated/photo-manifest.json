@@ -27,7 +27,10 @@
       "wikimediaFile": "File:Angkor Wat at sunrise 3.jpg",
       "modifications": "Resized and transcoded to responsive WebP variants with Sharp.",
       "sha256": "0ab45b01a78573d9a123cb48d4be22505c7d248874a052fb4afdf24f5f2104d9",
-      "retrievedAt": "2026-12-08"
+      "retrievedAt": "2026-12-08",
+      "capturedDate": "2018-07-01",
+      "publishedDate": "2020-01-04",
+      "verifiedAt": "2026-12-15"
     },
     {
       "id": "provinces-phnom-penh-1",
@@ -54,7 +57,10 @@
       "wikimediaFile": "File:2016 Phnom Penh, Budynek sądu (04).jpg",
       "modifications": "Resized and transcoded to responsive WebP variants with Sharp; original aspect ratio and colors preserved.",
       "sha256": "40291936e27a8f3426b3d5e629f01056ce4234a30a9c901f6c930d9d463d035c",
-      "retrievedAt": "2026-12-08"
+      "retrievedAt": "2026-12-08",
+      "capturedDate": "2016-02-16",
+      "publishedDate": "2017-04-18",
+      "verifiedAt": "2026-12-15"
     },
     {
       "id": "provinces-phnom-penh-2",
@@ -3286,7 +3292,7 @@
       "captionKm": "សារមន្ទីរទួលស្លែង ប្រទេសកម្ពុជា",
       "altEn": "Photograph of Tuol Sleng Genocide Museum, Cambodia",
       "altKm": "រូបភាពនៃ សារមន្ទីរទួលស្លែង ប្រទេសកម្ពុជា",
-      "photographer": "No machine-readable author provided. Devilslord assumed (based on copyright claims).",
+      "photographer": "Lokiloki (uploaded to Commons by Devilslord)",
       "license": "Public domain",
       "licenseUrl": "",
       "sourceOrganization": "Wikimedia Commons",
@@ -3294,7 +3300,10 @@
       "wikimediaFile": "File:Concentration camp rules.jpg",
       "modifications": "Resized and transcoded to responsive WebP variants with Sharp; original aspect ratio and colors preserved.",
       "sha256": "20906854a7698b361f44ac90e8c426f3c9890bdb2889df78be6deb18c80714ac",
-      "retrievedAt": "2026-12-08"
+      "retrievedAt": "2026-12-08",
+      "capturedDate": "2003-01-28",
+      "publishedDate": "2007-03-08",
+      "verifiedAt": "2026-12-15"
     },
     {
       "id": "landmarks-phnom-banan-1",
@@ -4042,7 +4051,7 @@
       "captionKm": "ក្បាលស្ពាន ប្រទេសកម្ពុជា",
       "altEn": "Photograph of Kbal Spean, Cambodia",
       "altKm": "រូបភាពនៃ ក្បាលស្ពាន ប្រទេសកម្ពុជា",
-      "photographer": "Prerit https://www.flickr.com/people/prerit/",
+      "photographer": "Prerit",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "sourceOrganization": "Wikimedia Commons",
@@ -4050,7 +4059,9 @@
       "wikimediaFile": "File:KbalSpean.jpg",
       "modifications": "Resized and transcoded to responsive WebP variants with Sharp.",
       "sha256": "e62d2da0f36ce719604852d0043a73e065495ba9ad84a874d1778c346d77f045",
-      "retrievedAt": "2026-12-08"
+      "retrievedAt": "2026-12-08",
+      "capturedDate": "2007-01-07",
+      "verifiedAt": "2026-12-15"
     },
     {
       "id": "landmarks-banteay-samre-1",

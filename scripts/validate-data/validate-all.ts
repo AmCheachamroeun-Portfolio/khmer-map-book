@@ -148,7 +148,7 @@ if (AUTHORITATIVE_PROVINCES['phnom-penh']?.fullAdminNameKm !== 'រាជធា�
   fail('Phnom Penh full administrative Khmer spelling mismatch');
 }
 
-// 2. Validate Districts (197 2014 polygon ADM2 + 12 post-2014 = 209 official units; 208 in Oct 2023 Gazetteer)
+// 2. Validate Districts (197 2014 polygon ADM2 + 13 post-2014 = 210 official units; 208 in Oct 2023 Gazetteer)
 const distIds = new Set<string>();
 let districtsMissingKhmer = 0;
 for (const d of ALL_OFFICIAL_DISTRICTS) {
@@ -579,7 +579,7 @@ Generated: **${report.generatedAt}**
 | --- | ---: | --- |
 | Provincial-level divisions (ADM1) | **${report.inventory.provinces}** / 25 | 24 Provinces + Phnom Penh Capital (100% polygon + Khmer NFC verified) |
 | ADM2 Polygon Geometries (geoBoundaries) | **${report.inventory.districtsPolygons2014}** | 2014 ODC / geoBoundaries geometry dataset (100% Khmer names verified) |
-| Post-2014 ADM2 Administrative Additions | **${report.inventory.districtsPost2014Documented}** | 11 in Oct 2023 Gazetteer (→ 208) + 1 in Jan 2024 Sub-Decree No. 07 (→ 209); documented without fabricated polygons |
+| Post-2014 ADM2 Administrative Additions | **${report.inventory.districtsPost2014Documented}** | 11 in the Oct 2023 Gazetteer, followed by additions in Jan and Aug 2024 under Sub-Decrees No. 07 and 201 |
 | Verified Communes / Sangkats (ADM3) | **${report.inventory.verifiedCommunes}** | Curated flagship ADM3 records (national Gazetteer total: 1,652; bulk ADM3 GIS pending) |
 | Verified Villages (ADM4) | **${report.inventory.verifiedVillages}** | Curated flagship point locations (national Gazetteer total: 14,595; no fabricated polygons) |
 | Physical Geography Features | **${report.inventory.physicalGeographyFeatures}** | Rivers, lakes, mountains, islands, Ramsar wetlands, national parks & sanctuaries |

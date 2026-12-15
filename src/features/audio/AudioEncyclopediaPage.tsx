@@ -1,3 +1,4 @@
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -28,13 +29,12 @@ import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { PHYSICAL_FEATURES } from '@/data/physical-geography';
 import { PROVINCES } from '@/data/provinces';
 import { STORY_MAPS } from '@/data/stories';
+import { AUDIO_OFFLINE_CACHE, cacheAudioForOffline } from '@/services/audioCache';
 import { resolveAudioUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { useAudioGuideStore, type AudioTrackInput } from '@/stores/useAudioGuideStore';
 import { cn } from '@/utils/cn';
-import { tText } from '@/utils/format';
-
-const AUDIO_OFFLINE_CACHE = 'khmer-map-book-audio-v1';
+import { formatAudioDuration, tText } from '@/utils/format';
 
 type AudioBrowseTab =
   | 'audiobooks'
@@ -49,15 +49,6 @@ type AudioBrowseTab =
 
 interface AudioCatalogItem extends AudioTrackInput {
   browseCategory: Exclude<AudioBrowseTab, 'audiobooks' | 'all' | 'pronunciation' | 'saved'>;
-}
-
-function formatDuration(sec?: number): string {
-  if (!sec || !Number.isFinite(sec)) return '—';
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = Math.round(sec % 60);
-  if (h > 0) return `${h}h ${m}m`;
-  return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
 function getBookCover(
@@ -184,6 +175,7 @@ function buildAudioItems(): AudioCatalogItem[] {
 }
 
 export function AudioEncyclopediaPage() {
+  useDocumentMeta();
   const language = useAtlasStore((s) => s.language);
 
   const init = useAudioGuideStore((s) => s.init);
@@ -208,19 +200,22 @@ export function AudioEncyclopediaPage() {
   const setSleepTimer = useAudioGuideStore((s) => s.setSleepTimer);
 
   const [tab, setTab] = useState<AudioBrowseTab>('audiobooks');
-  const [listenLang, setListenLang] = useState<'km' | 'en'>('km');
-  const [onlyPrerecorded, setOnlyPrerecorded] = useState(true);
+  const narrationPreference = useAudioGuideStore((s) => s.narrationPreference);
+  const setNarrationPreference = useAudioGuideStore((s) => s.setNarrationPreference);
+  const hasKhmerVoice = useAudioGuideStore((s) => s.hasKhmerVoice);
+  const listenLang = narrationPreference ?? language;
+  const speechAvailable = listenLang === 'en' || hasKhmerVoice;
+  const [onlyPrerecorded, setOnlyPrerecorded] = useState(false);
   const [expandedBookId, setExpandedBookId] = useState<string | null>('book-angkor-wat');
   const [cachedUrls, setCachedUrls] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     init();
-    document.title = 'Khmer Audiobooks & Audio Encyclopedia — Khmer Map Book';
     if (typeof caches !== 'undefined') {
       void caches
         .open(AUDIO_OFFLINE_CACHE)
         .then((c) => c.keys())
-        .then((keys) => setCachedUrls(new Set(keys.map((k) => new URL(k.url).pathname))))
+        .then((keys) => setCachedUrls(new Set(keys.map((k) => k.url))))
         .catch(() => {});
     }
   }, [init]);
@@ -334,9 +329,8 @@ export function AudioEncyclopediaPage() {
     if (!asset || typeof caches === 'undefined') return;
     const url = resolveAudioUrl(asset);
     try {
-      const cache = await caches.open(AUDIO_OFFLINE_CACHE);
-      await cache.add(url);
-      setCachedUrls((prev) => new Set([...prev, url]));
+      await cacheAudioForOffline(url);
+      setCachedUrls((prev) => new Set([...prev, new URL(url, location.href).href]));
     } catch {
       // Ignore cache failure
     }
@@ -404,7 +398,7 @@ export function AudioEncyclopediaPage() {
               <div className="flex overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-[11px] font-semibold">
                 <button
                   type="button"
-                  onClick={() => setListenLang('km')}
+                  onClick={() => setNarrationPreference('km')}
                   className={cn(
                     'rounded-md px-2.5 py-1 font-khmer',
                     listenLang === 'km'
@@ -412,11 +406,11 @@ export function AudioEncyclopediaPage() {
                       : 'text-[var(--text-secondary)]',
                   )}
                 >
-                  ខ្មែរ (Sreymom)
+                  ខ្មែរ
                 </button>
                 <button
                   type="button"
-                  onClick={() => setListenLang('en')}
+                  onClick={() => setNarrationPreference('en')}
                   className={cn(
                     'rounded-md px-2.5 py-1',
                     listenLang === 'en'
@@ -424,7 +418,7 @@ export function AudioEncyclopediaPage() {
                       : 'text-[var(--text-secondary)]',
                   )}
                 >
-                  EN (Aria)
+                  English
                 </button>
               </div>
             </div>
@@ -474,7 +468,7 @@ export function AudioEncyclopediaPage() {
                       {lang === 'km' ? item.titleKm : item.titleEn}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                      {language === 'km' ? 'បន្តពី' : 'Resume at'} {formatDuration(sec)} · {lang.toUpperCase()}
+                      {language === 'km' ? 'បន្តពី' : 'Resume at'} {formatAudioDuration(sec)} · {lang.toUpperCase()}
                     </div>
                   </div>
                   <Play className="h-4 w-4 shrink-0 text-[var(--accent-forest)]" />
@@ -540,7 +534,7 @@ export function AudioEncyclopediaPage() {
                 const isCurrent = currentTrack?.articleId === articleId && audioLang === listenLang;
                 const isPlaying = isCurrent && status === 'playing';
                 const isSaved = savedAudioIds.includes(articleId);
-                const isCached = asset ? cachedUrls.has(resolveAudioUrl(asset)) : false;
+                const isCached = asset ? cachedUrls.has(new URL(resolveAudioUrl(asset), location.href).href) : false;
                 const isExpanded = expandedBookId === book.id;
 
                 const bookTrack: AudioTrackInput = {
@@ -589,13 +583,13 @@ export function AudioEncyclopediaPage() {
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
                             {asset ? (
                               <span className="rounded bg-emerald-600/10 px-1.5 py-0.5 font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
-                                MP3 · {formatDuration(asset.durationSec)} ·{' '}
+                                MP3 · {formatAudioDuration(asset.durationSec)} ·{' '}
                                 {asset.chapters?.length ?? book.chapterCount}{' '}
                                 {language === 'km' ? 'ជំពូក' : 'ch'}
                               </span>
                             ) : (
                               <span className="rounded bg-[var(--bg-canvas)] px-1.5 py-0.5">
-                                {listenLang === 'en' ? 'Browser TTS / Pending MP3' : 'Pending MP3'}
+                                {speechAvailable ? (language === 'km' ? 'កម្មវិធីអានសេចក្តីសង្ខេប' : 'Browser narration of summary') : (language === 'km' ? 'សំឡេងមិនទាន់មាន' : 'Narration unavailable')}
                               </span>
                             )}
                           </div>
@@ -688,7 +682,7 @@ export function AudioEncyclopediaPage() {
                               {ch.title}
                             </span>
                             <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                              {formatDuration(ch.durationSec)}
+                              {formatAudioDuration(ch.durationSec)}
                             </span>
                           </button>
                         ))}
@@ -705,8 +699,8 @@ export function AudioEncyclopediaPage() {
             <div className="space-y-4">
               <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
                 {language === 'km'
-                  ? 'សំឡេងបញ្ចេញឈ្មោះភូមិសាស្ត្រ និងប្រវត្តិសាស្ត្រខ្មែរទាំងនេះផលិតដោយ km-KH-SreymomNeural និងរង់ចាំការត្រួតពិនិត្យបន្ថែមពីអ្នកជំនាញភាសាខ្មែរ។'
-                  : 'Khmer geographic and historical pronunciations are generated separately from full narration using km-KH-SreymomNeural (marked pending native Khmer review).'}
+                  ? 'ស្តាប់ឈ្មោះទីកន្លែងជាភាសាខ្មែរតាមរយៈសំឡេងថតទុក ឬសំឡេងខ្មែរនៅលើឧបករណ៍របស់អ្នក។'
+                  : 'Listen to Khmer place names with available recordings or a Khmer voice on your device.'}
               </p>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {pronunciationItems.map((item) => {
@@ -716,14 +710,14 @@ export function AudioEncyclopediaPage() {
                     <button
                       key={item.id}
                       type="button"
-                      disabled={!asset}
+                      disabled={!asset && !hasKhmerVoice}
                       onClick={() => playPronunciation(item.id, item.nameKm)}
                       className={cn(
                         'flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition',
                         playing
                           ? 'border-[var(--accent-forest)] bg-[var(--accent-forest)]/10'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-bronze)]',
-                        !asset && 'opacity-50',
+                        !asset && !hasKhmerVoice && 'opacity-50',
                       )}
                     >
                       <div className="min-w-0">
@@ -750,7 +744,7 @@ export function AudioEncyclopediaPage() {
                 const isCurrent = currentTrack?.articleId === item.articleId && audioLang === listenLang;
                 const isPlaying = isCurrent && status === 'playing';
                 const isSaved = savedAudioIds.includes(item.articleId);
-                const isCached = prerecorded ? cachedUrls.has(resolveAudioUrl(prerecorded)) : false;
+                const isCached = prerecorded ? cachedUrls.has(new URL(resolveAudioUrl(prerecorded), location.href).href) : false;
 
                 return (
                   <div
@@ -779,14 +773,14 @@ export function AudioEncyclopediaPage() {
                           <span>{language === 'km' ? item.titleEn : item.titleKm}</span>
                           {prerecorded ? (
                             <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
-                              MP3 · {formatDuration(prerecorded.durationSec)}
+                              MP3 · {formatAudioDuration(prerecorded.durationSec)}
                               {prerecorded.chapters && prerecorded.chapters.length > 1
                                 ? ` · ${prerecorded.chapters.length} ch`
                                 : ''}
                             </span>
                           ) : (
                             <span className="text-[10px] text-[var(--text-muted)]">
-                              {listenLang === 'en' ? 'Browser TTS' : 'Pending MP3'}
+                              {speechAvailable ? (language === 'km' ? 'សំឡេងកម្មវិធីរុករក' : 'Browser narration') : (language === 'km' ? 'សំឡេងមិនទាន់មាន' : 'Narration unavailable')}
                             </span>
                           )}
                         </div>

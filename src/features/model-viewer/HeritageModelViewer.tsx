@@ -19,42 +19,28 @@ function HeritageMesh({
   model,
   showAnnotations,
   language,
+  annotationLayer,
 }: {
   model: ModelEntry;
   showAnnotations: boolean;
   language: 'en' | 'km';
+  annotationLayer: React.RefObject<HTMLDivElement>;
 }) {
   const { scene } = useGLTF(model.path);
   const [activeNote, setActiveNote] = useState<string | null>(null);
 
-  // Dispose GPU geometries & materials on unmount to avoid leaks
-  useEffect(() => {
-    return () => {
-      scene.traverse((obj) => {
-        if ((obj as THREE.Mesh).isMesh) {
-          const mesh = obj as THREE.Mesh;
-          mesh.geometry?.dispose();
-          if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((m) => m.dispose());
-          } else {
-            mesh.material?.dispose();
-          }
-        }
-      });
-    };
-  }, [scene]);
-
   return (
     <Center>
-      <primitive object={scene} />
+      <primitive object={scene} dispose={null} />
       {showAnnotations &&
         model.annotations.map((ann) => (
-          <Html key={ann.id} position={ann.position} center distanceFactor={6}>
+          <Html key={ann.id} position={ann.position} center distanceFactor={6} portal={annotationLayer}>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setActiveNote((cur) => (cur === ann.id ? null : ann.id))}
                 className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#f7f5ef] bg-[#193c34] text-[10px] font-bold text-[#f7f5ef] shadow-md transition hover:scale-110"
+                aria-label={language === 'km' ? ann.titleKm : ann.titleEn}
                 title={language === 'km' ? ann.titleKm : ann.titleEn}
               >
                 •
@@ -128,6 +114,8 @@ export function HeritageModelViewer({ model }: HeritageModelViewerProps) {
   const { t } = useTranslation();
   const language = useAtlasStore((s) => s.language);
   const resolvedTheme = useAtlasStore((s) => s.resolvedTheme);
+  // Provide a sibling host so Drei's independently mounted React roots never share Canvas DOM.
+  const annotationLayer = useRef<HTMLDivElement>(null!);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
@@ -183,14 +171,14 @@ export function HeritageModelViewer({ model }: HeritageModelViewerProps) {
 
           <Suspense
             fallback={
-              <Html center>
+              <Html center portal={annotationLayer}>
                 <div className="rounded-lg bg-black/70 px-3 py-2 text-xs text-[#f3f0e8]">
                   {t('viewer3d.loading')}
                 </div>
               </Html>
             }
           >
-            <HeritageMesh model={model} showAnnotations={showAnnotations} language={language} />
+            <HeritageMesh model={model} showAnnotations={showAnnotations} language={language} annotationLayer={annotationLayer} />
           </Suspense>
 
           <CameraController
@@ -199,6 +187,7 @@ export function HeritageModelViewer({ model }: HeritageModelViewerProps) {
             controlsRef={controlsRef}
           />
         </Canvas>
+        <div ref={annotationLayer} className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto" />
 
         {/* Restrained Top-Right Controls */}
         <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">

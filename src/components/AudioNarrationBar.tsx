@@ -1,3 +1,4 @@
+import { formatAudioDuration } from '@/utils/format';
 import { useEffect } from 'react';
 import { Headphones, ListPlus, Pause, Play, Square, Volume2 } from 'lucide-react';
 import { useAtlasStore } from '@/stores/useAtlasStore';
@@ -19,13 +20,6 @@ interface AudioNarrationBarProps {
   routePath?: string;
 }
 
-function formatDurationShort(sec?: number): string {
-  if (!sec || !Number.isFinite(sec) || sec <= 0) return '';
-  const m = Math.floor(sec / 60);
-  const s = Math.round(sec % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
 export function AudioNarrationBar({
   text,
   label,
@@ -44,6 +38,7 @@ export function AudioNarrationBar({
   const hasKhmerVoice = useAudioGuideStore((s) => s.hasKhmerVoice);
   const currentTrack = useAudioGuideStore((s) => s.currentTrack);
   const status = useAudioGuideStore((s) => s.status);
+  const narrationPreference = useAudioGuideStore((s) => s.narrationPreference);
   const audioLang = useAudioGuideStore((s) => s.audioLang);
   const rate = useAudioGuideStore((s) => s.rate);
   const activeSectionIndex = useAudioGuideStore((s) => s.activeSectionIndex);
@@ -54,13 +49,10 @@ export function AudioNarrationBar({
   const resume = useAudioGuideStore((s) => s.resume);
   const stop = useAudioGuideStore((s) => s.stop);
   const setRate = useAudioGuideStore((s) => s.setRate);
-  const hasPrerecordedFor = useAudioGuideStore((s) => s.hasPrerecordedFor);
 
   useEffect(() => {
     init();
   }, [init]);
-
-  if (!supported) return null;
 
   const resolvedId = articleId ?? `inline:${(titleEn ?? label ?? text ?? '').slice(0, 48)}`;
   const resolvedTextEn = textEn ?? text ?? '';
@@ -72,9 +64,10 @@ export function AudioNarrationBar({
   const isPlaying = isThisTrack && status === 'playing';
   const isPaused = isThisTrack && status === 'paused';
 
-  const targetLang = isThisTrack ? audioLang : language;
-  const prerecordedKm = hasPrerecordedFor(resolvedId, 'km');
-  const prerecordedEn = hasPrerecordedFor(resolvedId, 'en');
+  const targetLang = isThisTrack ? audioLang : narrationPreference ?? language;
+  const prerecordedKm = useAudioGuideStore((s) => s.hasPrerecordedFor(resolvedId, 'km'));
+  const prerecordedEn = useAudioGuideStore((s) => s.hasPrerecordedFor(resolvedId, 'en'));
+  if (!supported) return null;
   const activeAsset = targetLang === 'km' ? prerecordedKm : prerecordedEn;
   const khmerUnavailable = targetLang === 'km' && !hasKhmerVoice && !prerecordedKm;
 
@@ -91,7 +84,7 @@ export function AudioNarrationBar({
 
   const handleToggle = () => {
     if (!isThisTrack || status === 'idle' || status === 'error') {
-      playTrack(trackPayload, language, 0);
+      playTrack(trackPayload, targetLang, 0);
     } else if (isPaused) {
       resume();
     } else if (isPlaying) {
@@ -113,7 +106,7 @@ export function AudioNarrationBar({
           </span>
           {activeAsset?.durationSec && (
             <span className="shrink-0 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] tabular-nums">
-              {formatDurationShort(activeAsset.durationSec)}
+              {formatAudioDuration(activeAsset.durationSec, '')}
             </span>
           )}
           {isThisTrack && totalSections > 1 && (

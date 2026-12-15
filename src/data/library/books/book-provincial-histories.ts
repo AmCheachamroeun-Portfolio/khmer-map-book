@@ -14,8 +14,8 @@ export const BOOK_PROVINCIAL_HISTORIES: DigitalBook = {
     km: 'ជំពូកសិក្សាតាមភូមិភាគទាំងបួនគ្របដណ្តប់ទាំង ២៤ ខេត្ត និងរាជធានីភ្នំពេញ៖ វាលទំនាបកណ្តាល អាងទន្លេសាប តំបន់ឆ្នេរ និងខ្ពង់រាប-ភ្នំ',
   },
   introduction: {
-    en: 'Cambodia is administratively organized into 25 provincial-level divisions—Phnom Penh Capital (រាជធានីភ្នំពេញ) and 24 provinces—comprising 209 official districts, municipalities, and khans (as of the January 2024 Sub-Decree No. 07). Organized across Cambodia’s four official geographic zones (Central Plains, Tonle Sap Basin, Coastal Zone, and Plateau-Mountain Highlands), this regional volume brings together the historical roots, etymologies, hydrology, heritage monuments, and living local economies of all 25 divisions.',
-    km: 'ព្រះរាជាណាចក្រកម្ពុជាត្រូវបានបែងចែករដ្ឋបាលជា ២៥ រាជធានី-ខេត្ត (រាជធានីភ្នំពេញ និង ២៤ ខេត្ត) រួមមាន ២០៩ ក្រុង ស្រុក និងខណ្ឌ (គិតត្រឹមអនុក្រឹត្យខែមករា ឆ្នាំ ២០២៤)។ រៀបចំតាមតំបន់ភូមិសាស្ត្រផ្លូវការទាំងបួន (វាលទំនាបកណ្តាល តំបន់ទន្លេសាប តំបន់ឆ្នេរ និងតំបន់ខ្ពង់រាប-ភ្នំ) សៀវភៅនេះប្រមូលផ្តុំប្រវត្តិសាស្ត្រ និរុត្តិសាស្ត្រ ភូមិសាស្ត្រ ប្រាសាទបុរាណ និងសេដ្ឋកិច្ចរបស់រាជធានី-ខេត្តទាំង ២៥។',
+    en: 'Cambodia is administratively organized into 25 provincial-level divisions—Phnom Penh Capital (រាជធានីភ្នំពេញ) and 24 provinces—comprising 210 districts, municipalities, and khans after the creation of Kampong Soam Municipality in August 2024. Organized across Cambodia’s four official geographic zones (Central Plains, Tonle Sap Basin, Coastal Zone, and Plateau-Mountain Highlands), this regional volume brings together the historical roots, etymologies, hydrology, heritage monuments, and living local economies of all 25 divisions.',
+    km: 'ព្រះរាជាណាចក្រកម្ពុជាត្រូវបានបែងចែករដ្ឋបាលជា ២៥ រាជធានី-ខេត្ត (រាជធានីភ្នំពេញ និង ២៤ ខេត្ត) រួមមាន ២១០ ក្រុង ស្រុក និងខណ្ឌ ក្រោយការបង្កើតក្រុងកំពង់សោមនៅខែសីហា ឆ្នាំ ២០២៤។ រៀបចំតាមតំបន់ភូមិសាស្ត្រផ្លូវការទាំងបួន (វាលទំនាបកណ្តាល តំបន់ទន្លេសាប តំបន់ឆ្នេរ និងតំបន់ខ្ពង់រាប-ភ្នំ) សៀវភៅនេះប្រមូលផ្តុំប្រវត្តិសាស្ត្រ និរុត្តិសាស្ត្រ ភូមិសាស្ត្រ ប្រាសាទបុរាណ និងសេដ្ឋកិច្ចរបស់រាជធានី-ខេត្តទាំង ២៥។',
   },
   coverPhotoEntity: { scope: 'provinces', entityId: 'phnom-penh' },
   coverAccent: '#234c43',
@@ -29,7 +29,7 @@ export const BOOK_PROVINCIAL_HISTORIES: DigitalBook = {
   relatedLandmarkIds: ['royal-palace', 'angkor-wat', 'phnom-da', 'sambor-prei-kuk', 'preah-vihear-temple', 'koh-ker', 'bokor-mountain'],
   translationReviewStatus: 'native-khmer-review-needed',
   lastReviewedAt: '2026-12-08',
-  sourceIds: ['nis-cips-2024', 'ncdd-gazetteer-2023', 'odc-cambodia', 'efeo-khmer-history'],
+  sourceIds: ['nis-cips-2024', 'ncdd-gazetteer-2023', 'ncdd-kampong-soam', 'odc-cambodia', 'efeo-khmer-history'],
   chapters: [
     {
       id: 'region-central-plains',
