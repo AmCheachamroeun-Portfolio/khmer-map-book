@@ -17,6 +17,7 @@ import {
   LANDMARKS,
 } from '@/data/landmarks';
 import { getLandmarkPhotos, hasLandmarkPhotos } from '@/data/media';
+import { resolveImageUrl } from '@/services/mediaResolver';
 import {
   buildRiversGeoJson,
   PHYSICAL_FEATURES,
@@ -709,9 +710,10 @@ export function CambodiaMap() {
                 ? cat.km
                 : cat.en
               : '';
-            const thumb = lid ? getLandmarkPhotos(lid)[0]?.thumbSrc : undefined;
+            const rawThumb = lid ? getLandmarkPhotos(lid)[0]?.thumbSrc : undefined;
+            const thumb = rawThumb ? resolveImageUrl(rawThumb, 'thumbnail') : undefined;
             const imgHtml = thumb
-              ? `<img src="${thumb}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;" />`
+              ? `<img src="${thumb}" alt="" width="48" height="48" loading="lazy" decoding="async" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;background:var(--bg-subtle);" onerror="this.style.display='none'" />`
               : '';
             popup
               .setLngLat(e.lngLat)

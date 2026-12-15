@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, ChevronLeft, ChevronRight, ExternalLink, Maximize2, X } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import type { PhotoEntry } from '@/schemas/atlas.schema';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
@@ -90,13 +91,18 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
               className="relative block w-full overflow-hidden text-left"
               aria-label={`Open full photograph: ${language === 'km' ? photo.altKm : photo.altEn}`}
             >
-              <img
+              <ResponsiveImage
                 src={variant === 'editorial' ? photo.src : photo.thumbSrc}
                 alt={language === 'km' ? photo.altKm : photo.altEn}
+                preset={
+                  variant === 'editorial'
+                    ? 'detail'
+                    : idx === 0
+                      ? 'province-card'
+                      : 'landmark-card'
+                }
                 width={photo.thumbWidth}
                 height={photo.thumbHeight}
-                loading="lazy"
-                decoding="async"
                 className={cn(
                   'w-full object-cover transition duration-500 group-hover:scale-[1.03]',
                   variant === 'editorial'
@@ -172,9 +178,12 @@ export function PhotoGallery({ photos, variant = 'panel', className }: PhotoGall
               </button>
             )}
 
-            <img
+            <ResponsiveImage
               src={activePhoto.src}
               alt={language === 'km' ? activePhoto.altKm : activePhoto.altEn}
+              preset="detail"
+              priority
+              sizes="92vw"
               className="max-h-[75vh] max-w-[92vw] rounded-md object-contain shadow-2xl"
             />
 

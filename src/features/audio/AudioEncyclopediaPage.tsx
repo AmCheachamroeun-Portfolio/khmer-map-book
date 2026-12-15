@@ -16,6 +16,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { ANCIENT_CAPITALS } from '@/data/ancient-capitals';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
 import { CULTURAL_ARTICLES } from '@/data/culture-and-unesco';
@@ -27,7 +28,7 @@ import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { PHYSICAL_FEATURES } from '@/data/physical-geography';
 import { PROVINCES } from '@/data/provinces';
 import { STORY_MAPS } from '@/data/stories';
-import { resolveAudioUrl, resolveMediaUrl } from '@/services/mediaResolver';
+import { resolveAudioUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { useAudioGuideStore, type AudioTrackInput } from '@/stores/useAudioGuideStore';
 import { cn } from '@/utils/cn';
@@ -67,7 +68,7 @@ function getBookCover(
     coverPhotoEntity.scope === 'landmarks'
       ? getLandmarkPhotos(coverPhotoEntity.entityId)
       : getProvincePhotos(coverPhotoEntity.entityId);
-  return list[0] ? resolveMediaUrl(list[0].src) : null;
+  return list[0] ? list[0].src : null;
 }
 
 function buildAudioItems(): AudioCatalogItem[] {
@@ -564,10 +565,12 @@ export function AudioEncyclopediaPage() {
                         style={{ backgroundColor: book.coverAccent }}
                       >
                         {coverSrc && (
-                          <img
+                          <ResponsiveImage
                             src={coverSrc}
                             alt={tText(book.title, language)}
-                            loading="lazy"
+                            preset="book-cover"
+                            sizes="80px"
+                            compactFallback
                             className="h-full w-full object-cover"
                           />
                         )}

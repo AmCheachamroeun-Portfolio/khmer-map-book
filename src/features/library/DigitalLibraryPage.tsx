@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { HISTORICAL_EVENTS } from '@/data/historical-events';
 import { KHMER_INSCRIPTIONS } from '@/data/khmer-inscriptions';
 import { DIGITAL_LIBRARY_CATALOG, LIBRARY_COLLECTIONS } from '@/data/library/catalog';
@@ -23,7 +24,6 @@ import { InscriptionsExplorer } from '@/features/library/InscriptionsExplorer';
 import { ResearchSourceExplorer } from '@/features/library/ResearchSourceExplorer';
 import type { LibraryCollectionId } from '@/schemas/library.schema';
 import { loadLibraryState, toggleSavedBook } from '@/services/libraryStorage';
-import { resolveMediaUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { tText } from '@/utils/format';
@@ -39,7 +39,7 @@ function getBookCoverSrc(
       ? getLandmarkPhotos(coverPhotoEntity.entityId)
       : getProvincePhotos(coverPhotoEntity.entityId);
   const first = photos[0];
-  return first ? resolveMediaUrl(first.src) : null;
+  return first ? first.src : null;
 }
 
 export function DigitalLibraryPage() {
@@ -369,10 +369,11 @@ export function DigitalLibraryPage() {
                       style={{ backgroundColor: book.coverAccent }}
                     >
                       {coverSrc && (
-                        <img
+                        <ResponsiveImage
                           src={coverSrc}
                           alt={tText(book.title, language)}
-                          loading="lazy"
+                          preset="book-cover"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
                           className="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.03]"
                         />
                       )}

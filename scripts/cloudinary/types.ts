@@ -94,7 +94,8 @@ export interface CloudinaryMigrationManifest {
   schemaVersion: 1;
   project: 'khmer-map-book';
   cloudName: 'df3cyznc';
-  projectNamespace: 'portfolio/khmer-map-book';
+  projectNamespace: 'khmer-map-book';
+  reservedPortfolioNamespace: 'portfolio/khmer-map-book';
   assetPrefix: 'kmb-';
   folderMode: 'dynamic' | 'fixed' | 'unknown';
   generatedAt: string;
@@ -118,7 +119,8 @@ export interface AssetInventoryReport {
   generatedAt: string;
   project: 'khmer-map-book';
   cloudName: 'df3cyznc';
-  projectNamespace: 'portfolio/khmer-map-book';
+  projectNamespace: 'khmer-map-book';
+  reservedPortfolioNamespace: 'portfolio/khmer-map-book';
   summary: {
     totalDiskMediaFiles: number;
     totalDiskMediaBytes: number;

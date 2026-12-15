@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { ANCIENT_CAPITALS } from '@/data/ancient-capitals';
 import {
   CULTURAL_ARTICLES,
@@ -577,12 +578,13 @@ export function HistoryHeritagePanel() {
                   <button
                     type="button"
                     onClick={() => setZoomedDocId(doc.id)}
-                    className="group relative block w-full overflow-hidden bg-black/10"
+                    className="group relative block w-full overflow-hidden bg-[#141d1a]"
                   >
-                    <img
+                    <ResponsiveImage
                       src={doc.thumbSrc}
                       alt={tText(doc.title, language)}
-                      className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                      preset="landmark-card"
+                      className="aspect-[16/10] w-full bg-transparent object-contain p-1 transition duration-300 group-hover:scale-[1.02]"
                     />
                     <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white">
                       <ZoomIn className="h-3 w-3" />
@@ -650,10 +652,13 @@ export function HistoryHeritagePanel() {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <img
+                <ResponsiveImage
                   src={zoomedDoc.imageSrc}
                   alt={tText(zoomedDoc.title, language)}
-                  className="max-h-[72vh] w-full rounded-lg object-contain"
+                  preset="detail"
+                  priority
+                  sizes="90vw"
+                  className="max-h-[72vh] w-full rounded-lg bg-[#141d1a] object-contain"
                 />
                 <p className="mt-2.5 text-xs text-[var(--text-secondary)]">
                   {tText(zoomedDoc.description, language)}

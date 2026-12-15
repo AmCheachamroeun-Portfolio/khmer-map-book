@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Compass, Headphones, Sparkles } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos } from '@/data/media';
 import { useAtlasStore } from '@/stores/useAtlasStore';
@@ -48,9 +49,12 @@ export function DailyDiscoveryCard() {
 
       <div className="flex gap-3 p-3">
         {photo && (
-          <img
+          <ResponsiveImage
             src={photo.thumbSrc}
             alt={language === 'km' ? photo.altKm : photo.altEn}
+            preset="thumbnail"
+            sizes="96px"
+            compactFallback
             className="h-20 w-24 shrink-0 rounded-lg object-cover"
           />
         )}

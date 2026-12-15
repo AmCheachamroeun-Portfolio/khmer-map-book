@@ -4,6 +4,7 @@ import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { ExternalLink, Maximize2, RotateCcw } from 'lucide-react';
 import type { PanoramaEntry } from '@/schemas/experiences.schema';
+import { resolveImageUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { isWebGLSupported } from '@/utils/geo';
 
@@ -14,14 +15,16 @@ function CubemapSkybox({ panorama, language }: { panorama: PanoramaEntry; langua
   const cubeTexture = useMemo(() => {
     if (!panorama.faces) return null;
     const loader = new THREE.CubeTextureLoader();
+    loader.setCrossOrigin('anonymous');
     // Three.js CubeTexture order: +x (right), -x (left), +y (up), -y (down), +z (front), -z (back)
+    // Preserve exact 1024x1024 cubemap dimensions with zero cropping via 'panorama-face' preset.
     return loader.load([
-      panorama.faces.right,
-      panorama.faces.left,
-      panorama.faces.up,
-      panorama.faces.down,
-      panorama.faces.front,
-      panorama.faces.back,
+      resolveImageUrl(panorama.faces.right, 'panorama-face'),
+      resolveImageUrl(panorama.faces.left, 'panorama-face'),
+      resolveImageUrl(panorama.faces.up, 'panorama-face'),
+      resolveImageUrl(panorama.faces.down, 'panorama-face'),
+      resolveImageUrl(panorama.faces.front, 'panorama-face'),
+      resolveImageUrl(panorama.faces.back, 'panorama-face'),
     ]);
   }, [panorama.faces]);
 

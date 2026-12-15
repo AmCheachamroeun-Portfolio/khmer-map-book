@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Award, CheckCircle2, ExternalLink, HelpCircle, MapPin, RotateCcw, XCircle } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { QUIZ_QUESTIONS } from '@/data/discover-glossary-quiz';
 import { getLandmarkPhotos } from '@/data/media';
 import { PROVINCES, PROVINCES_BY_ID } from '@/data/provinces';
@@ -254,9 +255,10 @@ export function CambodiaQuizPanel() {
       </h3>
 
       {photo && (
-        <img
+        <ResponsiveImage
           src={photo.thumbSrc}
           alt="Quiz landmark photograph"
+          preset="province-card"
           className="aspect-[16/10] w-full rounded-xl border border-[var(--border-subtle)] object-cover"
         />
       )}

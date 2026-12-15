@@ -1,0 +1,1530 @@
+{
+  "cloudName": "df3cyznc",
+  "namespace": "khmer-map-book",
+  "assets": {
+    "/images/historical/angkor-wat-1866-gsell.webp": {
+      "p": "history/archive/kmb-history-angkor-wat-1866-gsell",
+      "v": 1797303764,
+      "w": 1400,
+      "h": 1273,
+      "k": 1
+    },
+    "/images/historical/angkor-wat-1866-thomson.webp": {
+      "p": "history/archive/kmb-history-angkor-wat-1866-thomson",
+      "v": 1797303821,
+      "w": 1400,
+      "h": 833,
+      "k": 1
+    },
+    "/images/historical/royal-palace-1900-throne-hall.webp": {
+      "p": "history/archive/kmb-history-royal-palace-1900-throne-hall",
+      "v": 1797303822,
+      "w": 800,
+      "h": 490,
+      "k": 1
+    },
+    "/images/historical/terrace-elephants-1866-thomson.webp": {
+      "p": "history/archive/kmb-history-terrace-elephants-1866-thomson",
+      "v": 1797303822,
+      "w": 1400,
+      "h": 1183,
+      "k": 1
+    },
+    "/images/landmarks/angkor-wat/angkor-wat-1.webp": {
+      "p": "heritage/temples/kmb-temple-angkor-wat-01",
+      "v": 1797303822,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/angkor-wat/angkor-wat-2.webp": {
+      "p": "heritage/temples/kmb-temple-angkor-wat-02",
+      "v": 1797303824,
+      "w": 1366,
+      "h": 2048,
+      "k": 0
+    },
+    "/images/landmarks/angkor-wat/angkor-wat-3.webp": {
+      "p": "heritage/temples/kmb-temple-angkor-wat-03",
+      "v": 1797303823,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/angkor-wat/angkor-wat-hero.webp": {
+      "p": "heritage/temples/kmb-temple-angkor-wat-hero",
+      "v": 1797303824,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/bakong/bakong-1.webp": {
+      "p": "heritage/temples/kmb-temple-bakong-01",
+      "v": 1797303825,
+      "w": 800,
+      "h": 490,
+      "k": 0
+    },
+    "/images/landmarks/bakong/bakong-2.webp": {
+      "p": "heritage/temples/kmb-temple-bakong-02",
+      "v": 1797303825,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/banteay-chhmar/banteay-chhmar-1.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-chhmar-01",
+      "v": 1797303825,
+      "w": 1024,
+      "h": 683,
+      "k": 0
+    },
+    "/images/landmarks/banteay-chhmar/banteay-chhmar-2.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-chhmar-02",
+      "v": 1797303826,
+      "w": 1024,
+      "h": 683,
+      "k": 0
+    },
+    "/images/landmarks/banteay-kdei/banteay-kdei-1.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-kdei-01",
+      "v": 1797303826,
+      "w": 1400,
+      "h": 2111,
+      "k": 0
+    },
+    "/images/landmarks/banteay-kdei/banteay-kdei-2.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-kdei-02",
+      "v": 1797303826,
+      "w": 1400,
+      "h": 2286,
+      "k": 0
+    },
+    "/images/landmarks/banteay-samre/banteay-samre-1.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-samre-01",
+      "v": 1797303827,
+      "w": 1400,
+      "h": 879,
+      "k": 0
+    },
+    "/images/landmarks/banteay-samre/banteay-samre-2.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-samre-02",
+      "v": 1797303827,
+      "w": 1400,
+      "h": 870,
+      "k": 0
+    },
+    "/images/landmarks/banteay-srei/banteay-srei-1.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-srei-01",
+      "v": 1797303827,
+      "w": 960,
+      "h": 640,
+      "k": 0
+    },
+    "/images/landmarks/banteay-srei/banteay-srei-2.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-srei-02",
+      "v": 1797303828,
+      "w": 1400,
+      "h": 2142,
+      "k": 0
+    },
+    "/images/landmarks/banteay-top/banteay-top-1.webp": {
+      "p": "heritage/temples/kmb-temple-banteay-top-01",
+      "v": 1797303828,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/baphuon/baphuon-1.webp": {
+      "p": "heritage/temples/kmb-temple-baphuon-01",
+      "v": 1797303828,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/baphuon/baphuon-2.webp": {
+      "p": "heritage/temples/kmb-temple-baphuon-02",
+      "v": 1797303829,
+      "w": 1400,
+      "h": 2114,
+      "k": 0
+    },
+    "/images/landmarks/bayon/bayon-1.webp": {
+      "p": "heritage/temples/kmb-temple-bayon-01",
+      "v": 1797303829,
+      "w": 1400,
+      "h": 2113,
+      "k": 0
+    },
+    "/images/landmarks/bayon/bayon-2.webp": {
+      "p": "heritage/temples/kmb-temple-bayon-02",
+      "v": 1797303829,
+      "w": 1400,
+      "h": 2114,
+      "k": 0
+    },
+    "/images/landmarks/bayon/bayon-3.webp": {
+      "p": "heritage/temples/kmb-temple-bayon-03",
+      "v": 1797303830,
+      "w": 1400,
+      "h": 2115,
+      "k": 0
+    },
+    "/images/landmarks/beng-mealea/beng-mealea-1.webp": {
+      "p": "heritage/temples/kmb-temple-beng-mealea-01",
+      "v": 1797303830,
+      "w": 1400,
+      "h": 1048,
+      "k": 0
+    },
+    "/images/landmarks/bokor-mountain/bokor-mountain-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-bokor-mountain-01",
+      "v": 1797303830,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/bokor-mountain/bokor-mountain-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-bokor-mountain-02",
+      "v": 1797303831,
+      "w": 1400,
+      "h": 789,
+      "k": 0
+    },
+    "/images/landmarks/botum-sakor/botum-sakor-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-botum-sakor-01",
+      "v": 1797303831,
+      "w": 1400,
+      "h": 946,
+      "k": 0
+    },
+    "/images/landmarks/bou-sra-waterfall/bou-sra-waterfall-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-bou-sra-waterfall-01",
+      "v": 1797303831,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/bou-sra-waterfall/bou-sra-waterfall-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-bou-sra-waterfall-02",
+      "v": 1797303832,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/cardamom-mountains/cardamom-mountains-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-cardamom-mountains-01",
+      "v": 1797303832,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/cardamom-mountains/cardamom-mountains-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-cardamom-mountains-02",
+      "v": 1797303832,
+      "w": 1400,
+      "h": 752,
+      "k": 0
+    },
+    "/images/landmarks/central-market/central-market-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-central-market-01",
+      "v": 1797303833,
+      "w": 1400,
+      "h": 928,
+      "k": 0
+    },
+    "/images/landmarks/central-market/central-market-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-central-market-02",
+      "v": 1797303833,
+      "w": 1400,
+      "h": 931,
+      "k": 0
+    },
+    "/images/landmarks/choeung-ek/choeung-ek-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-choeung-ek-01",
+      "v": 1797303834,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/dangrek-escarpment/dangrek-escarpment-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-dangrek-escarpment-01",
+      "v": 1797303834,
+      "w": 1400,
+      "h": 782,
+      "k": 0
+    },
+    "/images/landmarks/east-mebon/east-mebon-1.webp": {
+      "p": "heritage/temples/kmb-temple-east-mebon-01",
+      "v": 1797303834,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/east-mebon/east-mebon-2.webp": {
+      "p": "heritage/temples/kmb-temple-east-mebon-02",
+      "v": 1797303835,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/independence-monument/independence-monument-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-independence-monument-01",
+      "v": 1797303835,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/independence-monument/independence-monument-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-independence-monument-02",
+      "v": 1797303835,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/kampi-mekong-dolphins/kampi-mekong-dolphins-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-kampi-mekong-dolphins-01",
+      "v": 1797303835,
+      "w": 800,
+      "h": 536,
+      "k": 0
+    },
+    "/images/landmarks/kampong-luong/kampong-luong-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-kampong-luong-01",
+      "v": 1797303836,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/kampot-riverfront/kampot-riverfront-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-kampot-riverfront-01",
+      "v": 1797303836,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/kbal-chhay/kbal-chhay-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-kbal-chhay-01",
+      "v": 1797303836,
+      "w": 1400,
+      "h": 1046,
+      "k": 0
+    },
+    "/images/landmarks/kbal-spean/kbal-spean-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-kbal-spean-01",
+      "v": 1797303837,
+      "w": 1400,
+      "h": 976,
+      "k": 0
+    },
+    "/images/landmarks/kbal-spean/kbal-spean-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-kbal-spean-02",
+      "v": 1797303837,
+      "w": 1400,
+      "h": 946,
+      "k": 0
+    },
+    "/images/landmarks/kep-national-park/kep-national-park-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-kep-national-park-01",
+      "v": 1797303837,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/kep-national-park/kep-national-park-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-kep-national-park-02",
+      "v": 1797303838,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/kirirom-national-park/kirirom-national-park-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-kirirom-national-park-01",
+      "v": 1797303839,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/kirirom-national-park/kirirom-national-park-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-kirirom-national-park-02",
+      "v": 1797303838,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/koh-dach/koh-dach-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-koh-dach-01",
+      "v": 1797303839,
+      "w": 1400,
+      "h": 2280,
+      "k": 0
+    },
+    "/images/landmarks/koh-ker/koh-ker-1.webp": {
+      "p": "heritage/temples/kmb-temple-koh-ker-01",
+      "v": 1797303840,
+      "w": 1280,
+      "h": 960,
+      "k": 0
+    },
+    "/images/landmarks/koh-pen-bridge/koh-pen-bridge-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-koh-pen-bridge-01",
+      "v": 1797303840,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/koh-pen-bridge/koh-pen-bridge-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-koh-pen-bridge-02",
+      "v": 1797303840,
+      "w": 800,
+      "h": 600,
+      "k": 0
+    },
+    "/images/landmarks/koh-rong-samloem/koh-rong-samloem-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-koh-rong-samloem-01",
+      "v": 1797303841,
+      "w": 1400,
+      "h": 882,
+      "k": 0
+    },
+    "/images/landmarks/koh-rong-samloem/koh-rong-samloem-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-koh-rong-samloem-02",
+      "v": 1797303841,
+      "w": 1400,
+      "h": 542,
+      "k": 0
+    },
+    "/images/landmarks/koh-rong/koh-rong-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-koh-rong-01",
+      "v": 1797303842,
+      "w": 1400,
+      "h": 838,
+      "k": 0
+    },
+    "/images/landmarks/koh-rong/koh-rong-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-koh-rong-02",
+      "v": 1797303842,
+      "w": 1400,
+      "h": 919,
+      "k": 0
+    },
+    "/images/landmarks/koh-tonsay/koh-tonsay-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-koh-tonsay-01",
+      "v": 1797303842,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/koh-trong/koh-trong-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-koh-trong-01",
+      "v": 1797303843,
+      "w": 1400,
+      "h": 1026,
+      "k": 0
+    },
+    "/images/landmarks/lolei/lolei-1.webp": {
+      "p": "heritage/temples/kmb-temple-lolei-01",
+      "v": 1797303843,
+      "w": 1400,
+      "h": 2085,
+      "k": 0
+    },
+    "/images/landmarks/mekong-stung-treng/mekong-stung-treng-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-mekong-stung-treng-01",
+      "v": 1797303843,
+      "w": 1400,
+      "h": 965,
+      "k": 0
+    },
+    "/images/landmarks/mekong-stung-treng/mekong-stung-treng-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-mekong-stung-treng-02",
+      "v": 1797303844,
+      "w": 1400,
+      "h": 932,
+      "k": 0
+    },
+    "/images/landmarks/memot-earthworks/memot-earthworks-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-memot-earthworks-01",
+      "v": 1797303844,
+      "w": 1400,
+      "h": 2489,
+      "k": 0
+    },
+    "/images/landmarks/mondulkiri-highlands/mondulkiri-highlands-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-mondulkiri-highlands-01",
+      "v": 1797303844,
+      "w": 1344,
+      "h": 1008,
+      "k": 0
+    },
+    "/images/landmarks/national-museum-of-cambodia/national-museum-of-cambodia-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-national-museum-of-cambodia-01",
+      "v": 1797303845,
+      "w": 1400,
+      "h": 978,
+      "k": 0
+    },
+    "/images/landmarks/national-museum-of-cambodia/national-museum-of-cambodia-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-national-museum-of-cambodia-02",
+      "v": 1797303845,
+      "w": 1400,
+      "h": 1062,
+      "k": 0
+    },
+    "/images/landmarks/neak-pean/neak-pean-1.webp": {
+      "p": "heritage/temples/kmb-temple-neak-pean-01",
+      "v": 1797303845,
+      "w": 1400,
+      "h": 1401,
+      "k": 0
+    },
+    "/images/landmarks/neak-pean/neak-pean-2.webp": {
+      "p": "heritage/temples/kmb-temple-neak-pean-02",
+      "v": 1797303847,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/oudong/oudong-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-oudong-01",
+      "v": 1797303847,
+      "w": 1400,
+      "h": 2116,
+      "k": 0
+    },
+    "/images/landmarks/oudong/oudong-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-oudong-02",
+      "v": 1797303847,
+      "w": 1400,
+      "h": 926,
+      "k": 0
+    },
+    "/images/landmarks/phnom-aural/phnom-aural-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-phnom-aural-01",
+      "v": 1797303848,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/phnom-bakheng/phnom-bakheng-1.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-bakheng-01",
+      "v": 1797303848,
+      "w": 1400,
+      "h": 935,
+      "k": 0
+    },
+    "/images/landmarks/phnom-bakheng/phnom-bakheng-2.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-bakheng-02",
+      "v": 1797303848,
+      "w": 1400,
+      "h": 1751,
+      "k": 0
+    },
+    "/images/landmarks/phnom-banan/phnom-banan-1.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-banan-01",
+      "v": 1797303849,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/phnom-banan/phnom-banan-2.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-banan-02",
+      "v": 1797303850,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/phnom-chisor/phnom-chisor-1.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-chisor-01",
+      "v": 1797303849,
+      "w": 900,
+      "h": 602,
+      "k": 0
+    },
+    "/images/landmarks/phnom-chisor/phnom-chisor-2.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-chisor-02",
+      "v": 1797303850,
+      "w": 1400,
+      "h": 937,
+      "k": 0
+    },
+    "/images/landmarks/phnom-da/phnom-da-1.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-da-01",
+      "v": 1797303851,
+      "w": 1200,
+      "h": 806,
+      "k": 0
+    },
+    "/images/landmarks/phnom-da/phnom-da-2.webp": {
+      "p": "heritage/temples/kmb-temple-phnom-da-02",
+      "v": 1797303851,
+      "w": 1400,
+      "h": 946,
+      "k": 0
+    },
+    "/images/landmarks/phnom-kulen/phnom-kulen-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-phnom-kulen-01",
+      "v": 1797303851,
+      "w": 1400,
+      "h": 1883,
+      "k": 0
+    },
+    "/images/landmarks/phnom-kulen/phnom-kulen-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-phnom-kulen-02",
+      "v": 1797303852,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/phnom-pros-phnom-srei/phnom-pros-phnom-srei-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-phnom-pros-phnom-srei-01",
+      "v": 1797303852,
+      "w": 1400,
+      "h": 1927,
+      "k": 0
+    },
+    "/images/landmarks/phnom-sambok/phnom-sambok-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-phnom-sambok-01",
+      "v": 1797303852,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/phnom-sampeau/phnom-sampeau-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-phnom-sampeau-01",
+      "v": 1797303853,
+      "w": 1024,
+      "h": 768,
+      "k": 0
+    },
+    "/images/landmarks/phnom-santuk/phnom-santuk-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-phnom-santuk-01",
+      "v": 1797303853,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/phnom-tamao/phnom-tamao-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-phnom-tamao-01",
+      "v": 1797303853,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/phnom-yat/phnom-yat-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-phnom-yat-01",
+      "v": 1797303854,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/prasat-kravan/prasat-kravan-1.webp": {
+      "p": "heritage/temples/kmb-temple-prasat-kravan-01",
+      "v": 1797303854,
+      "w": 1400,
+      "h": 957,
+      "k": 0
+    },
+    "/images/landmarks/prasat-kravan/prasat-kravan-2.webp": {
+      "p": "heritage/temples/kmb-temple-prasat-kravan-02",
+      "v": 1797303854,
+      "w": 1400,
+      "h": 2077,
+      "k": 0
+    },
+    "/images/landmarks/pre-rup/pre-rup-1.webp": {
+      "p": "heritage/temples/kmb-temple-pre-rup-01",
+      "v": 1797303855,
+      "w": 1400,
+      "h": 1765,
+      "k": 0
+    },
+    "/images/landmarks/pre-rup/pre-rup-2.webp": {
+      "p": "heritage/temples/kmb-temple-pre-rup-02",
+      "v": 1797303855,
+      "w": 1400,
+      "h": 2114,
+      "k": 0
+    },
+    "/images/landmarks/preah-khan-kompong-svay/preah-khan-kompong-svay-1.webp": {
+      "p": "heritage/temples/kmb-temple-preah-khan-kompong-svay-01",
+      "v": 1797303855,
+      "w": 1200,
+      "h": 800,
+      "k": 0
+    },
+    "/images/landmarks/preah-khan-kompong-svay/preah-khan-kompong-svay-2.webp": {
+      "p": "heritage/temples/kmb-temple-preah-khan-kompong-svay-02",
+      "v": 1797303856,
+      "w": 1200,
+      "h": 800,
+      "k": 0
+    },
+    "/images/landmarks/preah-khan/preah-khan-1.webp": {
+      "p": "heritage/temples/kmb-temple-preah-khan-01",
+      "v": 1797303857,
+      "w": 1400,
+      "h": 935,
+      "k": 0
+    },
+    "/images/landmarks/preah-khan/preah-khan-2.webp": {
+      "p": "heritage/temples/kmb-temple-preah-khan-02",
+      "v": 1797303857,
+      "w": 1400,
+      "h": 788,
+      "k": 0
+    },
+    "/images/landmarks/preah-ko/preah-ko-1.webp": {
+      "p": "heritage/temples/kmb-temple-preah-ko-01",
+      "v": 1797303858,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/preah-vihear-temple/preah-vihear-temple-1.webp": {
+      "p": "heritage/temples/kmb-temple-preah-vihear-temple-01",
+      "v": 1797303858,
+      "w": 1004,
+      "h": 565,
+      "k": 0
+    },
+    "/images/landmarks/preah-vihear-temple/preah-vihear-temple-2.webp": {
+      "p": "heritage/temples/kmb-temple-preah-vihear-temple-02",
+      "v": 1797303858,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/prek-toal/prek-toal-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-prek-toal-01",
+      "v": 1797303859,
+      "w": 1400,
+      "h": 930,
+      "k": 0
+    },
+    "/images/landmarks/prek-toal/prek-toal-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-prek-toal-02",
+      "v": 1797303859,
+      "w": 1400,
+      "h": 930,
+      "k": 0
+    },
+    "/images/landmarks/prey-bassac/prey-bassac-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-prey-bassac-01",
+      "v": 1797303860,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/ream-national-park/ream-national-park-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-ream-national-park-01",
+      "v": 1797303860,
+      "w": 1400,
+      "h": 1400,
+      "k": 0
+    },
+    "/images/landmarks/royal-palace/royal-palace-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-royal-palace-01",
+      "v": 1797303860,
+      "w": 1400,
+      "h": 1046,
+      "k": 0
+    },
+    "/images/landmarks/royal-palace/royal-palace-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-royal-palace-02",
+      "v": 1797303861,
+      "w": 1400,
+      "h": 1021,
+      "k": 0
+    },
+    "/images/landmarks/sambor-prei-kuk/sambor-prei-kuk-1.webp": {
+      "p": "heritage/temples/kmb-temple-sambor-prei-kuk-01",
+      "v": 1797303861,
+      "w": 1400,
+      "h": 1005,
+      "k": 0
+    },
+    "/images/landmarks/sambor-prei-kuk/sambor-prei-kuk-2.webp": {
+      "p": "heritage/temples/kmb-temple-sambor-prei-kuk-02",
+      "v": 1797303861,
+      "w": 1400,
+      "h": 930,
+      "k": 0
+    },
+    "/images/landmarks/silver-pagoda/silver-pagoda-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-silver-pagoda-01",
+      "v": 1797303862,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/silver-pagoda/silver-pagoda-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-silver-pagoda-02",
+      "v": 1797303862,
+      "w": 1400,
+      "h": 1567,
+      "k": 0
+    },
+    "/images/landmarks/srah-srang/srah-srang-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-srah-srang-01",
+      "v": 1797303863,
+      "w": 1400,
+      "h": 903,
+      "k": 0
+    },
+    "/images/landmarks/srah-srang/srah-srang-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-srah-srang-02",
+      "v": 1797303863,
+      "w": 1400,
+      "h": 896,
+      "k": 0
+    },
+    "/images/landmarks/ta-keo/ta-keo-1.webp": {
+      "p": "heritage/temples/kmb-temple-ta-keo-01",
+      "v": 1797303863,
+      "w": 1400,
+      "h": 790,
+      "k": 0
+    },
+    "/images/landmarks/ta-keo/ta-keo-2.webp": {
+      "p": "heritage/temples/kmb-temple-ta-keo-02",
+      "v": 1797303864,
+      "w": 1400,
+      "h": 2079,
+      "k": 0
+    },
+    "/images/landmarks/ta-prohm/ta-prohm-1.webp": {
+      "p": "heritage/temples/kmb-temple-ta-prohm-01",
+      "v": 1797303864,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/ta-prohm/ta-prohm-2.webp": {
+      "p": "heritage/temples/kmb-temple-ta-prohm-02",
+      "v": 1797303864,
+      "w": 1400,
+      "h": 928,
+      "k": 0
+    },
+    "/images/landmarks/ta-som/ta-som-1.webp": {
+      "p": "heritage/temples/kmb-temple-ta-som-01",
+      "v": 1797303865,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/ta-som/ta-som-2.webp": {
+      "p": "heritage/temples/kmb-temple-ta-som-02",
+      "v": 1797303865,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/tatai-waterfall/tatai-waterfall-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-tatai-waterfall-01",
+      "v": 1797303865,
+      "w": 1400,
+      "h": 788,
+      "k": 0
+    },
+    "/images/landmarks/terrace-of-the-elephants/terrace-of-the-elephants-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-terrace-of-the-elephants-01",
+      "v": 1797303866,
+      "w": 1400,
+      "h": 890,
+      "k": 0
+    },
+    "/images/landmarks/terrace-of-the-elephants/terrace-of-the-elephants-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-terrace-of-the-elephants-02",
+      "v": 1797303866,
+      "w": 1400,
+      "h": 839,
+      "k": 0
+    },
+    "/images/landmarks/tonle-bati/tonle-bati-1.webp": {
+      "p": "heritage/temples/kmb-temple-tonle-bati-01",
+      "v": 1797303866,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/tonle-bati/tonle-bati-2.webp": {
+      "p": "heritage/temples/kmb-temple-tonle-bati-02",
+      "v": 1797303867,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/tonle-sap/tonle-sap-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-tonle-sap-01",
+      "v": 1797303867,
+      "w": 1400,
+      "h": 788,
+      "k": 0
+    },
+    "/images/landmarks/tonle-sap/tonle-sap-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-tonle-sap-02",
+      "v": 1797303867,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/tuol-sleng-museum/tuol-sleng-museum-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-tuol-sleng-museum-01",
+      "v": 1797303868,
+      "w": 1400,
+      "h": 1867,
+      "k": 0
+    },
+    "/images/landmarks/virachey-national-park/virachey-national-park-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-virachey-national-park-01",
+      "v": 1797303868,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/wat-ek-phnom/wat-ek-phnom-1.webp": {
+      "p": "heritage/temples/kmb-temple-wat-ek-phnom-01",
+      "v": 1797303868,
+      "w": 1024,
+      "h": 683,
+      "k": 0
+    },
+    "/images/landmarks/wat-ek-phnom/wat-ek-phnom-2.webp": {
+      "p": "heritage/temples/kmb-temple-wat-ek-phnom-02",
+      "v": 1797303869,
+      "w": 1400,
+      "h": 890,
+      "k": 0
+    },
+    "/images/landmarks/wat-nokor/wat-nokor-1.webp": {
+      "p": "heritage/temples/kmb-temple-wat-nokor-01",
+      "v": 1797303869,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/landmarks/wat-nokor/wat-nokor-2.webp": {
+      "p": "heritage/temples/kmb-temple-wat-nokor-02",
+      "v": 1797303869,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/landmarks/wat-ounalom/wat-ounalom-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-wat-ounalom-01",
+      "v": 1797303870,
+      "w": 1400,
+      "h": 1400,
+      "k": 0
+    },
+    "/images/landmarks/wat-phnom/wat-phnom-1.webp": {
+      "p": "heritage/landmarks/kmb-landmark-wat-phnom-01",
+      "v": 1797303870,
+      "w": 1400,
+      "h": 1022,
+      "k": 0
+    },
+    "/images/landmarks/wat-phnom/wat-phnom-2.webp": {
+      "p": "heritage/landmarks/kmb-landmark-wat-phnom-02",
+      "v": 1797303871,
+      "w": 1400,
+      "h": 1056,
+      "k": 0
+    },
+    "/images/landmarks/yeak-laom-lake/yeak-laom-lake-1.webp": {
+      "p": "geography/landscapes/kmb-landscape-yeak-laom-lake-01",
+      "v": 1797303871,
+      "w": 1395,
+      "h": 1011,
+      "k": 0
+    },
+    "/images/landmarks/yeak-laom-lake/yeak-laom-lake-2.webp": {
+      "p": "geography/landscapes/kmb-landscape-yeak-laom-lake-02",
+      "v": 1797303871,
+      "w": 1000,
+      "h": 750,
+      "k": 0
+    },
+    "/images/museum/bhaisajyaguru-buddha-of-healing.webp": {
+      "p": "museum/artifacts/kmb-museum-bhaisajyaguru-buddha-of-healing",
+      "v": 1797303872,
+      "w": 800,
+      "h": 1200,
+      "k": 1
+    },
+    "/images/museum/eight-armed-avalokiteshvara-bayon.webp": {
+      "p": "museum/artifacts/kmb-museum-eight-armed-avalokiteshvara-bayon",
+      "v": 1797303872,
+      "w": 1240,
+      "h": 1800,
+      "k": 1
+    },
+    "/images/museum/naga-enthroned-buddha-12c.webp": {
+      "p": "museum/artifacts/kmb-museum-naga-enthroned-buddha-12c",
+      "v": 1797303872,
+      "w": 1280,
+      "h": 1956,
+      "k": 1
+    },
+    "/images/museum/palhal-old-khmer-stele-k449.webp": {
+      "p": "heritage/inscriptions/kmb-inscription-palhal-old-khmer-stele-k449",
+      "v": 1797303873,
+      "w": 1280,
+      "h": 2149,
+      "k": 1
+    },
+    "/images/museum/shiva-linga-pedestal.webp": {
+      "p": "museum/artifacts/kmb-museum-shiva-linga-pedestal",
+      "v": 1797303874,
+      "w": 1280,
+      "h": 1088,
+      "k": 1
+    },
+    "/images/museum/standing-bronze-buddha-12c.webp": {
+      "p": "museum/artifacts/kmb-museum-standing-bronze-buddha-12c",
+      "v": 1797303874,
+      "w": 768,
+      "h": 1991,
+      "k": 1
+    },
+    "/images/museum/trimurti-angkor-relief.webp": {
+      "p": "museum/artifacts/kmb-museum-trimurti-angkor-relief",
+      "v": 1797303874,
+      "w": 1280,
+      "h": 1668,
+      "k": 1
+    },
+    "/images/museum/west-mebon-reclining-vishnu.webp": {
+      "p": "museum/artifacts/kmb-museum-west-mebon-reclining-vishnu",
+      "v": 1797303874,
+      "w": 624,
+      "h": 460,
+      "k": 1
+    },
+    "/images/panoramas/central-market-phnom-penh/back.webp": {
+      "p": "museum/panoramas/kmb-panorama-central-market-phnom-penh-back",
+      "v": 1797303875,
+      "w": 1024,
+      "h": 1024,
+      "k": 2
+    },
+    "/images/panoramas/central-market-phnom-penh/down.webp": {
+      "p": "museum/panoramas/kmb-panorama-central-market-phnom-penh-down",
+      "v": 1797303875,
+      "w": 1024,
+      "h": 1024,
+      "k": 2
+    },
+    "/images/panoramas/central-market-phnom-penh/front.webp": {
+      "p": "museum/panoramas/kmb-panorama-central-market-phnom-penh-front",
+      "v": 1797303875,
+      "w": 1024,
+      "h": 1024,
+      "k": 2
+    },
+    "/images/panoramas/central-market-phnom-penh/left.webp": {
+      "p": "museum/panoramas/kmb-panorama-central-market-phnom-penh-left",
+      "v": 1797303876,
+      "w": 1024,
+      "h": 1024,
+      "k": 2
+    },
+    "/images/panoramas/central-market-phnom-penh/right.webp": {
+      "p": "museum/panoramas/kmb-panorama-central-market-phnom-penh-right",
+      "v": 1797303876,
+      "w": 1024,
+      "h": 1024,
+      "k": 2
+    },
+    "/images/panoramas/central-market-phnom-penh/up.webp": {
+      "p": "museum/panoramas/kmb-panorama-central-market-phnom-penh-up",
+      "v": 1797303876,
+      "w": 1024,
+      "h": 1024,
+      "k": 2
+    },
+    "/images/provinces/banteay-meanchey/banteay-meanchey-1.webp": {
+      "p": "geography/provinces/kmb-province-banteay-meanchey-01",
+      "v": 1797303877,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/banteay-meanchey/banteay-meanchey-2.webp": {
+      "p": "geography/provinces/kmb-province-banteay-meanchey-02",
+      "v": 1797303877,
+      "w": 1280,
+      "h": 720,
+      "k": 0
+    },
+    "/images/provinces/battambang/battambang-1.webp": {
+      "p": "geography/provinces/kmb-province-battambang-01",
+      "v": 1797303878,
+      "w": 960,
+      "h": 720,
+      "k": 0
+    },
+    "/images/provinces/battambang/battambang-2.webp": {
+      "p": "geography/provinces/kmb-province-battambang-02",
+      "v": 1797303878,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kampong-cham/kampong-cham-1.webp": {
+      "p": "geography/provinces/kmb-province-kampong-cham-01",
+      "v": 1797303879,
+      "w": 1400,
+      "h": 1871,
+      "k": 0
+    },
+    "/images/provinces/kampong-cham/kampong-cham-2.webp": {
+      "p": "geography/provinces/kmb-province-kampong-cham-02",
+      "v": 1797303879,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kampong-chhnang/kampong-chhnang-1.webp": {
+      "p": "geography/provinces/kmb-province-kampong-chhnang-01",
+      "v": 1797303879,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/kampong-speu/kampong-speu-1.webp": {
+      "p": "geography/provinces/kmb-province-kampong-speu-01",
+      "v": 1797303880,
+      "w": 1400,
+      "h": 1398,
+      "k": 0
+    },
+    "/images/provinces/kampong-speu/kampong-speu-2.webp": {
+      "p": "geography/provinces/kmb-province-kampong-speu-02",
+      "v": 1797303880,
+      "w": 1400,
+      "h": 1399,
+      "k": 0
+    },
+    "/images/provinces/kampong-thom/kampong-thom-1.webp": {
+      "p": "geography/provinces/kmb-province-kampong-thom-01",
+      "v": 1797303880,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kampong-thom/kampong-thom-2.webp": {
+      "p": "geography/provinces/kmb-province-kampong-thom-02",
+      "v": 1797303881,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kampot/kampot-1.webp": {
+      "p": "geography/provinces/kmb-province-kampot-01",
+      "v": 1797303881,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kampot/kampot-2.webp": {
+      "p": "geography/provinces/kmb-province-kampot-02",
+      "v": 1797303881,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kandal/kandal-1.webp": {
+      "p": "geography/provinces/kmb-province-kandal-01",
+      "v": 1797303881,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kandal/kandal-2.webp": {
+      "p": "geography/provinces/kmb-province-kandal-02",
+      "v": 1797303882,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/kep/kep-1.webp": {
+      "p": "geography/provinces/kmb-province-kep-01",
+      "v": 1797303882,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/kep/kep-2.webp": {
+      "p": "geography/provinces/kmb-province-kep-02",
+      "v": 1797303883,
+      "w": 1400,
+      "h": 849,
+      "k": 0
+    },
+    "/images/provinces/koh-kong/koh-kong-1.webp": {
+      "p": "geography/provinces/kmb-province-koh-kong-01",
+      "v": 1797303883,
+      "w": 800,
+      "h": 600,
+      "k": 0
+    },
+    "/images/provinces/koh-kong/koh-kong-2.webp": {
+      "p": "geography/provinces/kmb-province-koh-kong-02",
+      "v": 1797303883,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/kratie/kratie-1.webp": {
+      "p": "geography/provinces/kmb-province-kratie-01",
+      "v": 1797303884,
+      "w": 1400,
+      "h": 940,
+      "k": 0
+    },
+    "/images/provinces/mondulkiri/mondulkiri-1.webp": {
+      "p": "geography/provinces/kmb-province-mondulkiri-01",
+      "v": 1797303884,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/mondulkiri/mondulkiri-2.webp": {
+      "p": "geography/provinces/kmb-province-mondulkiri-02",
+      "v": 1797303884,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/oddar-meanchey/oddar-meanchey-1.webp": {
+      "p": "geography/provinces/kmb-province-oddar-meanchey-01",
+      "v": 1797303885,
+      "w": 1094,
+      "h": 473,
+      "k": 0
+    },
+    "/images/provinces/pailin/pailin-1.webp": {
+      "p": "geography/provinces/kmb-province-pailin-01",
+      "v": 1797303885,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/phnom-penh/phnom-penh-1.webp": {
+      "p": "geography/provinces/kmb-province-phnom-penh-01",
+      "v": 1797303885,
+      "w": 1400,
+      "h": 953,
+      "k": 0
+    },
+    "/images/provinces/phnom-penh/phnom-penh-2.webp": {
+      "p": "geography/provinces/kmb-province-phnom-penh-02",
+      "v": 1797303886,
+      "w": 1400,
+      "h": 1020,
+      "k": 0
+    },
+    "/images/provinces/preah-sihanouk/preah-sihanouk-1.webp": {
+      "p": "geography/provinces/kmb-province-preah-sihanouk-01",
+      "v": 1797303886,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/preah-sihanouk/preah-sihanouk-2.webp": {
+      "p": "geography/provinces/kmb-province-preah-sihanouk-02",
+      "v": 1797303886,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/preah-vihear/preah-vihear-1.webp": {
+      "p": "geography/provinces/kmb-province-preah-vihear-01",
+      "v": 1797303887,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/preah-vihear/preah-vihear-2.webp": {
+      "p": "geography/provinces/kmb-province-preah-vihear-02",
+      "v": 1797303887,
+      "w": 1400,
+      "h": 977,
+      "k": 0
+    },
+    "/images/provinces/prey-veng/prey-veng-1.webp": {
+      "p": "geography/provinces/kmb-province-prey-veng-01",
+      "v": 1797303887,
+      "w": 963,
+      "h": 642,
+      "k": 0
+    },
+    "/images/provinces/prey-veng/prey-veng-2.webp": {
+      "p": "geography/provinces/kmb-province-prey-veng-02",
+      "v": 1797303888,
+      "w": 963,
+      "h": 642,
+      "k": 0
+    },
+    "/images/provinces/pursat/pursat-1.webp": {
+      "p": "geography/provinces/kmb-province-pursat-01",
+      "v": 1797303888,
+      "w": 960,
+      "h": 717,
+      "k": 0
+    },
+    "/images/provinces/pursat/pursat-2.webp": {
+      "p": "geography/provinces/kmb-province-pursat-02",
+      "v": 1797303888,
+      "w": 883,
+      "h": 650,
+      "k": 0
+    },
+    "/images/provinces/ratanakiri/ratanakiri-1.webp": {
+      "p": "geography/provinces/kmb-province-ratanakiri-01",
+      "v": 1797303889,
+      "w": 1400,
+      "h": 920,
+      "k": 0
+    },
+    "/images/provinces/siem-reap/siem-reap-1.webp": {
+      "p": "geography/provinces/kmb-province-siem-reap-01",
+      "v": 1797303889,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/stung-treng/stung-treng-1.webp": {
+      "p": "geography/provinces/kmb-province-stung-treng-01",
+      "v": 1797303889,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/stung-treng/stung-treng-2.webp": {
+      "p": "geography/provinces/kmb-province-stung-treng-02",
+      "v": 1797303890,
+      "w": 1400,
+      "h": 724,
+      "k": 0
+    },
+    "/images/provinces/svay-rieng/svay-rieng-1.webp": {
+      "p": "geography/provinces/kmb-province-svay-rieng-01",
+      "v": 1797303890,
+      "w": 1400,
+      "h": 933,
+      "k": 0
+    },
+    "/images/provinces/takeo/takeo-1.webp": {
+      "p": "geography/provinces/kmb-province-takeo-01",
+      "v": 1797303890,
+      "w": 1369,
+      "h": 1054,
+      "k": 0
+    },
+    "/images/provinces/takeo/takeo-2.webp": {
+      "p": "geography/provinces/kmb-province-takeo-02",
+      "v": 1797303891,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    },
+    "/images/provinces/tboung-khmum/tboung-khmum-1.webp": {
+      "p": "geography/provinces/kmb-province-tboung-khmum-01",
+      "v": 1797303891,
+      "w": 1400,
+      "h": 1050,
+      "k": 0
+    }
+  },
+  "thumbs": {
+    "/images/historical/angkor-wat-1866-gsell-thumb.webp": "/images/historical/angkor-wat-1866-gsell.webp",
+    "/images/historical/angkor-wat-1866-thomson-thumb.webp": "/images/historical/angkor-wat-1866-thomson.webp",
+    "/images/historical/royal-palace-1900-throne-hall-thumb.webp": "/images/historical/royal-palace-1900-throne-hall.webp",
+    "/images/historical/terrace-elephants-1866-thomson-thumb.webp": "/images/historical/terrace-elephants-1866-thomson.webp",
+    "/images/landmarks/angkor-wat/angkor-wat-1-thumb.webp": "/images/landmarks/angkor-wat/angkor-wat-1.webp",
+    "/images/landmarks/angkor-wat/angkor-wat-2-thumb.webp": "/images/landmarks/angkor-wat/angkor-wat-2.webp",
+    "/images/landmarks/angkor-wat/angkor-wat-3-thumb.webp": "/images/landmarks/angkor-wat/angkor-wat-3.webp",
+    "/images/landmarks/angkor-wat/angkor-wat-hero-thumb.webp": "/images/landmarks/angkor-wat/angkor-wat-hero.webp",
+    "/images/landmarks/bakong/bakong-1-thumb.webp": "/images/landmarks/bakong/bakong-1.webp",
+    "/images/landmarks/bakong/bakong-2-thumb.webp": "/images/landmarks/bakong/bakong-2.webp",
+    "/images/landmarks/banteay-chhmar/banteay-chhmar-1-thumb.webp": "/images/landmarks/banteay-chhmar/banteay-chhmar-1.webp",
+    "/images/landmarks/banteay-chhmar/banteay-chhmar-2-thumb.webp": "/images/landmarks/banteay-chhmar/banteay-chhmar-2.webp",
+    "/images/landmarks/banteay-kdei/banteay-kdei-1-thumb.webp": "/images/landmarks/banteay-kdei/banteay-kdei-1.webp",
+    "/images/landmarks/banteay-kdei/banteay-kdei-2-thumb.webp": "/images/landmarks/banteay-kdei/banteay-kdei-2.webp",
+    "/images/landmarks/banteay-samre/banteay-samre-1-thumb.webp": "/images/landmarks/banteay-samre/banteay-samre-1.webp",
+    "/images/landmarks/banteay-samre/banteay-samre-2-thumb.webp": "/images/landmarks/banteay-samre/banteay-samre-2.webp",
+    "/images/landmarks/banteay-srei/banteay-srei-1-thumb.webp": "/images/landmarks/banteay-srei/banteay-srei-1.webp",
+    "/images/landmarks/banteay-srei/banteay-srei-2-thumb.webp": "/images/landmarks/banteay-srei/banteay-srei-2.webp",
+    "/images/landmarks/banteay-top/banteay-top-1-thumb.webp": "/images/landmarks/banteay-top/banteay-top-1.webp",
+    "/images/landmarks/baphuon/baphuon-1-thumb.webp": "/images/landmarks/baphuon/baphuon-1.webp",
+    "/images/landmarks/baphuon/baphuon-2-thumb.webp": "/images/landmarks/baphuon/baphuon-2.webp",
+    "/images/landmarks/bayon/bayon-1-thumb.webp": "/images/landmarks/bayon/bayon-1.webp",
+    "/images/landmarks/bayon/bayon-2-thumb.webp": "/images/landmarks/bayon/bayon-2.webp",
+    "/images/landmarks/bayon/bayon-3-thumb.webp": "/images/landmarks/bayon/bayon-3.webp",
+    "/images/landmarks/beng-mealea/beng-mealea-1-thumb.webp": "/images/landmarks/beng-mealea/beng-mealea-1.webp",
+    "/images/landmarks/bokor-mountain/bokor-mountain-1-thumb.webp": "/images/landmarks/bokor-mountain/bokor-mountain-1.webp",
+    "/images/landmarks/bokor-mountain/bokor-mountain-2-thumb.webp": "/images/landmarks/bokor-mountain/bokor-mountain-2.webp",
+    "/images/landmarks/botum-sakor/botum-sakor-1-thumb.webp": "/images/landmarks/botum-sakor/botum-sakor-1.webp",
+    "/images/landmarks/bou-sra-waterfall/bou-sra-waterfall-1-thumb.webp": "/images/landmarks/bou-sra-waterfall/bou-sra-waterfall-1.webp",
+    "/images/landmarks/bou-sra-waterfall/bou-sra-waterfall-2-thumb.webp": "/images/landmarks/bou-sra-waterfall/bou-sra-waterfall-2.webp",
+    "/images/landmarks/cardamom-mountains/cardamom-mountains-1-thumb.webp": "/images/landmarks/cardamom-mountains/cardamom-mountains-1.webp",
+    "/images/landmarks/cardamom-mountains/cardamom-mountains-2-thumb.webp": "/images/landmarks/cardamom-mountains/cardamom-mountains-2.webp",
+    "/images/landmarks/central-market/central-market-1-thumb.webp": "/images/landmarks/central-market/central-market-1.webp",
+    "/images/landmarks/central-market/central-market-2-thumb.webp": "/images/landmarks/central-market/central-market-2.webp",
+    "/images/landmarks/choeung-ek/choeung-ek-1-thumb.webp": "/images/landmarks/choeung-ek/choeung-ek-1.webp",
+    "/images/landmarks/dangrek-escarpment/dangrek-escarpment-1-thumb.webp": "/images/landmarks/dangrek-escarpment/dangrek-escarpment-1.webp",
+    "/images/landmarks/east-mebon/east-mebon-1-thumb.webp": "/images/landmarks/east-mebon/east-mebon-1.webp",
+    "/images/landmarks/east-mebon/east-mebon-2-thumb.webp": "/images/landmarks/east-mebon/east-mebon-2.webp",
+    "/images/landmarks/independence-monument/independence-monument-1-thumb.webp": "/images/landmarks/independence-monument/independence-monument-1.webp",
+    "/images/landmarks/independence-monument/independence-monument-2-thumb.webp": "/images/landmarks/independence-monument/independence-monument-2.webp",
+    "/images/landmarks/kampi-mekong-dolphins/kampi-mekong-dolphins-1-thumb.webp": "/images/landmarks/kampi-mekong-dolphins/kampi-mekong-dolphins-1.webp",
+    "/images/landmarks/kampong-luong/kampong-luong-1-thumb.webp": "/images/landmarks/kampong-luong/kampong-luong-1.webp",
+    "/images/landmarks/kampot-riverfront/kampot-riverfront-1-thumb.webp": "/images/landmarks/kampot-riverfront/kampot-riverfront-1.webp",
+    "/images/landmarks/kbal-chhay/kbal-chhay-1-thumb.webp": "/images/landmarks/kbal-chhay/kbal-chhay-1.webp",
+    "/images/landmarks/kbal-spean/kbal-spean-1-thumb.webp": "/images/landmarks/kbal-spean/kbal-spean-1.webp",
+    "/images/landmarks/kbal-spean/kbal-spean-2-thumb.webp": "/images/landmarks/kbal-spean/kbal-spean-2.webp",
+    "/images/landmarks/kep-national-park/kep-national-park-1-thumb.webp": "/images/landmarks/kep-national-park/kep-national-park-1.webp",
+    "/images/landmarks/kep-national-park/kep-national-park-2-thumb.webp": "/images/landmarks/kep-national-park/kep-national-park-2.webp",
+    "/images/landmarks/kirirom-national-park/kirirom-national-park-1-thumb.webp": "/images/landmarks/kirirom-national-park/kirirom-national-park-1.webp",
+    "/images/landmarks/kirirom-national-park/kirirom-national-park-2-thumb.webp": "/images/landmarks/kirirom-national-park/kirirom-national-park-2.webp",
+    "/images/landmarks/koh-dach/koh-dach-1-thumb.webp": "/images/landmarks/koh-dach/koh-dach-1.webp",
+    "/images/landmarks/koh-ker/koh-ker-1-thumb.webp": "/images/landmarks/koh-ker/koh-ker-1.webp",
+    "/images/landmarks/koh-pen-bridge/koh-pen-bridge-1-thumb.webp": "/images/landmarks/koh-pen-bridge/koh-pen-bridge-1.webp",
+    "/images/landmarks/koh-pen-bridge/koh-pen-bridge-2-thumb.webp": "/images/landmarks/koh-pen-bridge/koh-pen-bridge-2.webp",
+    "/images/landmarks/koh-rong-samloem/koh-rong-samloem-1-thumb.webp": "/images/landmarks/koh-rong-samloem/koh-rong-samloem-1.webp",
+    "/images/landmarks/koh-rong-samloem/koh-rong-samloem-2-thumb.webp": "/images/landmarks/koh-rong-samloem/koh-rong-samloem-2.webp",
+    "/images/landmarks/koh-rong/koh-rong-1-thumb.webp": "/images/landmarks/koh-rong/koh-rong-1.webp",
+    "/images/landmarks/koh-rong/koh-rong-2-thumb.webp": "/images/landmarks/koh-rong/koh-rong-2.webp",
+    "/images/landmarks/koh-tonsay/koh-tonsay-1-thumb.webp": "/images/landmarks/koh-tonsay/koh-tonsay-1.webp",
+    "/images/landmarks/koh-trong/koh-trong-1-thumb.webp": "/images/landmarks/koh-trong/koh-trong-1.webp",
+    "/images/landmarks/lolei/lolei-1-thumb.webp": "/images/landmarks/lolei/lolei-1.webp",
+    "/images/landmarks/mekong-stung-treng/mekong-stung-treng-1-thumb.webp": "/images/landmarks/mekong-stung-treng/mekong-stung-treng-1.webp",
+    "/images/landmarks/mekong-stung-treng/mekong-stung-treng-2-thumb.webp": "/images/landmarks/mekong-stung-treng/mekong-stung-treng-2.webp",
+    "/images/landmarks/memot-earthworks/memot-earthworks-1-thumb.webp": "/images/landmarks/memot-earthworks/memot-earthworks-1.webp",
+    "/images/landmarks/mondulkiri-highlands/mondulkiri-highlands-1-thumb.webp": "/images/landmarks/mondulkiri-highlands/mondulkiri-highlands-1.webp",
+    "/images/landmarks/national-museum-of-cambodia/national-museum-of-cambodia-1-thumb.webp": "/images/landmarks/national-museum-of-cambodia/national-museum-of-cambodia-1.webp",
+    "/images/landmarks/national-museum-of-cambodia/national-museum-of-cambodia-2-thumb.webp": "/images/landmarks/national-museum-of-cambodia/national-museum-of-cambodia-2.webp",
+    "/images/landmarks/neak-pean/neak-pean-1-thumb.webp": "/images/landmarks/neak-pean/neak-pean-1.webp",
+    "/images/landmarks/neak-pean/neak-pean-2-thumb.webp": "/images/landmarks/neak-pean/neak-pean-2.webp",
+    "/images/landmarks/oudong/oudong-1-thumb.webp": "/images/landmarks/oudong/oudong-1.webp",
+    "/images/landmarks/oudong/oudong-2-thumb.webp": "/images/landmarks/oudong/oudong-2.webp",
+    "/images/landmarks/phnom-aural/phnom-aural-1-thumb.webp": "/images/landmarks/phnom-aural/phnom-aural-1.webp",
+    "/images/landmarks/phnom-bakheng/phnom-bakheng-1-thumb.webp": "/images/landmarks/phnom-bakheng/phnom-bakheng-1.webp",
+    "/images/landmarks/phnom-bakheng/phnom-bakheng-2-thumb.webp": "/images/landmarks/phnom-bakheng/phnom-bakheng-2.webp",
+    "/images/landmarks/phnom-banan/phnom-banan-1-thumb.webp": "/images/landmarks/phnom-banan/phnom-banan-1.webp",
+    "/images/landmarks/phnom-banan/phnom-banan-2-thumb.webp": "/images/landmarks/phnom-banan/phnom-banan-2.webp",
+    "/images/landmarks/phnom-chisor/phnom-chisor-1-thumb.webp": "/images/landmarks/phnom-chisor/phnom-chisor-1.webp",
+    "/images/landmarks/phnom-chisor/phnom-chisor-2-thumb.webp": "/images/landmarks/phnom-chisor/phnom-chisor-2.webp",
+    "/images/landmarks/phnom-da/phnom-da-1-thumb.webp": "/images/landmarks/phnom-da/phnom-da-1.webp",
+    "/images/landmarks/phnom-da/phnom-da-2-thumb.webp": "/images/landmarks/phnom-da/phnom-da-2.webp",
+    "/images/landmarks/phnom-kulen/phnom-kulen-1-thumb.webp": "/images/landmarks/phnom-kulen/phnom-kulen-1.webp",
+    "/images/landmarks/phnom-kulen/phnom-kulen-2-thumb.webp": "/images/landmarks/phnom-kulen/phnom-kulen-2.webp",
+    "/images/landmarks/phnom-pros-phnom-srei/phnom-pros-phnom-srei-1-thumb.webp": "/images/landmarks/phnom-pros-phnom-srei/phnom-pros-phnom-srei-1.webp",
+    "/images/landmarks/phnom-sambok/phnom-sambok-1-thumb.webp": "/images/landmarks/phnom-sambok/phnom-sambok-1.webp",
+    "/images/landmarks/phnom-sampeau/phnom-sampeau-1-thumb.webp": "/images/landmarks/phnom-sampeau/phnom-sampeau-1.webp",
+    "/images/landmarks/phnom-santuk/phnom-santuk-1-thumb.webp": "/images/landmarks/phnom-santuk/phnom-santuk-1.webp",
+    "/images/landmarks/phnom-tamao/phnom-tamao-1-thumb.webp": "/images/landmarks/phnom-tamao/phnom-tamao-1.webp",
+    "/images/landmarks/phnom-yat/phnom-yat-1-thumb.webp": "/images/landmarks/phnom-yat/phnom-yat-1.webp",
+    "/images/landmarks/prasat-kravan/prasat-kravan-1-thumb.webp": "/images/landmarks/prasat-kravan/prasat-kravan-1.webp",
+    "/images/landmarks/prasat-kravan/prasat-kravan-2-thumb.webp": "/images/landmarks/prasat-kravan/prasat-kravan-2.webp",
+    "/images/landmarks/pre-rup/pre-rup-1-thumb.webp": "/images/landmarks/pre-rup/pre-rup-1.webp",
+    "/images/landmarks/pre-rup/pre-rup-2-thumb.webp": "/images/landmarks/pre-rup/pre-rup-2.webp",
+    "/images/landmarks/preah-khan-kompong-svay/preah-khan-kompong-svay-1-thumb.webp": "/images/landmarks/preah-khan-kompong-svay/preah-khan-kompong-svay-1.webp",
+    "/images/landmarks/preah-khan-kompong-svay/preah-khan-kompong-svay-2-thumb.webp": "/images/landmarks/preah-khan-kompong-svay/preah-khan-kompong-svay-2.webp",
+    "/images/landmarks/preah-khan/preah-khan-1-thumb.webp": "/images/landmarks/preah-khan/preah-khan-1.webp",
+    "/images/landmarks/preah-khan/preah-khan-2-thumb.webp": "/images/landmarks/preah-khan/preah-khan-2.webp",
+    "/images/landmarks/preah-ko/preah-ko-1-thumb.webp": "/images/landmarks/preah-ko/preah-ko-1.webp",
+    "/images/landmarks/preah-vihear-temple/preah-vihear-temple-1-thumb.webp": "/images/landmarks/preah-vihear-temple/preah-vihear-temple-1.webp",
+    "/images/landmarks/preah-vihear-temple/preah-vihear-temple-2-thumb.webp": "/images/landmarks/preah-vihear-temple/preah-vihear-temple-2.webp",
+    "/images/landmarks/prek-toal/prek-toal-1-thumb.webp": "/images/landmarks/prek-toal/prek-toal-1.webp",
+    "/images/landmarks/prek-toal/prek-toal-2-thumb.webp": "/images/landmarks/prek-toal/prek-toal-2.webp",
+    "/images/landmarks/prey-bassac/prey-bassac-1-thumb.webp": "/images/landmarks/prey-bassac/prey-bassac-1.webp",
+    "/images/landmarks/ream-national-park/ream-national-park-1-thumb.webp": "/images/landmarks/ream-national-park/ream-national-park-1.webp",
+    "/images/landmarks/royal-palace/royal-palace-1-thumb.webp": "/images/landmarks/royal-palace/royal-palace-1.webp",
+    "/images/landmarks/royal-palace/royal-palace-2-thumb.webp": "/images/landmarks/royal-palace/royal-palace-2.webp",
+    "/images/landmarks/sambor-prei-kuk/sambor-prei-kuk-1-thumb.webp": "/images/landmarks/sambor-prei-kuk/sambor-prei-kuk-1.webp",
+    "/images/landmarks/sambor-prei-kuk/sambor-prei-kuk-2-thumb.webp": "/images/landmarks/sambor-prei-kuk/sambor-prei-kuk-2.webp",
+    "/images/landmarks/silver-pagoda/silver-pagoda-1-thumb.webp": "/images/landmarks/silver-pagoda/silver-pagoda-1.webp",
+    "/images/landmarks/silver-pagoda/silver-pagoda-2-thumb.webp": "/images/landmarks/silver-pagoda/silver-pagoda-2.webp",
+    "/images/landmarks/srah-srang/srah-srang-1-thumb.webp": "/images/landmarks/srah-srang/srah-srang-1.webp",
+    "/images/landmarks/srah-srang/srah-srang-2-thumb.webp": "/images/landmarks/srah-srang/srah-srang-2.webp",
+    "/images/landmarks/ta-keo/ta-keo-1-thumb.webp": "/images/landmarks/ta-keo/ta-keo-1.webp",
+    "/images/landmarks/ta-keo/ta-keo-2-thumb.webp": "/images/landmarks/ta-keo/ta-keo-2.webp",
+    "/images/landmarks/ta-prohm/ta-prohm-1-thumb.webp": "/images/landmarks/ta-prohm/ta-prohm-1.webp",
+    "/images/landmarks/ta-prohm/ta-prohm-2-thumb.webp": "/images/landmarks/ta-prohm/ta-prohm-2.webp",
+    "/images/landmarks/ta-som/ta-som-1-thumb.webp": "/images/landmarks/ta-som/ta-som-1.webp",
+    "/images/landmarks/ta-som/ta-som-2-thumb.webp": "/images/landmarks/ta-som/ta-som-2.webp",
+    "/images/landmarks/tatai-waterfall/tatai-waterfall-1-thumb.webp": "/images/landmarks/tatai-waterfall/tatai-waterfall-1.webp",
+    "/images/landmarks/terrace-of-the-elephants/terrace-of-the-elephants-1-thumb.webp": "/images/landmarks/terrace-of-the-elephants/terrace-of-the-elephants-1.webp",
+    "/images/landmarks/terrace-of-the-elephants/terrace-of-the-elephants-2-thumb.webp": "/images/landmarks/terrace-of-the-elephants/terrace-of-the-elephants-2.webp",
+    "/images/landmarks/tonle-bati/tonle-bati-1-thumb.webp": "/images/landmarks/tonle-bati/tonle-bati-1.webp",
+    "/images/landmarks/tonle-bati/tonle-bati-2-thumb.webp": "/images/landmarks/tonle-bati/tonle-bati-2.webp",
+    "/images/landmarks/tonle-sap/tonle-sap-1-thumb.webp": "/images/landmarks/tonle-sap/tonle-sap-1.webp",
+    "/images/landmarks/tonle-sap/tonle-sap-2-thumb.webp": "/images/landmarks/tonle-sap/tonle-sap-2.webp",
+    "/images/landmarks/tuol-sleng-museum/tuol-sleng-museum-1-thumb.webp": "/images/landmarks/tuol-sleng-museum/tuol-sleng-museum-1.webp",
+    "/images/landmarks/virachey-national-park/virachey-national-park-1-thumb.webp": "/images/landmarks/virachey-national-park/virachey-national-park-1.webp",
+    "/images/landmarks/wat-ek-phnom/wat-ek-phnom-1-thumb.webp": "/images/landmarks/wat-ek-phnom/wat-ek-phnom-1.webp",
+    "/images/landmarks/wat-ek-phnom/wat-ek-phnom-2-thumb.webp": "/images/landmarks/wat-ek-phnom/wat-ek-phnom-2.webp",
+    "/images/landmarks/wat-nokor/wat-nokor-1-thumb.webp": "/images/landmarks/wat-nokor/wat-nokor-1.webp",
+    "/images/landmarks/wat-nokor/wat-nokor-2-thumb.webp": "/images/landmarks/wat-nokor/wat-nokor-2.webp",
+    "/images/landmarks/wat-ounalom/wat-ounalom-1-thumb.webp": "/images/landmarks/wat-ounalom/wat-ounalom-1.webp",
+    "/images/landmarks/wat-phnom/wat-phnom-1-thumb.webp": "/images/landmarks/wat-phnom/wat-phnom-1.webp",
+    "/images/landmarks/wat-phnom/wat-phnom-2-thumb.webp": "/images/landmarks/wat-phnom/wat-phnom-2.webp",
+    "/images/landmarks/yeak-laom-lake/yeak-laom-lake-1-thumb.webp": "/images/landmarks/yeak-laom-lake/yeak-laom-lake-1.webp",
+    "/images/landmarks/yeak-laom-lake/yeak-laom-lake-2-thumb.webp": "/images/landmarks/yeak-laom-lake/yeak-laom-lake-2.webp",
+    "/images/museum/bhaisajyaguru-buddha-of-healing-thumb.webp": "/images/museum/bhaisajyaguru-buddha-of-healing.webp",
+    "/images/museum/eight-armed-avalokiteshvara-bayon-thumb.webp": "/images/museum/eight-armed-avalokiteshvara-bayon.webp",
+    "/images/museum/naga-enthroned-buddha-12c-thumb.webp": "/images/museum/naga-enthroned-buddha-12c.webp",
+    "/images/museum/palhal-old-khmer-stele-k449-thumb.webp": "/images/museum/palhal-old-khmer-stele-k449.webp",
+    "/images/museum/shiva-linga-pedestal-thumb.webp": "/images/museum/shiva-linga-pedestal.webp",
+    "/images/museum/standing-bronze-buddha-12c-thumb.webp": "/images/museum/standing-bronze-buddha-12c.webp",
+    "/images/museum/trimurti-angkor-relief-thumb.webp": "/images/museum/trimurti-angkor-relief.webp",
+    "/images/museum/west-mebon-reclining-vishnu-thumb.webp": "/images/museum/west-mebon-reclining-vishnu.webp",
+    "/images/provinces/banteay-meanchey/banteay-meanchey-1-thumb.webp": "/images/provinces/banteay-meanchey/banteay-meanchey-1.webp",
+    "/images/provinces/banteay-meanchey/banteay-meanchey-2-thumb.webp": "/images/provinces/banteay-meanchey/banteay-meanchey-2.webp",
+    "/images/provinces/battambang/battambang-1-thumb.webp": "/images/provinces/battambang/battambang-1.webp",
+    "/images/provinces/battambang/battambang-2-thumb.webp": "/images/provinces/battambang/battambang-2.webp",
+    "/images/provinces/kampong-cham/kampong-cham-1-thumb.webp": "/images/provinces/kampong-cham/kampong-cham-1.webp",
+    "/images/provinces/kampong-cham/kampong-cham-2-thumb.webp": "/images/provinces/kampong-cham/kampong-cham-2.webp",
+    "/images/provinces/kampong-chhnang/kampong-chhnang-1-thumb.webp": "/images/provinces/kampong-chhnang/kampong-chhnang-1.webp",
+    "/images/provinces/kampong-speu/kampong-speu-1-thumb.webp": "/images/provinces/kampong-speu/kampong-speu-1.webp",
+    "/images/provinces/kampong-speu/kampong-speu-2-thumb.webp": "/images/provinces/kampong-speu/kampong-speu-2.webp",
+    "/images/provinces/kampong-thom/kampong-thom-1-thumb.webp": "/images/provinces/kampong-thom/kampong-thom-1.webp",
+    "/images/provinces/kampong-thom/kampong-thom-2-thumb.webp": "/images/provinces/kampong-thom/kampong-thom-2.webp",
+    "/images/provinces/kampot/kampot-1-thumb.webp": "/images/provinces/kampot/kampot-1.webp",
+    "/images/provinces/kampot/kampot-2-thumb.webp": "/images/provinces/kampot/kampot-2.webp",
+    "/images/provinces/kandal/kandal-1-thumb.webp": "/images/provinces/kandal/kandal-1.webp",
+    "/images/provinces/kandal/kandal-2-thumb.webp": "/images/provinces/kandal/kandal-2.webp",
+    "/images/provinces/kep/kep-1-thumb.webp": "/images/provinces/kep/kep-1.webp",
+    "/images/provinces/kep/kep-2-thumb.webp": "/images/provinces/kep/kep-2.webp",
+    "/images/provinces/koh-kong/koh-kong-1-thumb.webp": "/images/provinces/koh-kong/koh-kong-1.webp",
+    "/images/provinces/koh-kong/koh-kong-2-thumb.webp": "/images/provinces/koh-kong/koh-kong-2.webp",
+    "/images/provinces/kratie/kratie-1-thumb.webp": "/images/provinces/kratie/kratie-1.webp",
+    "/images/provinces/mondulkiri/mondulkiri-1-thumb.webp": "/images/provinces/mondulkiri/mondulkiri-1.webp",
+    "/images/provinces/mondulkiri/mondulkiri-2-thumb.webp": "/images/provinces/mondulkiri/mondulkiri-2.webp",
+    "/images/provinces/oddar-meanchey/oddar-meanchey-1-thumb.webp": "/images/provinces/oddar-meanchey/oddar-meanchey-1.webp",
+    "/images/provinces/pailin/pailin-1-thumb.webp": "/images/provinces/pailin/pailin-1.webp",
+    "/images/provinces/phnom-penh/phnom-penh-1-thumb.webp": "/images/provinces/phnom-penh/phnom-penh-1.webp",
+    "/images/provinces/phnom-penh/phnom-penh-2-thumb.webp": "/images/provinces/phnom-penh/phnom-penh-2.webp",
+    "/images/provinces/preah-sihanouk/preah-sihanouk-1-thumb.webp": "/images/provinces/preah-sihanouk/preah-sihanouk-1.webp",
+    "/images/provinces/preah-sihanouk/preah-sihanouk-2-thumb.webp": "/images/provinces/preah-sihanouk/preah-sihanouk-2.webp",
+    "/images/provinces/preah-vihear/preah-vihear-1-thumb.webp": "/images/provinces/preah-vihear/preah-vihear-1.webp",
+    "/images/provinces/preah-vihear/preah-vihear-2-thumb.webp": "/images/provinces/preah-vihear/preah-vihear-2.webp",
+    "/images/provinces/prey-veng/prey-veng-1-thumb.webp": "/images/provinces/prey-veng/prey-veng-1.webp",
+    "/images/provinces/prey-veng/prey-veng-2-thumb.webp": "/images/provinces/prey-veng/prey-veng-2.webp",
+    "/images/provinces/pursat/pursat-1-thumb.webp": "/images/provinces/pursat/pursat-1.webp",
+    "/images/provinces/pursat/pursat-2-thumb.webp": "/images/provinces/pursat/pursat-2.webp",
+    "/images/provinces/ratanakiri/ratanakiri-1-thumb.webp": "/images/provinces/ratanakiri/ratanakiri-1.webp",
+    "/images/provinces/siem-reap/siem-reap-1-thumb.webp": "/images/provinces/siem-reap/siem-reap-1.webp",
+    "/images/provinces/stung-treng/stung-treng-1-thumb.webp": "/images/provinces/stung-treng/stung-treng-1.webp",
+    "/images/provinces/stung-treng/stung-treng-2-thumb.webp": "/images/provinces/stung-treng/stung-treng-2.webp",
+    "/images/provinces/svay-rieng/svay-rieng-1-thumb.webp": "/images/provinces/svay-rieng/svay-rieng-1.webp",
+    "/images/provinces/takeo/takeo-1-thumb.webp": "/images/provinces/takeo/takeo-1.webp",
+    "/images/provinces/takeo/takeo-2-thumb.webp": "/images/provinces/takeo/takeo-2.webp",
+    "/images/provinces/tboung-khmum/tboung-khmum-1-thumb.webp": "/images/provinces/tboung-khmum/tboung-khmum-1.webp"
+  }
+}

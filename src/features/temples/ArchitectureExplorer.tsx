@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Compass } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { GLOSSARY_TERMS } from '@/data/discover-glossary-quiz';
 import { getLandmarkPhotos } from '@/data/media';
 import type { TempleArchitectureGuide } from '@/schemas/experiences.schema';
@@ -40,10 +41,10 @@ export function ArchitectureExplorer({ guide }: ArchitectureExplorerProps) {
 
       {/* Annotated Photograph with Normalized Coordinates */}
       <div className="relative overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-        <img
+        <ResponsiveImage
           src={photo.src}
           alt={language === 'km' ? photo.altKm : photo.altEn}
-          loading="lazy"
+          preset="detail"
           className="aspect-[16/10] w-full object-cover"
         />
         {guide.hotspots.map((spot, idx) => {

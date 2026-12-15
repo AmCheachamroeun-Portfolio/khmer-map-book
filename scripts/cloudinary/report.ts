@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildRuntimeMapFromManifest } from './build-runtime-map.ts';
 import {
   INVENTORY_JSON_PATH,
   INVENTORY_MD_PATH,
@@ -29,7 +30,8 @@ function runReport() {
   lines.push('');
   lines.push(`Generated: **${inv.generatedAt}**  `);
   lines.push(`Cloud Name: \`${inv.cloudName}\`  `);
-  lines.push(`Project Namespace: \`${inv.projectNamespace}/\`  `);
+  lines.push(`Application Namespace: \`${inv.projectNamespace}/\` (root-level sibling of \`portfolio/\`)  `);
+  lines.push(`Reserved Portfolio Showcase Namespace: \`${inv.reservedPortfolioNamespace}/\`  `);
   lines.push(`Folder Mode: \`${manifest.folderMode}\`  `);
   lines.push(`Machine-Readable Inventory: [CLOUDINARY_ASSET_INVENTORY.json](./CLOUDINARY_ASSET_INVENTORY.json)  `);
   lines.push(`Machine-Readable Migration Manifest: [cloudinary-manifest.json](../src/data/generated/cloudinary-manifest.json)`);
@@ -78,14 +80,14 @@ function runReport() {
   lines.push('| Cloudinary Folder (`asset_folder`) | Canonical Assets | Upload Size (MiB) | Upload Size (MB) | Naming Pattern |');
   lines.push('| --- | ---: | ---: | ---: | --- |');
   const patternByFolder: Record<string, string> = {
-    'portfolio/khmer-map-book/geography/provinces': '`kmb-province-{province}-{nn}`',
-    'portfolio/khmer-map-book/geography/landscapes': '`kmb-landscape-{landmark}-{nn}`',
-    'portfolio/khmer-map-book/heritage/temples': '`kmb-temple-{temple}-{variant}`',
-    'portfolio/khmer-map-book/heritage/landmarks': '`kmb-landmark-{landmark}-{nn}`',
-    'portfolio/khmer-map-book/heritage/inscriptions': '`kmb-inscription-{slug}`',
-    'portfolio/khmer-map-book/history/archive': '`kmb-history-{slug}`',
-    'portfolio/khmer-map-book/museum/artifacts': '`kmb-museum-{slug}`',
-    'portfolio/khmer-map-book/museum/panoramas': '`kmb-panorama-{site}-{face}`',
+    'khmer-map-book/geography/provinces': '`kmb-province-{province}-{nn}`',
+    'khmer-map-book/geography/landscapes': '`kmb-landscape-{landmark}-{nn}`',
+    'khmer-map-book/heritage/temples': '`kmb-temple-{temple}-{variant}`',
+    'khmer-map-book/heritage/landmarks': '`kmb-landmark-{landmark}-{nn}`',
+    'khmer-map-book/heritage/inscriptions': '`kmb-inscription-{slug}`',
+    'khmer-map-book/history/archive': '`kmb-history-{slug}`',
+    'khmer-map-book/museum/artifacts': '`kmb-museum-{slug}`',
+    'khmer-map-book/museum/panoramas': '`kmb-panorama-{site}-{face}`',
   };
   for (const [folder, stats] of Object.entries(manifest.summary.byFolder)) {
     lines.push(
@@ -145,8 +147,10 @@ function runReport() {
 
   fs.mkdirSync(path.dirname(INVENTORY_MD_PATH), { recursive: true });
   fs.writeFileSync(INVENTORY_MD_PATH, `${lines.join('\n')}`, 'utf-8');
+  const runtimeMap = buildRuntimeMapFromManifest();
   console.log(
-    `Generated ${path.relative(REPO_ROOT, INVENTORY_MD_PATH)} (${manifest.assets.length} mapped canonical assets).`,
+    `Generated ${path.relative(REPO_ROOT, INVENTORY_MD_PATH)} (${manifest.assets.length} mapped canonical assets) ` +
+      `and synced runtime map (${Object.keys(runtimeMap.assets).length} canonical, ${Object.keys(runtimeMap.thumbs).length} thumbs).`,
   );
 }
 

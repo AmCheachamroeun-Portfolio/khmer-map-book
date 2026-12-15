@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import {
   MANIFEST_JSON_PATH,
-  PARENT_FOLDER,
+  PORTFOLIO_PARENT_FOLDER,
   PROJECT_NAMESPACE,
+  RESERVED_PORTFOLIO_NAMESPACE,
   cloudinary,
   configureCloudinary,
   detectFolderMode,
@@ -46,7 +47,8 @@ async function runUsageCheck() {
   console.log('=== Khmer Map Book — Cloudinary Account Usage & Free Plan Check ===');
   console.log(`Cloud Name:        ${envCfg.cloudName} (verified)`);
   console.log(`Env Source:        ${envCfg.loadedFrom.join(', ') || 'process.env'}`);
-  console.log(`Project Namespace: ${PROJECT_NAMESPACE}/`);
+  console.log(`App Namespace:     ${PROJECT_NAMESPACE}/ (root-level sibling of ${PORTFOLIO_PARENT_FOLDER}/)`);
+  console.log(`Reserved Showcase: ${RESERVED_PORTFOLIO_NAMESPACE}/ (untouched)`);
 
   const ping = (await cloudinary.api.ping()) as { status?: string };
   console.log(`Auth Ping:         ${ping.status ?? 'unknown'}`);
@@ -60,7 +62,7 @@ async function runUsageCheck() {
   };
   let portfolioSubfolders: Array<{ name: string; path: string }> = [];
   try {
-    const sub = (await cloudinary.api.sub_folders(PARENT_FOLDER)) as {
+    const sub = (await cloudinary.api.sub_folders(PORTFOLIO_PARENT_FOLDER)) as {
       folders?: Array<{ name: string; path: string }>;
     };
     portfolioSubfolders = sub.folders ?? [];
@@ -68,9 +70,23 @@ async function runUsageCheck() {
     portfolioSubfolders = [];
   }
 
-  const existingKmb = (await cloudinary.api.resources({
+  let existingKmbCount = 0;
+  let kmbCursor: string | undefined;
+  do {
+    const res = (await cloudinary.api.resources({
+      type: 'upload',
+      resource_type: 'image',
+      prefix: `${PROJECT_NAMESPACE}/`,
+      max_results: 500,
+      next_cursor: kmbCursor,
+    })) as { resources?: Array<{ public_id: string }>; next_cursor?: string };
+    existingKmbCount += res.resources?.length ?? 0;
+    kmbCursor = res.next_cursor;
+  } while (kmbCursor);
+
+  const existingReservedPortfolio = (await cloudinary.api.resources({
     type: 'upload',
-    prefix: `${PROJECT_NAMESPACE}/`,
+    prefix: `${RESERVED_PORTFOLIO_NAMESPACE}/`,
     max_results: 10,
   })) as { resources?: Array<{ public_id: string }> };
 
@@ -130,7 +146,10 @@ async function runUsageCheck() {
     `portfolio/*:       ${portfolioSubfolders.map((f) => f.path).join(', ') || '(none)'}`,
   );
   console.log(
-    `Existing KMB objs: ${existingKmb.resources?.length ?? 0} under prefix "${PROJECT_NAMESPACE}/"`,
+    `Existing KMB objs: ${existingKmbCount} under app prefix "${PROJECT_NAMESPACE}/"`,
+  );
+  console.log(
+    `Reserved showcase: ${existingReservedPortfolio.resources?.length ?? 0} under "${RESERVED_PORTFOLIO_NAMESPACE}/"`,
   );
 
   if (fs.existsSync(MANIFEST_JSON_PATH)) {

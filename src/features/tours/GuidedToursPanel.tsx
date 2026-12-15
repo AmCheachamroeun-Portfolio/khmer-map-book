@@ -10,6 +10,7 @@ import {
   Play,
   Square,
 } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { getLandmarkById } from '@/data/landmarks';
 import { getLandmarkPhotos } from '@/data/media';
 import { GUIDED_TOURS } from '@/data/tours';
@@ -117,9 +118,10 @@ export function GuidedToursPanel() {
             </div>
 
             {photo && (
-              <img
+              <ResponsiveImage
                 src={photo.thumbSrc}
                 alt={language === 'km' ? photo.altKm : photo.altEn}
+                preset="landmark-card"
                 className="aspect-[16/9] w-full rounded-lg object-cover"
               />
             )}

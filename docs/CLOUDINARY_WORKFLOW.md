@@ -1,7 +1,7 @@
 # Khmer Map Book — Cloudinary Asset Migration & Maintenance Workflow
 
 Last updated: **2026-12-15**  
-Cloud Name: `df3cyznc` · Namespace: `portfolio/khmer-map-book/` · Prefix: `kmb-`
+Cloud Name: `df3cyznc` · App Namespace: `khmer-map-book/` · Reserved Showcase: `portfolio/khmer-map-book/` · Prefix: `kmb-`
 
 ---
 
@@ -25,9 +25,9 @@ Cloud Name: `df3cyznc` · Namespace: `portfolio/khmer-map-book/` · Prefix: `kmb
 | `pnpm cloudinary:inventory` | Recursively scans local media, computes SHA-256 & dimensions, verifies licenses, generates deterministic `kmb-` public IDs, updates `docs/CLOUDINARY_ASSET_INVENTORY.json` & `src/data/generated/cloudinary-manifest.json`. | No |
 | `pnpm cloudinary:usage` | Verifies auth (`api.ping()`), folder mode (`dynamic`), sibling folder isolation, live Free-plan credit/storage/bandwidth usage, and upload limits. | No |
 | `pnpm cloudinary:upload:dry-run` | Runs full preflight validation (namespace, `kmb-` naming, SHA-256 uniqueness, file sizes/pixels, license allowlist, existing remote collision check). | **No (zero writes)** |
-| `pnpm cloudinary:upload` | Creates only required subfolders under `portfolio/khmer-map-book/` and uploads approved canonical images in controlled batches (`concurrency: 3`, `overwrite: false`, exponential backoff, per-asset atomic checkpointing). | **Yes (Stage B+ only)** |
-| `pnpm cloudinary:verify` | Audits live Cloudinary assets under `portfolio/khmer-map-book/` against the manifest (public ID, `asset_folder`, SHA-256 context, optional `--check-http` HEAD checks). | No |
-| `pnpm cloudinary:report` | Regenerates human-readable [docs/CLOUDINARY_ASSET_INVENTORY.md](CLOUDINARY_ASSET_INVENTORY.md) from the JSON inventory and manifest. | No |
+| `pnpm cloudinary:upload` | Creates only required subfolders under `khmer-map-book/` and uploads approved canonical images in controlled batches (`concurrency: 3`, `overwrite: false`, exponential backoff, per-asset atomic checkpointing). | **Yes (Stage B+ only)** |
+| `pnpm cloudinary:verify` | Audits live Cloudinary assets under `khmer-map-book/` against the manifest (public ID, `asset_folder`, SHA-256 context, optional `--check-http` HEAD checks). | No |
+| `pnpm cloudinary:report` | Regenerates human-readable [docs/CLOUDINARY_ASSET_INVENTORY.md](CLOUDINARY_ASSET_INVENTORY.md) AND syncs the compact frontend runtime map (`src/data/generated/cloudinary-runtime-map.json`, ~5.4 KiB gzipped) from the full manifest. | No |
 
 ### Optional CLI Flags for `cloudinary:upload`
 
@@ -66,7 +66,7 @@ pnpm cloudinary:verify -- --check-http
 
 `scripts/cloudinary/config.ts` enforces:
 - `CLOUDINARY_CLOUD_NAME === 'df3cyznc'`
-- `asset_folder` starts with `portfolio/khmer-map-book/` and is never inside `portfolio/khmer-map-book/showcase/`
+- `asset_folder` starts with `khmer-map-book/` (root-level sibling of `portfolio/`) and is **never** inside `portfolio/` (protecting both `portfolio/khmer-map-book/` reserved for portfolio showcase assets and all sibling portfolio projects)
 - `assetName` starts with `kmb-` and matches lowercase ASCII kebab-case `^[a-z0-9]+(?:-[a-z0-9]+)*$`
 - `public_id === `${asset_folder}/${assetName}``
-- Dynamic Folder Mode passes `asset_folder`, `public_id`, and `display_name` together so Media Library folders and delivery URLs both remain cleanly isolated from other portfolio projects.
+- Dynamic Folder Mode passes `asset_folder`, `public_id`, and `display_name` together so Media Library folders and delivery URLs both remain cleanly isolated from `portfolio/*`.

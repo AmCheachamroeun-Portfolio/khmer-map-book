@@ -14,6 +14,7 @@ import {
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { BrandLogo } from '@/components/BrandLogo';
 import { PhotoGallery } from '@/components/PhotoGallery';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { TEMPLE_ARCHITECTURE_GUIDES } from '@/data/architecture-guides';
 import { getDistrictsByProvince } from '@/data/districts';
 import { getComparisonsForLandmark } from '@/data/historical-comparisons';
@@ -28,6 +29,7 @@ import {
   removeOfflineChapter,
   saveChapterForOffline,
 } from '@/services/offline';
+import { resolveOfflineImageUrls } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { formatCoords, formatDecimal, formatNumber, tText } from '@/utils/format';
@@ -114,7 +116,7 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
         type: mode,
         titleEn: province ? province.name.en : landmark!.name.en,
         titleKm: province ? province.name.km : landmark!.name.km,
-        urls: photos.flatMap((p) => [p.src, p.thumbSrc]),
+        urls: resolveOfflineImageUrls(photos.map((p) => p.src)),
       });
       if (ok) setSavedOffline(true);
     }
@@ -253,9 +255,12 @@ export function MapBookReader({ mode }: MapBookReaderProps) {
         {/* Full-Width Editorial Cover Photograph */}
         {hero && (
           <figure className="my-8 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <img
+            <ResponsiveImage
               src={hero.src}
               alt={language === 'km' ? hero.altKm : hero.altEn}
+              preset="detail"
+              priority
+              sizes="(max-width: 768px) 100vw, 896px"
               className="aspect-[16/9] w-full object-cover"
             />
             <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs text-[var(--text-muted)]">

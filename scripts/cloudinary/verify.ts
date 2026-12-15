@@ -115,7 +115,7 @@ async function runVerify() {
     verified++;
   }
 
-  // Check for any unexpected remote assets under portfolio/khmer-map-book/
+  // Check for any unexpected remote assets under khmer-map-book/
   const manifestPublicIds = new Set(manifest.assets.map((a) => a.cloudinaryPublicId));
   const orphanedRemote = remoteList.filter((r) => !manifestPublicIds.has(r.public_id));
   const invalidRemoteNames = remoteList.filter((r) => {
@@ -146,7 +146,7 @@ async function runVerify() {
     for (const i of issues) console.error(`  - ${i}`);
   }
   if (orphanedRemote.length > 0) {
-    console.warn('\nRemote assets under portfolio/khmer-map-book/ not in manifest:');
+    console.warn(`\nRemote assets under ${PROJECT_NAMESPACE}/ not in manifest:`);
     for (const o of orphanedRemote) console.warn(`  - ${o.public_id}`);
   }
 

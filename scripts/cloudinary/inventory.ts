@@ -14,6 +14,7 @@ import {
   PROJECT_NAMESPACE,
   REPO_ROOT,
   REQUIRED_CLOUD_NAME,
+  RESERVED_PORTFOLIO_NAMESPACE,
   assertValidKmbAssetTarget,
   atomicWriteJson,
   formatBytes,
@@ -1233,6 +1234,7 @@ async function runInventory() {
     project: 'khmer-map-book',
     cloudName: REQUIRED_CLOUD_NAME,
     projectNamespace: PROJECT_NAMESPACE,
+    reservedPortfolioNamespace: RESERVED_PORTFOLIO_NAMESPACE,
     assetPrefix: ASSET_PREFIX,
     folderMode: 'dynamic',
     generatedAt: nowIso,
@@ -1257,6 +1259,7 @@ async function runInventory() {
     project: 'khmer-map-book',
     cloudName: REQUIRED_CLOUD_NAME,
     projectNamespace: PROJECT_NAMESPACE,
+    reservedPortfolioNamespace: RESERVED_PORTFOLIO_NAMESPACE,
     summary: {
       totalDiskMediaFiles: inventoryRecords.length,
       totalDiskMediaBytes: sumBytes(inventoryRecords),

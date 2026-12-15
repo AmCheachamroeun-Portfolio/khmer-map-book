@@ -6,14 +6,18 @@ export const REPO_ROOT = process.cwd();
 
 /** Mandatory Cloudinary account & isolation constants for Khmer Map Book */
 export const REQUIRED_CLOUD_NAME = 'df3cyznc';
-export const PARENT_FOLDER = 'portfolio';
-export const PROJECT_NAMESPACE = 'portfolio/khmer-map-book';
+export const PORTFOLIO_PARENT_FOLDER = 'portfolio';
+export const PROJECT_NAMESPACE = 'khmer-map-book';
 export const ASSET_PREFIX = 'kmb-';
-export const RESERVED_SHOWCASE_FOLDER = `${PROJECT_NAMESPACE}/showcase`;
+export const RESERVED_PORTFOLIO_NAMESPACE = 'portfolio/khmer-map-book';
 
 export const INVENTORY_JSON_PATH = path.resolve(REPO_ROOT, 'docs/CLOUDINARY_ASSET_INVENTORY.json');
 export const INVENTORY_MD_PATH = path.resolve(REPO_ROOT, 'docs/CLOUDINARY_ASSET_INVENTORY.md');
 export const MANIFEST_JSON_PATH = path.resolve(REPO_ROOT, 'src/data/generated/cloudinary-manifest.json');
+export const RUNTIME_MAP_JSON_PATH = path.resolve(
+  REPO_ROOT,
+  'src/data/generated/cloudinary-runtime-map.json',
+);
 export const CHECKPOINT_JSON_PATH = path.resolve(
   REPO_ROOT,
   'scripts/cloudinary/.upload-checkpoint.json',
@@ -124,17 +128,24 @@ export function redactSecrets(input: string): string {
 
 /**
  * Strictly verify that a folder and public ID respect Khmer Map Book's
- * namespace isolation and naming convention.
+ * root-level application namespace isolation (`khmer-map-book/`) and `kmb-` naming convention,
+ * while strictly protecting the `portfolio/` namespace (including `portfolio/khmer-map-book/`
+ * reserved for portfolio showcase media and all sibling portfolio projects).
  */
 export function assertValidKmbAssetTarget(assetFolder: string, publicId: string, assetName: string) {
+  if (
+    assetFolder === PORTFOLIO_PARENT_FOLDER ||
+    assetFolder.startsWith(`${PORTFOLIO_PARENT_FOLDER}/`) ||
+    publicId.startsWith(`${PORTFOLIO_PARENT_FOLDER}/`)
+  ) {
+    throw new Error(
+      `Namespace isolation violation: "${assetFolder}" targets the protected "${PORTFOLIO_PARENT_FOLDER}/" namespace ` +
+        `("${RESERVED_PORTFOLIO_NAMESPACE}/" is reserved exclusively for future portfolio showcase media).`,
+    );
+  }
   if (!assetFolder.startsWith(`${PROJECT_NAMESPACE}/`)) {
     throw new Error(
       `Namespace violation: asset_folder "${assetFolder}" must be under "${PROJECT_NAMESPACE}/".`,
-    );
-  }
-  if (assetFolder === RESERVED_SHOWCASE_FOLDER || assetFolder.startsWith(`${RESERVED_SHOWCASE_FOLDER}/`)) {
-    throw new Error(
-      `Namespace reservation violation: "${RESERVED_SHOWCASE_FOLDER}" is reserved for future portfolio presentation assets.`,
     );
   }
   if (!assetName.startsWith(ASSET_PREFIX)) {

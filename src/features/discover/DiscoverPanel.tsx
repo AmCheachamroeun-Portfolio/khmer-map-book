@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Compass, FolderPlus, Shuffle } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { CURATED_COLLECTIONS } from '@/data/discover-glossary-quiz';
 import { getLandmarkById, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos } from '@/data/media';
@@ -78,10 +79,10 @@ export function DiscoverPanel() {
               >
                 {cover && (
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-subtle)]">
-                    <img
+                    <ResponsiveImage
                       src={cover.thumbSrc}
                       alt={tText(col.title, language)}
-                      loading="lazy"
+                      preset="landmark-card"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-3.5 pt-8 pb-2.5 text-white">

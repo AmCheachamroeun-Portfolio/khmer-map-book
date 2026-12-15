@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { GLOSSARY_TERMS } from '@/data/discover-glossary-quiz';
 import { DIGITAL_LIBRARY_BY_ID, DIGITAL_LIBRARY_CATALOG, loadDigitalBook } from '@/data/library/catalog';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
@@ -37,7 +38,6 @@ import {
   updateReaderPreferences,
   type ReaderPreferences,
 } from '@/services/libraryStorage';
-import { resolveMediaUrl } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { useAudioGuideStore } from '@/stores/useAudioGuideStore';
 import { cn } from '@/utils/cn';
@@ -216,7 +216,7 @@ export function DigitalBookReaderPage() {
       book.coverPhotoEntity.scope === 'landmarks'
         ? getLandmarkPhotos(book.coverPhotoEntity.entityId)
         : getProvincePhotos(book.coverPhotoEntity.entityId);
-    return photos[0] ? resolveMediaUrl(photos[0].src) : null;
+    return photos[0] ? photos[0].src : null;
   }, [book]);
 
   // Search within current book
@@ -636,9 +636,12 @@ export function DigitalBookReaderPage() {
             <header className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               {coverSrc && (
                 <div className="relative h-52 sm:h-64">
-                  <img
+                  <ResponsiveImage
                     src={coverSrc}
                     alt={tText(book.title, language)}
+                    preset="detail"
+                    priority
+                    sizes="(max-width: 768px) 100vw, 768px"
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />

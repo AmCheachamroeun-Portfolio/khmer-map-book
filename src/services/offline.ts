@@ -1,4 +1,7 @@
+import { isTrustedCloudinaryImageUrl } from '@/services/mediaResolver';
+
 const READING_CACHE_NAME = 'khmer-map-book-reading-v1';
+const MAX_READING_CACHE_ENTRIES = 160;
 
 export interface OfflineReadingItem {
   id: string;
@@ -35,28 +38,49 @@ export function isSavedOffline(type: OfflineReadingItem['type'], id: string): bo
 }
 
 /**
- * Explicitly caches local WebP imagery & chapter routes for offline Map Book reading
- * via the browser Cache API. Never bulk-downloads third-party map tiles.
+ * Allow ONLY same-origin paths or verified Khmer Map Book Cloudinary URLs.
+ * Never caches third-party map tiles or arbitrary external hosts.
+ */
+export function isCacheableOfflineUrl(url: string): boolean {
+  return url.startsWith('/') || isTrustedCloudinaryImageUrl(url);
+}
+
+async function trimReadingCache(cache: Cache): Promise<void> {
+  const keys = await cache.keys();
+  if (keys.length <= MAX_READING_CACHE_ENTRIES) return;
+  const excess = keys.length - MAX_READING_CACHE_ENTRIES;
+  await Promise.all(keys.slice(0, excess).map((req) => cache.delete(req)));
+}
+
+/**
+ * Explicitly caches chapter imagery (local or verified Cloudinary CORS URLs)
+ * for offline Map Book reading via the browser Cache API.
+ * Strictly bounded and never bulk-downloads third-party map tiles.
  */
 export async function saveChapterForOffline(
   item: Omit<OfflineReadingItem, 'savedAt'>,
 ): Promise<boolean> {
-  const safeLocalUrls = item.urls.filter((u) => u.startsWith('/'));
+  const safeUrls = [...new Set(item.urls.filter(isCacheableOfflineUrl))];
   try {
     if ('caches' in window) {
       const cache = await caches.open(READING_CACHE_NAME);
       await Promise.all(
-        safeLocalUrls.map((url) =>
-          fetch(url)
+        safeUrls.map((url) => {
+          const isRemote = isTrustedCloudinaryImageUrl(url);
+          return fetch(
+            url,
+            isRemote ? { mode: 'cors', credentials: 'omit' } : undefined,
+          )
             .then((res) => (res.ok ? cache.put(url, res.clone()) : undefined))
-            .catch(() => undefined),
-        ),
+            .catch(() => undefined);
+        }),
       );
+      await trimReadingCache(cache);
     }
     const existing = listOfflineReadingItems().filter(
       (x) => !(x.type === item.type && x.id === item.id),
     );
-    saveIndex([{ ...item, urls: safeLocalUrls, savedAt: new Date().toISOString() }, ...existing]);
+    saveIndex([{ ...item, urls: safeUrls, savedAt: new Date().toISOString() }, ...existing]);
     return true;
   } catch {
     return false;

@@ -3,7 +3,8 @@
 Last updated: **2026-12-15**  
 Branch: `main` (Baseline commit: `f24d527`)  
 Cloudinary Cloud Name: `df3cyznc` (`Free` plan, `dynamic` folder mode)  
-Project Namespace: `portfolio/khmer-map-book/`
+Application Namespace: `khmer-map-book/` (root-level sibling of `portfolio/`)  
+Reserved Portfolio Showcase Namespace: `portfolio/khmer-map-book/`
 
 ---
 
@@ -34,35 +35,35 @@ Migrate Khmer Map Book's verified open-licensed content photography, museum plat
 
 Queried live via `cloudinary.api.config({ settings: true })`:
 - **`folder_mode: "dynamic"`**
-- Existing sibling projects under `portfolio/`: `cashcompass`, `resumecraft`, `school-management-system`, `stack-board` (untouched).
-- Existing resources under `portfolio/khmer-map-book/`: **0**.
+- Existing root folder `portfolio/` contains sibling portfolio projects: `cashcompass`, `resumecraft`, `school-management-system`, `stack-board` (untouched).
+- Existing resources under application namespace `khmer-map-book/`: **0**.
+- Existing resources under reserved showcase namespace `portfolio/khmer-map-book/`: **0**.
 
 Because the account uses **Dynamic Folder Mode**, every upload passes BOTH:
-- `asset_folder`: places the asset in the Media Library hierarchy under `portfolio/khmer-map-book/<subfolder>`
-- `public_id`: `portfolio/khmer-map-book/<subfolder>/kmb-<category>-<subject>-<variant>` (isolates delivery URLs)
+- `asset_folder`: places the asset in the root-level Media Library hierarchy under `khmer-map-book/<subfolder>`
+- `public_id`: `khmer-map-book/<subfolder>/kmb-<category>-<subject>-<variant>` (isolates delivery URLs)
 - `display_name`: `kmb-<category>-<subject>-<variant>`
 - `overwrite: false`, `unique_filename: false`, `use_filename: false`
 
 ### Active Subfolders (8 Folders — Zero Empty Folders)
 
 ```text
-portfolio/
-└── khmer-map-book/
-    ├── geography/
-    │   ├── provinces/          (42 assets, 7.94 MiB)   kmb-province-{id}-{nn}
-    │   └── landscapes/         (37 assets, 10.28 MiB)  kmb-landscape-{id}-{nn}
-    ├── heritage/
-    │   ├── temples/            (60 assets, 26.75 MiB)  kmb-temple-{id}-{variant}
-    │   ├── landmarks/          (34 assets, 10.14 MiB)  kmb-landmark-{id}-{nn}
-    │   └── inscriptions/       (1 asset,   1.14 MiB)   kmb-inscription-{slug}
-    ├── history/
-    │   └── archive/            (4 assets,  831.9 KiB)  kmb-history-{slug}
-    └── museum/
-        ├── artifacts/          (7 assets,  1.02 MiB)   kmb-museum-{slug}
-        └── panoramas/          (6 assets,  1.04 MiB)   kmb-panorama-{site}-{face}
+khmer-map-book/                         # Root-level sibling of portfolio/
+├── geography/
+│   ├── provinces/          (42 assets, 7.94 MiB)   kmb-province-{id}-{nn}
+│   └── landscapes/         (37 assets, 10.28 MiB)  kmb-landscape-{id}-{nn}
+├── heritage/
+│   ├── temples/            (60 assets, 26.75 MiB)  kmb-temple-{id}-{variant}
+│   ├── landmarks/          (34 assets, 10.14 MiB)  kmb-landmark-{id}-{nn}
+│   └── inscriptions/       (1 asset,   1.14 MiB)   kmb-inscription-{slug}
+├── history/
+│   └── archive/            (4 assets,  831.9 KiB)  kmb-history-{slug}
+└── museum/
+    ├── artifacts/          (7 assets,  1.02 MiB)   kmb-museum-{slug}
+    └── panoramas/          (6 assets,  1.04 MiB)   kmb-panorama-{site}-{face}
 ```
 
-Future namespace `portfolio/khmer-map-book/showcase/` is reserved for portfolio presentation media only and is NOT created during this migration.
+Namespace `portfolio/khmer-map-book/` is reserved exclusively for future portfolio presentation media (covers, screenshots, thumbnails, demo videos) and is NOT created during this migration.
 
 ---
 
@@ -120,15 +121,15 @@ In Stage C, we will:
 
 | Stage | Scope | Status | Gate |
 | --- | --- | --- | --- |
-| **Stage A** | Context recovery, full inventory, Cloudinary verification, scripts, dry-run, docs | **Completed** | Awaiting user approval |
-| **Stage B** | Batch upload 191 canonical images, create 8 folders, verify every upload | Pending | Requires Stage A approval |
-| **Stage C** | Integrate `mediaResolver.ts`, responsive delivery, CORS panorama, offline/SW updates | Pending | Requires Stage B verification |
-| **Stage D** | Full validation (`validate:data`, `typecheck`, `lint`, `test`, `build`, desktop/mobile EN & KM live browser check) | Pending | Requires Stage C completion |
-| **Stage E** | External verified backup, remove 376 migrated local WebPs, verify clean build & actual savings | Pending | Requires explicit Stage E approval |
+| **Stage A** | Context recovery, full inventory, Cloudinary verification, scripts, dry-run, docs | **Completed** | Approved |
+| **Stage B** | Batch upload 191 canonical images to `khmer-map-book/`, create 8 folders, verify every upload & CORS | **Completed** | Approved |
+| **Stage C** | Compact runtime map (`cloudinary-runtime-map.json`), `mediaResolver.ts`, `<ResponsiveImage />` across all 18 UI consumers, CORS panorama, bounded offline/SW caching | **Completed** | Verified in Stage D |
+| **Stage D** | Automated unit/E2E tests (`33/33` unit + `6/6` Cloudinary Playwright tests), build & performance measurements, live browser inspection across EN/KM, Light/Dark, Desktop/Tablet/Mobile, Panorama, Offline, Failure & Slow 3G | **Completed** | Awaiting Stage E approval |
+| **Stage E** | External verified backup & local cleanup of 376 migrated WebPs (`69.93 MiB`, reducing `dist/` from `78.40 MiB` → `8.47 MiB` / `-89.2%`) | **Pending Explicit Stage E Approval** | Requires explicit user approval |
 
 ### Rollback Procedure
 
 1. **Before Stage E (Local Files Still Present):** Set `DEFAULT_PROVIDER_MODE = 'local'` in `src/services/mediaResolver.ts` (or `VITE_MEDIA_PROVIDER_MODE=local`). Local `/images/*` resumes immediately with zero asset loss.
 2. **After Stage E (Local Files Removed from Working Tree):** Restore `public/images/` from the external verified backup created in Stage E (or `git checkout <pre-stage-e-commit> -- public/images`) and switch `mediaResolver.ts` back to `'local'`.
 3. **Git History Note:** Removing files in Stage E only reduces the current working tree and production deployment (`dist/`). Historical Git commits still retain prior blobs; we will **never** rewrite Git history or force-push.
-4. **Cloudinary Cleanup (If Ever Needed):** Only remove assets strictly matching prefix `portfolio/khmer-map-book/` — never touch other `portfolio/*` folders.
+4. **Cloudinary Cleanup (If Ever Needed):** Only remove assets strictly matching prefix `khmer-map-book/` — never touch `portfolio/` or any sibling portfolio project folders.

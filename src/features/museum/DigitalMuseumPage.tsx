@@ -4,6 +4,7 @@ import { ArrowLeft, Box, ExternalLink, Landmark, Search } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { EditorialNavHeader } from '@/components/EditorialNavHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { getLandmarkById } from '@/data/landmarks';
 import { getLandmarkPhotos, getModelById } from '@/data/media';
 import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '@/data/museum-artifacts';
@@ -132,10 +133,13 @@ export function DigitalMuseumPage() {
                 if (!img) return null;
                 return (
                   <figure className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#141d1a]">
-                    <img
+                    <ResponsiveImage
                       src={img.src}
                       alt={tText(activeArtifact.title, language)}
-                      className="mx-auto max-h-[540px] w-full object-contain"
+                      preset="detail"
+                      priority
+                      sizes="(max-width: 768px) 100vw, 896px"
+                      className="mx-auto max-h-[540px] w-full bg-transparent object-contain"
                     />
                   </figure>
                 );
@@ -277,11 +281,12 @@ export function DigitalMuseumPage() {
                           </span>
                         </div>
                       ) : img ? (
-                        <img
+                        <ResponsiveImage
                           src={img.thumbSrc}
                           alt={tText(art.title, language)}
-                          loading="lazy"
-                          className="h-full w-full object-contain p-1 transition duration-500 group-hover:scale-[1.03]"
+                          preset="landmark-card"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                          className="h-full w-full bg-transparent object-contain p-1 transition duration-500 group-hover:scale-[1.03]"
                         />
                       ) : null}
                       {art.modelId && (

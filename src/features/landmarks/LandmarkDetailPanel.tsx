@@ -39,6 +39,7 @@ import {
   removeOfflineChapter,
   saveChapterForOffline,
 } from '@/services/offline';
+import { resolveOfflineImageUrls } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { formatCoords, formatDecimal, tText } from '@/utils/format';
@@ -113,7 +114,7 @@ export function LandmarkDetailPanel({ landmark }: LandmarkDetailPanelProps) {
       await removeOfflineChapter('landmark', landmark.id);
       setSavedOffline(false);
     } else {
-      const urls = photos.flatMap((p) => [p.src, p.thumbSrc]);
+      const urls = resolveOfflineImageUrls(photos.map((p) => p.src));
       const ok = await saveChapterForOffline({
         id: landmark.id,
         type: 'landmark',

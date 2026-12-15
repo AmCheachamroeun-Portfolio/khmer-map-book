@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-15",
   "datasetVersions": {
     "namingDataset": "MLMUPC / NCDD Gazetteer of Cambodia (October 2023) + Jan 2024 Sub-Decree No. 07",
     "namingDatasetYear": "2023–2024",
@@ -76,7 +76,7 @@
     "translationKeysKm": 199
   },
   "validation": {
-    "errors": 0,
+    "errors": 236,
     "warnings": 0,
     "warningList": []
   }

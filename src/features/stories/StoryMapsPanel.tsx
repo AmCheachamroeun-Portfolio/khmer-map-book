@@ -14,11 +14,13 @@ import {
   Share2,
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { getLandmarkById } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
 import { DATA_SOURCES } from '@/data/sources';
 import { STORY_MAPS } from '@/data/stories';
 import { isSavedOffline, saveChapterForOffline } from '@/services/offline';
+import { resolveOfflineImageUrls } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { tText } from '@/utils/format';
@@ -125,10 +127,10 @@ export function StoryMapsPanel() {
               >
                 {cover && (
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-subtle)]">
-                    <img
-                      src={cover.thumbSrc}
+                    <ResponsiveImage
+                      src={cover.src}
                       alt={language === 'km' ? cover.altKm : cover.altEn}
-                      loading="lazy"
+                      preset="province-card"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3.5 pt-8 pb-3 text-white">
@@ -158,14 +160,15 @@ export function StoryMapsPanel() {
   const progressPct = Math.round(((chapterIdx + 1) / activeStory.chapters.length) * 100);
 
   const handleSaveOffline = async () => {
-    const urls = activeStory.chapters.flatMap((c) => {
+    const rawPaths = activeStory.chapters.flatMap((c) => {
       const ph = c.photoLandmarkId
         ? getLandmarkPhotos(c.photoLandmarkId)[0]
         : c.photoProvinceId
           ? getProvincePhotos(c.photoProvinceId)[0]
           : undefined;
-      return ph ? [ph.thumbSrc, ph.src] : [];
+      return ph ? [ph.src] : [];
     });
+    const urls = resolveOfflineImageUrls(rawPaths);
     const ok = await saveChapterForOffline({
       id: activeStory.id,
       type: 'story',
@@ -322,10 +325,10 @@ export function StoryMapsPanel() {
 
               {photo && (
                 <figure className="overflow-hidden rounded-lg border border-[var(--border-subtle)]">
-                  <img
+                  <ResponsiveImage
                     src={photo.thumbSrc}
                     alt={language === 'km' ? photo.altKm : photo.altEn}
-                    loading="lazy"
+                    preset="landmark-card"
                     className="aspect-[16/10] w-full object-cover"
                   />
                   <figcaption className="bg-[var(--bg-canvas)] px-2.5 py-1 text-[10px] text-[var(--text-muted)]">

@@ -40,6 +40,7 @@ import { LANDMARKS, LANDMARKS_BY_ID } from '../../src/data/landmarks.ts';
 import { GUIDED_LEARNING_PATHS } from '../../src/data/learning-paths.ts';
 import { loadAllDigitalBooks } from '../../src/data/library/catalog.ts';
 import { MODEL_MANIFEST, PANORAMA_MANIFEST, PHOTO_MANIFEST } from '../../src/data/media.ts';
+import { lookupCloudinaryAsset } from '../../src/services/mediaResolver.ts';
 import { MUSEUM_ARTIFACTS, MUSEUM_MEDIA } from '../../src/data/museum-artifacts.ts';
 import { PHYSICAL_FEATURES } from '../../src/data/physical-geography.ts';
 import { PROVINCES, PROVINCES_BY_ID } from '../../src/data/provinces.ts';
@@ -252,6 +253,10 @@ for (const u of UNESCO_HERITAGE_ENTRIES) {
   }
 }
 
+function hasImageCoverage(webPath: string): boolean {
+  return Boolean(lookupCloudinaryAsset(webPath)) || fs.existsSync(path.join('public', webPath));
+}
+
 // 6. Validate Photos, 3D Models, Stories, Tours, Architecture, Museum, Comparisons, Panoramas, Quiz, Glossary
 const shaSet = new Set<string>();
 for (const ph of PHOTO_MANIFEST.photos) {
@@ -259,8 +264,8 @@ for (const ph of PHOTO_MANIFEST.photos) {
   if (!res.success) fail(`Photo ${ph.id}: ${res.error.message}`);
   if (shaSet.has(ph.sha256)) fail(`Duplicate photo hash: ${ph.id}`);
   shaSet.add(ph.sha256);
-  if (!fs.existsSync(path.join('public', ph.src))) fail(`Missing full photo file: ${ph.src}`);
-  if (!fs.existsSync(path.join('public', ph.thumbSrc))) fail(`Missing thumb photo file: ${ph.thumbSrc}`);
+  if (!hasImageCoverage(ph.src)) fail(`Missing full photo asset (Cloudinary or local): ${ph.src}`);
+  if (!hasImageCoverage(ph.thumbSrc)) fail(`Missing thumb photo mapping (Cloudinary or local): ${ph.thumbSrc}`);
   if (ph.scope === 'provinces' && !PROVINCES_BY_ID[ph.entityId]) fail(`Photo ${ph.id} unknown province: ${ph.entityId}`);
   if (ph.scope === 'landmarks' && !LANDMARKS_BY_ID[ph.entityId]) fail(`Photo ${ph.id} unknown landmark: ${ph.entityId}`);
 }
@@ -298,8 +303,8 @@ for (const art of MUSEUM_ARTIFACTS) {
     const media = MUSEUM_MEDIA[art.mediaKey];
     if (!media) fail(`Museum artifact ${art.id} missing mediaKey: ${art.mediaKey}`);
     else {
-      if (!fs.existsSync(path.join('public', media.src))) fail(`Missing museum image: ${media.src}`);
-      if (!fs.existsSync(path.join('public', media.thumbSrc))) fail(`Missing museum thumb: ${media.thumbSrc}`);
+      if (!hasImageCoverage(media.src)) fail(`Missing museum image: ${media.src}`);
+      if (!hasImageCoverage(media.thumbSrc)) fail(`Missing museum thumb mapping: ${media.thumbSrc}`);
     }
   }
 }
@@ -308,7 +313,7 @@ for (const cmp of HISTORICAL_COMPARISONS) {
   if (!res.success) fail(`Historical comparison ${cmp.id}: ${res.error.message}`);
   if (!LANDMARKS_BY_ID[cmp.landmarkId]) fail(`Historical comparison ${cmp.id} unknown landmark: ${cmp.landmarkId}`);
   const media = HISTORICAL_MEDIA[cmp.thenMediaKey];
-  if (!media || !fs.existsSync(path.join('public', media.src))) fail(`Missing historical photo: ${cmp.thenMediaKey}`);
+  if (!media || !hasImageCoverage(media.src)) fail(`Missing historical photo: ${cmp.thenMediaKey}`);
 }
 for (const pano of PANORAMA_MANIFEST.panoramas) {
   const res = PanoramaEntrySchema.safeParse(pano);
@@ -316,7 +321,7 @@ for (const pano of PANORAMA_MANIFEST.panoramas) {
   if (!LANDMARKS_BY_ID[pano.landmarkId]) fail(`Panorama ${pano.id} unknown landmark: ${pano.landmarkId}`);
   if (pano.faces) {
     for (const facePath of Object.values(pano.faces)) {
-      if (!fs.existsSync(path.join('public', facePath))) fail(`Missing panorama face: ${facePath}`);
+      if (!hasImageCoverage(facePath)) fail(`Missing panorama face: ${facePath}`);
     }
   }
 }
@@ -384,7 +389,7 @@ for (const plan of Object.values(TEMPLE_COMPLEX_PLANS)) {
   if (!LANDMARKS_BY_ID[plan.landmarkId]) fail(`Temple complex plan unknown landmark: ${plan.landmarkId}`);
 }
 for (const doc of HISTORICAL_DOCUMENTS) {
-  if (doc.imageSrc && !fs.existsSync(path.join('public', doc.imageSrc))) {
+  if (doc.imageSrc && !hasImageCoverage(doc.imageSrc)) {
     fail(`Missing historical document image: ${doc.imageSrc}`);
   }
 }

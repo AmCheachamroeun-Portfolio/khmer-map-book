@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ExternalLink, History, Info, MoveHorizontal } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { HISTORICAL_MEDIA } from '@/data/historical-comparisons';
 import { getLandmarkPhotos } from '@/data/media';
 import type { HistoricalComparison } from '@/schemas/experiences.schema';
@@ -53,9 +54,10 @@ export function ThenAndNowSlider({ comparison }: ThenAndNowSliderProps) {
         className="relative aspect-[16/10] w-full cursor-ew-resize overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-black select-none touch-none"
       >
         {/* Right / Base Layer: Contemporary Photograph */}
-        <img
+        <ResponsiveImage
           src={nowImg.src}
           alt={tText(comparison.nowCaption, language)}
+          preset="detail"
           draggable={false}
           className="h-full w-full object-cover"
         />
@@ -65,9 +67,10 @@ export function ThenAndNowSlider({ comparison }: ThenAndNowSliderProps) {
           className="absolute inset-0 overflow-hidden"
           style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
         >
-          <img
+          <ResponsiveImage
             src={thenImg.src}
             alt={tText(comparison.thenCaption, language)}
+            preset="detail"
             draggable={false}
             className="h-full w-full object-cover sepia-[0.12]"
           />

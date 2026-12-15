@@ -197,7 +197,7 @@ async function runUpload() {
   if (opts.category) console.log(`Category Filter:   ${opts.category}`);
   if (opts.limit) console.log(`Batch Limit:       ${opts.limit}`);
 
-  // Read-only check of existing remote assets under portfolio/khmer-map-book/
+  // Read-only check of existing remote assets under khmer-map-book/
   const existingRemote = await listExistingKmbResources();
   console.log(`Existing remote KMB assets: ${existingRemote.size}`);
 
@@ -346,7 +346,7 @@ async function runUpload() {
     return;
   }
 
-  // Create only the required folders under portfolio/khmer-map-book/
+  // Create only the required folders under khmer-map-book/
   console.log(`\nEnsuring ${foldersNeeded.length} required folders exist...`);
   await ensureRequiredFolders(foldersNeeded);
 

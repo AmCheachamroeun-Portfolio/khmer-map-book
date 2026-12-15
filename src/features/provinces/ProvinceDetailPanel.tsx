@@ -19,6 +19,7 @@ import {
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { PhotoGallery } from '@/components/PhotoGallery';
 import { PronunciationButton } from '@/components/PronunciationButton';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { getCommunesByProvince, getVillagesByCommune } from '@/data/admin-hierarchy';
 import { getDistrictsByProvince } from '@/data/districts';
 import { getLandmarksByProvince, LANDMARK_CATEGORY_META } from '@/data/landmarks';
@@ -31,6 +32,7 @@ import {
   removeOfflineChapter,
   saveChapterForOffline,
 } from '@/services/offline';
+import { resolveOfflineImageUrls } from '@/services/mediaResolver';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
 import { formatCoords, formatDecimal, formatNumber, tText } from '@/utils/format';
@@ -88,7 +90,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       await removeOfflineChapter('province', province.id);
       setSavedOffline(false);
     } else {
-      const urls = photos.flatMap((p) => [p.src, p.thumbSrc]);
+      const urls = resolveOfflineImageUrls(photos.map((p) => p.src));
       const ok = await saveChapterForOffline({
         id: province.id,
         type: 'province',
@@ -130,9 +132,11 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
       {/* Cover Photograph with High-Contrast Editorial Scrim */}
       {photos[0] && (
         <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-          <img
-            src={photos[0].thumbSrc}
+          <ResponsiveImage
+            src={photos[0].src}
             alt={language === 'km' ? photos[0].altKm : photos[0].altEn}
+            preset="province-card"
+            priority
             className="aspect-[16/9] w-full object-cover"
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3.5 pt-10 pb-3 text-white">
@@ -482,10 +486,12 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
                 className="flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/50"
               >
                 {cover ? (
-                  <img
+                  <ResponsiveImage
                     src={cover.thumbSrc}
                     alt={language === 'km' ? cover.altKm : cover.altEn}
-                    loading="lazy"
+                    preset="thumbnail"
+                    sizes="64px"
+                    compactFallback
                     className="h-14 w-16 shrink-0 rounded-md object-cover"
                   />
                 ) : (

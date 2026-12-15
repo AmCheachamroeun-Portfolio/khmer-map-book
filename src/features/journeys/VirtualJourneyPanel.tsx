@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { getLandmarkPhotos, getProvincePhotos } from '@/data/media';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { VIRTUAL_JOURNEYS, type VirtualJourney } from '@/data/virtual-journeys';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { useAudioGuideStore } from '@/stores/useAudioGuideStore';
@@ -165,9 +166,10 @@ export function VirtualJourneyPanel() {
         {/* Authentic Chapter Cover Photo */}
         {photo && (
           <figure className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-            <img
+            <ResponsiveImage
               src={photo.thumbSrc}
               alt={language === 'km' ? photo.altKm : photo.altEn}
+              preset="province-card"
               className="aspect-[16/10] w-full object-cover"
             />
             <figcaption className="px-2.5 py-1.5 text-[10px] text-[var(--text-secondary)]">
@@ -309,9 +311,10 @@ export function VirtualJourneyPanel() {
             >
               {cover && (
                 <div className="relative">
-                  <img
+                  <ResponsiveImage
                     src={cover.thumbSrc}
                     alt={tText(j.title, language)}
+                    preset="landmark-card"
                     className="aspect-[16/9] w-full object-cover"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-8 pb-2.5 text-white">

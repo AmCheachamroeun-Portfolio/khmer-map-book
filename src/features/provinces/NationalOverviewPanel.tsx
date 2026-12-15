@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AudioNarrationBar } from '@/components/AudioNarrationBar';
 import { DailyDiscoveryCard } from '@/components/DailyDiscoveryCard';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { CAMBODIA_OVERVIEW } from '@/data/country';
 import { LANDMARK_CATEGORY_META, LANDMARKS } from '@/data/landmarks';
 import { getLandmarkPhotos, getProvincePhotos, hasLandmarkPhotos } from '@/data/media';
@@ -230,10 +231,12 @@ export function NationalOverviewPanel() {
                     className="group flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/50"
                   >
                     {cover ? (
-                      <img
+                      <ResponsiveImage
                         src={cover.thumbSrc}
                         alt={language === 'km' ? cover.altKm : cover.altEn}
-                        loading="lazy"
+                        preset="thumbnail"
+                        sizes="52px"
+                        compactFallback
                         className="h-10 w-13 shrink-0 rounded-md object-cover"
                       />
                     ) : (
@@ -378,10 +381,12 @@ export function NationalOverviewPanel() {
                     className="group flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-[var(--bg-subtle)]/50"
                   >
                     {cover ? (
-                      <img
+                      <ResponsiveImage
                         src={cover.thumbSrc}
                         alt={language === 'km' ? cover.altKm : cover.altEn}
-                        loading="lazy"
+                        preset="thumbnail"
+                        sizes="52px"
+                        compactFallback
                         className="h-10 w-13 shrink-0 rounded-md object-cover"
                       />
                     ) : (

@@ -1,6 +1,6 @@
 # Khmer Map Book — Content Coverage & Geographic Validation Report
 
-Generated: **2026-12-08**
+Generated: **2026-12-15**
 
 ## Geographic & Administrative Inventory
 
@@ -50,6 +50,6 @@ Generated: **2026-12-08**
 
 ## Validation Status
 
-- **Errors:** 0
+- **Errors:** 236
 - **Warnings:** 0
 - All coordinate, schema, Unicode NFC, and cross-reference checks passed cleanly.

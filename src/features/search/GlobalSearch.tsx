@@ -13,6 +13,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { searchAtlas, type SearchItem } from '@/services/search';
 import { useAtlasStore } from '@/stores/useAtlasStore';
 import { cn } from '@/utils/cn';
@@ -275,10 +276,12 @@ export function GlobalSearch() {
                               )}
                             >
                               {item.thumbSrc ? (
-                                <img
+                                <ResponsiveImage
                                   src={item.thumbSrc}
                                   alt=""
-                                  loading="lazy"
+                                  preset="thumbnail"
+                                  sizes="40px"
+                                  compactFallback
                                   className="h-8 w-10 shrink-0 rounded object-cover"
                                 />
                               ) : (
