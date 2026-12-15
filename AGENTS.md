@@ -105,12 +105,42 @@ Key files:
 - **Delivery transforms:** Use `f_auto,q_auto` with controlled width ladder (`200`, `400`, `480`, `640`, `1200`, `1920` via `c_limit`, zero upscaling) through centralized `src/services/mediaResolver.ts` and `<ResponsiveImage />`.
 - **No destructive cropping:** Never crop historical archival photographs, ancient inscriptions, museum artifact plates, book covers, or 360° cubemap panorama faces (`panorama-face` preset delivers exact `1024×1024` with `crossOrigin="anonymous"`).
 - **Offline caching:** `src/services/offline.ts` and `public/sw.js` (`khmer-map-book-reading-v1`, bounded to 160 entries) cache ONLY same-origin and trusted `https://res.cloudinary.com/df3cyznc/image/upload/.../khmer-map-book/...` URLs when a user saves a chapter offline.
-- **Instant rollback toggle:** Setting `VITE_MEDIA_PROVIDER_MODE=local` (with local `public/images/` present or restored from backup) reverts delivery to local files immediately.
-- **Keep Local:** `public/brand/*` (logos, favicons, PWA icons, OG card), GeoJSON boundaries (`public/geo/*`), JSON datasets, fonts, `public/sw.js`, `public/manifest.webmanifest`, and `public/models/khmer-garuda-finial-12c.glb` (separate evaluation).
+- **Instant rollback toggle (`VITE_MEDIA_PROVIDER_MODE=local`):** After Stage E cleanup, the 376 migrated `public/images/**/*.webp` files are no longer in the working tree. Switching to `VITE_MEDIA_PROVIDER_MODE=local` **requires restoring those images first** from the verified external backup (`/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041`) or pre-Stage-E commit `4730bcf159fd37f765ce9417e1fa17e8ac83eeed` (see Section 7 below).
+- **Keep Local:** `public/brand/*` (logos, favicons, PWA icons, OG card), GeoJSON boundaries (`public/geo/*`), JSON datasets, `public/images/manifest.json`, `public/images/panoramas/manifest.json`, fonts, `public/sw.js`, `public/manifest.webmanifest`, and `public/models/khmer-garuda-finial-12c.glb` (separate evaluation).
 - **Licensing Gate:** Only upload assets with verified open redistribution licenses (`CC0`, `Public Domain`, `CC BY`, `CC BY-SA`, `GFDL`). Preserve attribution & source links in UI and Cloudinary context metadata. **Never** upload Edge TTS audio (`dev-evaluation-only-review-before-redistribution`) without explicit licensing clearance and approval.
 - **No AI fabrication:** Never generate synthetic replacements for authentic Cambodian historical photographs.
 
-## 6. Rollback & Git Safety
+## 6. Permanent Content Freshness & Media Quality Standard (Mandatory)
 
-- Never rewrite Git history, force-push, or delete local media assets without an external verified backup and explicit user approval (Stage E).
-- Switching `mediaResolver.ts` back to `'local'` mode (with local images restored from backup or Git checkout) immediately reverts image delivery with zero data loss.
+This is a permanent project requirement for all AI coding agents (Antigravity, Gemini, Claude Code, Codex) and developers across all future media-related work:
+
+1. **Prefer Latest Authentic Resources:** Prefer the latest available authentic images, videos, documentaries, maps, statistics, and educational documents.
+2. **Recent Window for Present-Day Subjects:** For present-day subjects (contemporary provinces, cities, infrastructure, landscapes, living culture, demographics), prioritize media and statistics from the **current year and the preceding two years** whenever suitable resources exist.
+3. **Audit Existing Content Too:** Actively review outdated existing content — not only newly added content.
+4. **Upgrade When Verified Alternatives Exist:** Replace outdated photographs, videos, and documentaries whenever newer, more accurate, higher-quality, and legally usable alternatives exist.
+5. **Verify Provenance Rigorously:** Verify capture dates, publication dates, source credibility, licensing, and attribution before accepting any asset.
+6. **Protect Authentic Historical Archives:** Preserve historically significant photographs (e.g., 1866–1900 Gsell/Thomson/Dieulefils plates), archival footage, ancient documents, inscriptions, and authoritative historical research regardless of age.
+7. **Zero Fabrication:** Never fabricate historical imagery, sources, capture dates, or publication dates.
+8. **Authoritative Source Priority:** Prefer official Cambodian and international institutions (APSARA, NIS, NCDD, MoE, National Museum of Cambodia, UNESCO, EFEO, CIK, CKS, Bophana, reputable museums, academic institutions, and reliable media sources).
+9. **Permitted Video Embeds:** Use legally permitted video embeds (with verified attribution and source URLs) where appropriate instead of re-hosting restricted video files.
+10. **Full Metadata Recording:** Record source URLs, capture/publication dates, licenses, attribution, and last verification dates in project datasets/manifests.
+11. **Zero-Downtime Replacement Discipline:** Preserve existing verified assets until replacement assets are downloaded, verified, uploaded, and confirmed working.
+12. **Cloudinary Namespace & Naming Compliance:** All new or replacement media uploaded to Cloudinary MUST follow the root-level `khmer-map-book/` namespace, `kmb-` lowercase kebab-case naming, dynamic folder mode (`asset_folder` + `public_id` + `display_name`), and duplicate prevention rules in Section 3.
+13. **Document Every Replacement:** Record all future content replacements and their concrete reasons in project documentation and [docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md).
+
+## 7. Rollback & Git Safety
+
+- Never rewrite Git history, force-push, or delete local media assets without an external verified backup and explicit user approval.
+- Removing files from the current working tree (Stage E) reduces working-tree and production deployment (`dist/`) size without rewriting historical Git commits.
+- **Exact Restoration Procedure for `VITE_MEDIA_PROVIDER_MODE=local`:**
+  ```bash
+  # Option A — Restore from the verified external Stage E backup (376 WebPs + 8 manifests):
+  shasum -a 256 -c "/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041/SHA256SUMS.txt"
+  rsync -av "/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041/public/images/" "./public/images/"
+
+  # Option B — Restore directly from the pre-Stage-E Git commit:
+  git checkout 4730bcf159fd37f765ce9417e1fa17e8ac83eeed -- public/images
+
+  # Then run in local mode:
+  VITE_MEDIA_PROVIDER_MODE=local pnpm dev
+  ```

@@ -228,8 +228,12 @@ async function runUpload() {
     seenShas.add(entry.sha256);
 
     const absPath = path.join(REPO_ROOT, entry.originalLocalPath);
-    if (!fs.existsSync(absPath)) {
-      validationErrors.push(`Missing local file: ${entry.originalLocalPath}`);
+    const alreadyUploaded =
+      existingRemote.has(entry.cloudinaryPublicId) ||
+      entry.migrationStatus === 'uploaded' ||
+      entry.migrationStatus === 'skipped-existing';
+    if (!alreadyUploaded && !fs.existsSync(absPath)) {
+      validationErrors.push(`Missing local file for pending upload: ${entry.originalLocalPath}`);
     }
     if (!entry.licenseApproved || !isLicenseApprovedForMigration(entry.license)) {
       validationErrors.push(`Unapproved license on ${entry.assetId}: ${entry.license}`);

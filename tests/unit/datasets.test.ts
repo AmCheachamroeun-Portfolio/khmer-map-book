@@ -41,6 +41,7 @@ import {
   StoryMapSchema,
   TempleArchitectureGuideSchema,
 } from '@/schemas/experiences.schema';
+import { lookupCloudinaryAsset, resolveImageUrl } from '@/services/mediaResolver';
 import { parseAtlasBackup } from '@/services/storage';
 
 describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
@@ -128,7 +129,7 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
     expect(adm2.features).toHaveLength(197);
   });
 
-  it('verifies all 173 curated photographs exist on disk with unique hashes and valid attribution', () => {
+  it('verifies all 173 curated photographs are mapped in the verified Cloudinary runtime map with unique hashes and valid attribution', () => {
     expect(PHOTO_MANIFEST.photos.length).toBeGreaterThanOrEqual(170);
     const hashes = new Set<string>();
     const provPhotos = new Set<string>();
@@ -137,8 +138,12 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
       expect(PhotoEntrySchema.safeParse(ph).success).toBe(true);
       expect(hashes.has(ph.sha256)).toBe(false);
       hashes.add(ph.sha256);
-      expect(fs.existsSync(path.join('public', ph.src))).toBe(true);
-      expect(fs.existsSync(path.join('public', ph.thumbSrc))).toBe(true);
+      const canonical = lookupCloudinaryAsset(ph.src);
+      const thumb = lookupCloudinaryAsset(ph.thumbSrc);
+      expect(canonical, `Missing Cloudinary mapping for ${ph.src}`).not.toBeNull();
+      expect(thumb, `Missing Cloudinary thumbnail mapping for ${ph.thumbSrc}`).not.toBeNull();
+      expect(thumb?.canonicalPath).toBe(canonical?.canonicalPath);
+      expect(resolveImageUrl(ph.src)).toMatch(/^https:\/\/res\.cloudinary\.com\/df3cyznc\/image\/upload\//);
       expect(ph.photographer.length).toBeGreaterThan(0);
       expect(ph.license.length).toBeGreaterThan(0);
       if (ph.scope === 'provinces') provPhotos.add(ph.entityId);
@@ -182,7 +187,8 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
       if (art.mediaKey) {
         const media = MUSEUM_MEDIA[art.mediaKey];
         expect(media).toBeDefined();
-        expect(fs.existsSync(path.join('public', media.src))).toBe(true);
+        expect(lookupCloudinaryAsset(media.src)).not.toBeNull();
+        expect(lookupCloudinaryAsset(media.thumbSrc)).not.toBeNull();
       }
     }
 
@@ -191,7 +197,8 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
       expect(HistoricalComparisonSchema.safeParse(cmp).success).toBe(true);
       const media = HISTORICAL_MEDIA[cmp.thenMediaKey];
       expect(media).toBeDefined();
-      expect(fs.existsSync(path.join('public', media.src))).toBe(true);
+      expect(lookupCloudinaryAsset(media.src)).not.toBeNull();
+      expect(lookupCloudinaryAsset(media.thumbSrc)).not.toBeNull();
     }
 
     expect(PANORAMA_MANIFEST.panoramas.length).toBeGreaterThanOrEqual(1);
@@ -199,7 +206,10 @@ describe('Khmer Map Book — Geographic & Cultural Dataset Integrity', () => {
       expect(PanoramaEntrySchema.safeParse(pano).success).toBe(true);
       if (pano.faces) {
         for (const facePath of Object.values(pano.faces)) {
-          expect(fs.existsSync(path.join('public', facePath))).toBe(true);
+          const face = lookupCloudinaryAsset(facePath);
+          expect(face).not.toBeNull();
+          expect(face?.entry.w).toBe(1024);
+          expect(face?.entry.h).toBe(1024);
         }
       }
     }

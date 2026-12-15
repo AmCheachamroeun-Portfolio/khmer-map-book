@@ -124,12 +124,31 @@ In Stage C, we will:
 | **Stage A** | Context recovery, full inventory, Cloudinary verification, scripts, dry-run, docs | **Completed** | Approved |
 | **Stage B** | Batch upload 191 canonical images to `khmer-map-book/`, create 8 folders, verify every upload & CORS | **Completed** | Approved |
 | **Stage C** | Compact runtime map (`cloudinary-runtime-map.json`), `mediaResolver.ts`, `<ResponsiveImage />` across all 18 UI consumers, CORS panorama, bounded offline/SW caching | **Completed** | Verified in Stage D |
-| **Stage D** | Automated unit/E2E tests (`33/33` unit + `6/6` Cloudinary Playwright tests), build & performance measurements, live browser inspection across EN/KM, Light/Dark, Desktop/Tablet/Mobile, Panorama, Offline, Failure & Slow 3G | **Completed** | Awaiting Stage E approval |
-| **Stage E** | External verified backup & local cleanup of 376 migrated WebPs (`69.93 MiB`, reducing `dist/` from `78.40 MiB` → `8.47 MiB` / `-89.2%`) | **Pending Explicit Stage E Approval** | Requires explicit user approval |
+| **Stage D** | Automated unit/E2E tests (`33/33` unit + `9/9` Playwright E2E), build & performance measurements, live browser inspection across EN/KM, Light/Dark, Desktop/Tablet/Mobile, Panorama, Offline, Failure & Slow 3G | **Completed** | Approved |
+| **Stage E** | External verified backup (`/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041`, 384/384 SHA-256 verified) & safe removal of 376 migrated local WebPs (`69.93 MiB`), reducing `dist/` from `78.40 MiB` → **`8.47 MiB` (`-89.2%`)** and `public/` from `73.00 MiB` → **`3.07 MiB` (`-95.8%`)**; isolated clean-copy build + 33/33 unit + 9/9 E2E passed | **Completed** | Awaiting Stage F approval |
+| **Stage F** | Content Freshness & Media Quality Audit (governed by permanent standard in `AGENTS.md` Section 6) | **Next Stage** | Pending user approval |
 
-### Rollback Procedure
+### Rollback Procedure (`VITE_MEDIA_PROVIDER_MODE=local`)
 
-1. **Before Stage E (Local Files Still Present):** Set `DEFAULT_PROVIDER_MODE = 'local'` in `src/services/mediaResolver.ts` (or `VITE_MEDIA_PROVIDER_MODE=local`). Local `/images/*` resumes immediately with zero asset loss.
-2. **After Stage E (Local Files Removed from Working Tree):** Restore `public/images/` from the external verified backup created in Stage E (or `git checkout <pre-stage-e-commit> -- public/images`) and switch `mediaResolver.ts` back to `'local'`.
-3. **Git History Note:** Removing files in Stage E only reduces the current working tree and production deployment (`dist/`). Historical Git commits still retain prior blobs; we will **never** rewrite Git history or force-push.
-4. **Cloudinary Cleanup (If Ever Needed):** Only remove assets strictly matching prefix `khmer-map-book/` — never touch `portfolio/` or any sibling portfolio project folders.
+Because Stage E removed all **376 migrated `public/images/**/*.webp` files** (`191` canonical + `185` thumbnails) from the working tree, enabling `VITE_MEDIA_PROVIDER_MODE=local` **requires restoring the local WebP files first**:
+
+```bash
+# 1. Verify external Stage E backup integrity (384 files, 100% SHA-256 verified):
+cd "/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041"
+shasum -a 256 -c SHA256SUMS.txt
+
+# 2a. Restore all 376 WebP files from the verified external backup:
+rsync -av "/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041/public/images/" \
+  "/Users/amcheachamroeun/Documents/Personal/khmer-map-book/public/images/"
+
+# 2b. (Alternative) Restore directly from pre-Stage-E Git commit:
+git checkout 4730bcf159fd37f765ce9417e1fa17e8ac83eeed -- public/images
+
+# 3. Run in local mode (dev or production preview):
+VITE_MEDIA_PROVIDER_MODE=local pnpm dev
+# or:
+VITE_MEDIA_PROVIDER_MODE=local pnpm build && pnpm preview
+```
+
+- **Git History Note:** Stage E only removed files from the current working tree and future production builds (`dist/`). Historical Git commits still retain prior image blobs; Git history was **never** rewritten and no force-push was performed.
+- **Cloudinary Safety:** No remote Cloudinary assets were deleted or modified, and `portfolio/*` remains completely untouched.

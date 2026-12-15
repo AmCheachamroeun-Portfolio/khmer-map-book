@@ -12,7 +12,7 @@ test.describe('Khmer Map Book — End-to-End & Accessibility Suite', () => {
     await expect(page.getByText('Kingdom of Cambodia').first()).toBeVisible();
 
     // Global search for Angkor Wat
-    const searchInput = page.getByRole('combobox');
+    const searchInput = page.getByRole('combobox', { name: /Search provinces/i });
     await searchInput.fill('Angkor Wat');
     await page.getByRole('option', { name: /Angkor Wat/i }).first().click();
 
@@ -24,12 +24,13 @@ test.describe('Khmer Map Book — End-to-End & Accessibility Suite', () => {
     await expect(page.getByText(/Angkor Wat Western Facade/i).first()).toBeVisible();
 
     // Switch to Khmer localization
-    await page.getByRole('button', { name: 'ខ្មែរ' }).click();
+    const langGroup = page.getByRole('group', { name: 'Language', exact: true });
+    await langGroup.getByRole('button', { name: 'ខ្មែរ', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'km');
     await expect(page.getByRole('heading', { name: 'ប្រាសាទអង្គរវត្ត' }).first()).toBeVisible();
 
     // Switch back to English, toggle Dark theme, and open Map Book reading edition
-    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await langGroup.getByRole('button', { name: 'EN', exact: true }).click();
     await page.getByRole('button', { name: /Theme:/i }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.getByRole('button', { name: /Read in Map Book/i }).first().click();
@@ -59,7 +60,9 @@ test.describe('Khmer Map Book — End-to-End & Accessibility Suite', () => {
     await expect(page.getByRole('heading', { name: /Digital Heritage Museum/i })).toBeVisible();
 
     await page.goto('/glossary');
-    await expect(page.getByRole('heading', { name: /Glossary/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Khmer Architectural & Atlas Encyclopedia/i }),
+    ).toBeVisible();
 
     await page.goto('/tools');
     await expect(page.getByRole('tab', { name: /Route Plan/i }).first()).toBeVisible();
@@ -68,7 +71,7 @@ test.describe('Khmer Map Book — End-to-End & Accessibility Suite', () => {
     await expect(page.getByRole('heading', { name: /Province Comparison/i }).first()).toBeVisible();
 
     await page.goto('/timeline');
-    await expect(page.getByRole('heading', { name: /Historical Timeline/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Historical Time Machine/i }).first()).toBeVisible();
 
     await page.goto('/collections');
     await expect(page.getByRole('heading', { name: /Favorites & Personal Collections/i }).first()).toBeVisible();

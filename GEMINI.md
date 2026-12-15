@@ -4,8 +4,8 @@ Read and follow all shared project rules in [AGENTS.md](AGENTS.md) before making
 
 ## Session Quick-Start Checklist
 
-1. Read [AGENTS.md](AGENTS.md) for architecture, `pnpm` commands, Cloudinary isolation (`df3cyznc`, root-level `khmer-map-book/` app namespace, `portfolio/khmer-map-book/` reserved for portfolio showcase media, `kmb-` prefix), licensing gates, and security constraints.
-2. Read [docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md) to recover the latest completed stage, measured metrics, and exact next actions without repeating completed work.
+1. Read [AGENTS.md](AGENTS.md) for architecture, `pnpm` commands, Cloudinary isolation (`df3cyznc`, root-level `khmer-map-book/` app namespace, `portfolio/khmer-map-book/` reserved for portfolio showcase media, `kmb-` prefix), licensing gates, security constraints, rollback restoration rules, and the **Permanent Content Freshness & Media Quality Standard** (Section 6).
+2. Read [docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md) to recover the latest completed stage (Stage E completed; Stage F next), measured metrics, and exact next actions without repeating completed work.
 3. For Cloudinary asset operations, consult [docs/CLOUDINARY_WORKFLOW.md](docs/CLOUDINARY_WORKFLOW.md) and [docs/CLOUDINARY_MIGRATION_PLAN.md](docs/CLOUDINARY_MIGRATION_PLAN.md).
 4. After completing any stage, update [docs/IMPLEMENTATION_PROGRESS.md](docs/IMPLEMENTATION_PROGRESS.md) and keep `src/data/generated/cloudinary-manifest.json` + `src/data/generated/cloudinary-runtime-map.json` synchronized (via `pnpm cloudinary:report`).
 5. Never commit, push, deploy, upload to Cloudinary, or delete local media assets without explicit user approval for that stage.

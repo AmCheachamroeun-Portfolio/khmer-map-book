@@ -70,3 +70,18 @@ pnpm cloudinary:verify -- --check-http
 - `assetName` starts with `kmb-` and matches lowercase ASCII kebab-case `^[a-z0-9]+(?:-[a-z0-9]+)*$`
 - `public_id === `${asset_folder}/${assetName}``
 - Dynamic Folder Mode passes `asset_folder`, `public_id`, and `display_name` together so Media Library folders and delivery URLs both remain cleanly isolated from `portfolio/*`.
+
+---
+
+## 6. Post-Stage-E Incremental Uploads & Local Mode Rollback
+
+- **Incremental Additions After Stage E:** `scripts/cloudinary/upload.ts` skips local file existence checks for entries already verified remotely in Cloudinary (`uploaded` / `skipped-existing`), so adding new local images in the future and running `pnpm cloudinary:inventory && pnpm cloudinary:upload:dry-run && pnpm cloudinary:upload && pnpm cloudinary:report` works cleanly without needing the 376 cleaned-up legacy WebPs on disk.
+- **Rolling Back to `VITE_MEDIA_PROVIDER_MODE=local`:** Because Stage E deleted the 376 migrated local WebPs (`public/images/**/*.webp`), local mode requires restoring them first:
+  ```bash
+  # Verify backup checksums
+  shasum -a 256 -c "/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041/SHA256SUMS.txt"
+  # Restore local WebP images from external backup (or: git checkout 4730bcf159fd37f765ce9417e1fa17e8ac83eeed -- public/images)
+  rsync -av "/Users/amcheachamroeun/Backups/khmer-map-book-stage-e-2026-12-15-1041/public/images/" "./public/images/"
+  # Run in local mode
+  VITE_MEDIA_PROVIDER_MODE=local pnpm dev
+  ```
